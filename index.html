@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download Fast: a fast, polite download manager</title>
+<meta name="description" content="Download Fast is a free download manager for Windows. Several connections per file, pause and resume across restarts, a queue, a speed limit, and a browser extension.">
+<link rel="icon" href="assets/favicon.png">
+<meta property="og:title" content="Download Fast">
+<meta property="og:description" content="A fast, polite download manager for Windows.">
+<meta property="og:image" content="assets/screenshot-downloads.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Download Fast home">
+    <img src="assets/logo.svg" alt="" width="32" height="32">
+    <span>Download Fast</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#faster">Why faster</a>
+    <a href="#features">Features</a>
+    <a href="#browser">Browser</a>
+    <a href="#privacy">Privacy</a>
+  </nav>
+  <a class="btn btn-small" data-download href="#download">Download</a>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow reveal">Free download manager for Windows</p>
+      <h1 class="reveal">Downloads, <span class="accent">done fast.</span></h1>
+      <p class="lead reveal">Download Fast fetches every file over several connections at once, picks up where it left off after a restart, and keeps your downloads tidy, without hammering the servers you download from.</p>
+      <div class="cta reveal">
+        <a class="btn btn-primary" data-download href="#download">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+          Download for Windows
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/danny19862025/download-fast">View on GitHub</a>
+      </div>
+      <p class="meta reveal"><span data-version>Version 0.1.0</span> · 17 MB · Windows 10 and 11 · no admin rights needed</p>
+    </div>
+
+    <div class="hero-art reveal">
+      <svg class="logo-big" viewBox="0 0 64 64" role="img" aria-label="Download Fast logo">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0f766e"/>
+          </linearGradient>
+          <radialGradient id="halo"><stop offset="0" stop-color="#14b8a6" stop-opacity=".55"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle class="halo" cx="32" cy="32" r="32" fill="url(#halo)"/>
+        <rect class="tile" x="6" y="6" width="52" height="52" rx="14" fill="url(#lg)"/>
+        <g class="strokes" fill="none" stroke="#ecfeff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+          <path class="curve c1" pathLength="1" d="M16 19 C 26 19, 28 32, 37 32"/>
+          <path class="curve c2" pathLength="1" d="M16 45 C 26 45, 28 32, 37 32"/>
+          <g class="arrow">
+            <path pathLength="1" d="M37 32 H 48"/>
+            <path pathLength="1" d="M43 26 L 49 32 L 43 38"/>
+          </g>
+        </g>
+      </svg>
+
+      <!-- Live demo: one file, many connections -->
+      <div class="demo card" aria-label="Animation: a file downloading over several connections">
+        <div class="demo-head">
+          <div class="file-icon" aria-hidden="true">ISO</div>
+          <div>
+            <div class="demo-name">linux-desktop-24.04-amd64.iso</div>
+            <div class="demo-sub"><span id="demo-done">0 MB</span> of 1.4 GB</div>
+          </div>
+          <div class="demo-speed"><span id="demo-speed">0.0</span><small> MB/s</small></div>
+        </div>
+        <div class="segbar" id="segbar"></div>
+        <div class="demo-foot">
+          <span><span class="pulse"></span><span id="demo-conns">8</span> connections</span>
+          <span id="demo-note">Each finished part takes over half of the biggest part left</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Race -->
+  <section id="faster" class="section">
+    <h2 class="reveal">Why it's faster</h2>
+    <p class="section-lead reveal">A browser fetches a file over one connection. Download Fast splits it into parts and fetches them side by side, then rebalances as parts finish, so no connection sits idle.</p>
+    <div class="race card reveal" id="race">
+      <div class="lane">
+        <div class="lane-label"><span>Browser</span><small>1 connection</small></div>
+        <div class="track"><div class="fill fill-slow" id="race-slow"></div></div>
+        <div class="lane-time" id="race-slow-t">0%</div>
+      </div>
+      <div class="lane">
+        <div class="lane-label"><span class="accent">Download Fast</span><small>8 connections</small></div>
+        <div class="track multi" id="race-fast"></div>
+        <div class="lane-time" id="race-fast-t">0%</div>
+      </div>
+      <p class="fine">Illustration. Real speed depends on your connection and on the server; many servers limit each connection, which is where several connections help most.</p>
+    </div>
+  </section>
+
+  <!-- Screenshot -->
+  <section class="section shot-section">
+    <div class="window reveal" id="tilt">
+      <img src="assets/screenshot-downloads.png" width="1280" height="800" alt="The Download Fast window with three files downloading, two finished and one queued">
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="section">
+    <h2 class="reveal">Everything a download needs</h2>
+    <div class="grid">
+      <article class="feature card reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+        <h3>Many connections</h3>
+        <p>8 connections per file by default, up to 32. Servers that don't support it get a single connection.</p>
+      </article>
+      <article class="feature card reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></div>
+        <h3>Pause and resume</h3>
+        <p>Progress is saved every second. Pause, quit or restart your PC, and it carries on where it stopped.</p>
+      </article>
+      <article class="feature card reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg></div>
+        <h3>Mirrors and retries</h3>
+        <p>Give several links to the same file: a broken one is skipped. Failed downloads retry with growing pauses.</p>
+      </article>
+      <article class="feature card reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3>Checked files</h3>
+        <p>Paste a SHA-256 checksum and the file is verified when it finishes.</p>
+      </article>
+      <article class="feature card reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div>
+        <h3>Queue and schedule</h3>
+        <p>Choose how many run at once, set a speed limit, or only download during a time window, like overnight.</p>
+      </article>
+      <article class="feature card reveal">
+        <div class="ficon"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        <h3>Tidy folders</h3>
+        <p>Files land in Video, Music, Archives, Documents, Programs or Images. Nothing is ever overwritten.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Browser -->
+  <section id="browser" class="section split">
+    <div class="split-text">
+      <h2 class="reveal">Works with your browser</h2>
+      <ol class="steps">
+        <li class="reveal"><span>1</span><div><h3>Click a download</h3><p>With the Download Fast extension for Chrome, Edge or Firefox, downloads you start in the browser go straight to Download Fast. You can set a minimum size, or skip sites.</p></div></li>
+        <li class="reveal"><span>2</span><div><h3>Or just copy the link</h3><p>No extension needed: right-click a download link, choose <em>Copy link</em>, and Download Fast pops up with it filled in.</p></div></li>
+        <li class="reveal"><span>3</span><div><h3>Right-click anything</h3><p>"Save with Download Fast" works on links, videos and audio.</p></div></li>
+      </ol>
+    </div>
+    <div class="split-art reveal">
+      <div class="copy-demo card" aria-hidden="true">
+        <div class="ctx">
+          <div class="ctx-item">Open link in new tab</div>
+          <div class="ctx-item hot">Copy link</div>
+          <div class="ctx-item">Save with Download Fast</div>
+        </div>
+        <div class="cursor"></div>
+        <div class="toast"><img src="assets/logo.svg" alt=""> <div><b>Add downloads</b><br><span>…/photo-editor-3.2-setup.exe</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Polite + privacy -->
+  <section id="privacy" class="section two">
+    <article class="card reveal">
+      <h2>Polite to servers</h2>
+      <p>Download Fast waits when a server says "too many requests", backs off from servers that refuse or stall, and never opens more than 8 connections to one server across all downloads. It only fetches ordinary web downloads: no DRM tricks.</p>
+    </article>
+    <article class="card reveal">
+      <h2>Private by design</h2>
+      <p>No accounts, no ads, no tracking. Neither the program nor the extension sends anything to us; files come straight from the site you download from. Read the <a href="https://github.com/danny19862025/download-fast/blob/main/PRIVACY.md">privacy policy</a>.</p>
+    </article>
+  </section>
+
+  <!-- Download -->
+  <section id="download" class="section final reveal">
+    <img class="final-logo" src="assets/logo.svg" alt="" width="88" height="88">
+    <h2>Get Download Fast</h2>
+    <p class="section-lead">Free, for Windows 10 and 11. Installs for your account, with no admin rights.</p>
+    <div class="cta center">
+      <a class="btn btn-primary btn-big" data-download href="https://github.com/danny19862025/download-fast/releases/download/v0.1.0/DownloadFast-0.1.0-setup.exe">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+        Download the installer
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/danny19862025/download-fast/releases/latest">Portable zip and all versions</a>
+    </div>
+    <p class="fine">The installer isn't signed yet, so Windows SmartScreen may warn you: choose <em>More info</em> → <em>Run anyway</em>. A Linux version is coming.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>© 2026 Download Fast · MIT licence</span>
+  <span><a href="https://github.com/danny19862025/download-fast">GitHub</a> · <a href="https://github.com/danny19862025/download-fast/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/danny19862025/download-fast/issues">Report a problem</a></span>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
