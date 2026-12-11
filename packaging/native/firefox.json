@@ -1,0 +1,9 @@
+{
+  "name": "app.downloadfast.host",
+  "description": "Download Fast download manager",
+  "path": "/usr/bin/downloadfast",
+  "type": "stdio",
+  "allowed_extensions": [
+    "downloadfast@downloadfast.app"
+  ]
+}

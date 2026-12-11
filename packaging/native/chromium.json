@@ -1,0 +1,11 @@
+{
+  "name": "app.downloadfast.host",
+  "description": "Download Fast download manager",
+  "path": "/usr/bin/downloadfast",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://lmgmihaadaddpnodkkfgefobenmajdmc/",
+    "chrome-extension://kimnhmehlpgdocpbdjpplgphbicfmbfo/",
+    "chrome-extension://iaonjdfdcghggijldhoilheddddbannh/"
+  ]
+}

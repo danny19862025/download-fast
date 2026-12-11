@@ -1,0 +1,99 @@
+[package]
+name = "downloadfast"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Download Fast: a fast, polite segmented download manager"
+autobins = false
+
+[lib]
+name = "downloadfast_app"
+path = "src/lib.rs"
+
+[[bin]]
+name = "downloadfast"
+path = "src/main.rs"
+
+[[bin]]
+name = "downloadfastw"
+path = "src/bin/downloadfastw.rs"
+
+[dependencies]
+downloadfast-core = { path = "../core" }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tokio-util = "0.7"
+slint = { version = "1.19", features = ["raw-window-handle-06"] }
+raw-window-handle = "0.6"
+url = "2"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+dirs = "5"
+serde = { version = "1", features = ["derive"] }
+
+[build-dependencies]
+slint-build = "1.19"
+winresource = "0.1"
+
+[dev-dependencies]
+tempfile = "3"
+serde_json = "1"
+
+# ── Linux packages: `cargo deb` and `cargo generate-rpm` (see packaging/build-packages.sh) ──
+[package.metadata.deb]
+name = "downloadfast"
+maintainer = "Download Fast contributors"
+copyright = "Download Fast contributors"
+license-file = ["../../LICENSE", "0"]
+extended-description = """\
+Download Fast downloads files over HTTP(S) with up to 32 connections per file, \
+resumes after restarts, fails over between mirrors, checks SHA-256 sums, \
+and keeps a queue with a scheduler and a speed limit. It has a Slint window, \
+a command line, and an extension for Firefox and Chrome."""
+section = "net"
+priority = "optional"
+depends = "$auto, libfontconfig1, libxkbcommon0, libxkbcommon-x11-0, libegl1, libgl1, libxcursor1, libxi6, libxrandr2, libwayland-client0, libwayland-egl1"
+assets = [
+    ["target/release/downloadfast", "usr/bin/", "755"],
+    ["../../packaging/downloadfast.desktop", "usr/share/applications/", "644"],
+    ["../../packaging/downloadfast.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+    ["../../packaging/downloadfast.png", "usr/share/icons/hicolor/256x256/apps/", "644"],
+    ["../../packaging/native/firefox.json", "usr/lib/mozilla/native-messaging-hosts/app.downloadfast.host.json", "644"],
+    ["../../packaging/native/chromium.json", "etc/opt/chrome/native-messaging-hosts/app.downloadfast.host.json", "644"],
+    ["../../packaging/native/chromium.json", "etc/chromium/native-messaging-hosts/app.downloadfast.host.json", "644"],
+    ["../../packaging/native/chromium.json", "etc/opt/edge/native-messaging-hosts/app.downloadfast.host.json", "644"],
+    ["../../packaging/native/chromium.json", "etc/opt/brave.com/brave/native-messaging-hosts/app.downloadfast.host.json", "644"],
+    ["../../extension/dist/downloadfast-firefox-0.1.0.zip", "usr/share/downloadfast/extension/", "644"],
+    ["../../extension/dist/downloadfast-chrome-0.1.0.zip", "usr/share/downloadfast/extension/", "644"],
+    ["../../README.md", "usr/share/doc/downloadfast/", "644"],
+]
+
+[package.metadata.generate-rpm]
+name = "downloadfast"
+license = "MIT"
+summary = "Fast, polite segmented download manager"
+assets = [
+    { source = "target/release/downloadfast", dest = "/usr/bin/downloadfast", mode = "755" },
+    { source = "../../packaging/downloadfast.desktop", dest = "/usr/share/applications/downloadfast.desktop", mode = "644" },
+    { source = "../../packaging/downloadfast.svg", dest = "/usr/share/icons/hicolor/scalable/apps/downloadfast.svg", mode = "644" },
+    { source = "../../packaging/downloadfast.png", dest = "/usr/share/icons/hicolor/256x256/apps/downloadfast.png", mode = "644" },
+    { source = "../../packaging/native/firefox.json", dest = "/usr/lib/mozilla/native-messaging-hosts/app.downloadfast.host.json", mode = "644" },
+    { source = "../../packaging/native/firefox.json", dest = "/usr/lib64/mozilla/native-messaging-hosts/app.downloadfast.host.json", mode = "644" },
+    { source = "../../packaging/native/chromium.json", dest = "/etc/opt/chrome/native-messaging-hosts/app.downloadfast.host.json", mode = "644" },
+    { source = "../../packaging/native/chromium.json", dest = "/etc/chromium/native-messaging-hosts/app.downloadfast.host.json", mode = "644" },
+    { source = "../../packaging/native/chromium.json", dest = "/etc/opt/edge/native-messaging-hosts/app.downloadfast.host.json", mode = "644" },
+    { source = "../../packaging/native/chromium.json", dest = "/etc/opt/brave.com/brave/native-messaging-hosts/app.downloadfast.host.json", mode = "644" },
+    { source = "../../extension/dist/downloadfast-firefox-0.1.0.zip", dest = "/usr/share/downloadfast/extension/downloadfast-firefox-0.1.0.zip", mode = "644" },
+    { source = "../../extension/dist/downloadfast-chrome-0.1.0.zip", dest = "/usr/share/downloadfast/extension/downloadfast-chrome-0.1.0.zip", mode = "644" },
+    { source = "../../README.md", dest = "/usr/share/doc/downloadfast/README.md", mode = "644", doc = true },
+]
+
+[package.metadata.generate-rpm.requires]
+fontconfig = "*"
+libxkbcommon = "*"
+libxkbcommon-x11 = "*"
+mesa-libEGL = "*"
+libXcursor = "*"
+libXi = "*"
+libXrandr = "*"

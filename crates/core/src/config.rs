@@ -1,0 +1,134 @@
+use crate::store::Store;
+use anyhow::Result;
+use chrono::NaiveTime;
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+
+/// Time window in which queued downloads may run. May cross midnight (e.g. 23:00-07:00).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Schedule {
+    pub start: NaiveTime,
+    pub stop: NaiveTime,
+}
+
+impl Schedule {
+    pub fn contains(&self, t: NaiveTime) -> bool {
+        if self.start <= self.stop {
+            t >= self.start && t < self.stop
+        } else {
+            t >= self.start || t < self.stop
+        }
+    }
+
+    /// Parse `HH:MM-HH:MM`.
+    pub fn parse(s: &str) -> Option<Schedule> {
+        let (a, b) = s.split_once('-')?;
+        let start = NaiveTime::parse_from_str(a.trim(), "%H:%M").ok()?;
+        let stop = NaiveTime::parse_from_str(b.trim(), "%H:%M").ok()?;
+        Some(Schedule { start, stop })
+    }
+
+    pub fn label(&self) -> String {
+        format!("{}-{}", self.start.format("%H:%M"), self.stop.format("%H:%M"))
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Config {
+    /// Downloads running at the same time.
+    pub max_parallel: usize,
+    /// Connections per download for new downloads (1..=32).
+    pub connections: u8,
+    /// Global speed limit in bytes per second; None = unlimited.
+    pub speed_limit: Option<u64>,
+    /// Base download folder.
+    pub base_dir: PathBuf,
+    /// Put files into Video/Music/... sub-folders.
+    pub sort_by_category: bool,
+    pub schedule: Option<Schedule>,
+    pub dark_mode: bool,
+    /// Window colours: background, bottom dock and window frame (preset names).
+    pub background: String,
+    pub dock_color: String,
+    pub frame_color: String,
+    /// Offer to download file links copied to the clipboard.
+    pub watch_clipboard: bool,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Config {
+            max_parallel: 3,
+            connections: crate::DEFAULT_CONNECTIONS,
+            speed_limit: None,
+            base_dir: crate::paths::default_download_dir(),
+            sort_by_category: true,
+            schedule: None,
+            dark_mode: true,
+            background: "space".into(),
+            dock_color: "glass".into(),
+            frame_color: "match".into(),
+            watch_clipboard: true,
+        }
+    }
+}
+
+impl Config {
+    pub fn normalized(mut self) -> Self {
+        self.connections = self.connections.clamp(1, crate::MAX_CONNECTIONS);
+        self.max_parallel = self.max_parallel.clamp(1, 20);
+        if self.speed_limit == Some(0) {
+            self.speed_limit = None;
+        }
+        self
+    }
+
+    pub fn load(store: &Store) -> Result<Config> {
+        Ok(match store.get_setting("config")? {
+            Some(s) => serde_json::from_str::<Config>(&s).unwrap_or_default().normalized(),
+            None => Config::default(),
+        })
+    }
+
+    pub fn save(&self, store: &Store) -> Result<()> {
+        store.set_setting("config", &serde_json::to_string(self)?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn config_defaults() {
+        let c = Config::default();
+        assert_eq!(c.connections, 8);
+        assert_eq!(c.max_parallel, 3);
+        assert!(c.sort_by_category);
+        let n = Config { connections: 99, speed_limit: Some(0), ..c.clone() }.normalized();
+        assert_eq!(n.connections, 32);
+        assert_eq!(n.speed_limit, None);
+
+        let s = Store::open_in_memory().unwrap();
+        assert_eq!(Config::load(&s).unwrap(), c);
+        let mut c2 = c.clone();
+        c2.max_parallel = 5;
+        c2.schedule = Schedule::parse("23:00-07:00");
+        c2.save(&s).unwrap();
+        assert_eq!(Config::load(&s).unwrap(), c2);
+    }
+
+    #[test]
+    fn schedule_overnight() {
+        let s = Schedule::parse("23:00-07:00").unwrap();
+        let t = |h, m| NaiveTime::from_hms_opt(h, m, 0).unwrap();
+        assert!(s.contains(t(23, 30)));
+        assert!(s.contains(t(3, 0)));
+        assert!(!s.contains(t(12, 0)));
+        let d = Schedule::parse("09:00-17:00").unwrap();
+        assert!(d.contains(t(9, 0)));
+        assert!(!d.contains(t(17, 0)));
+        assert!(Schedule::parse("bad").is_none());
+    }
+}

@@ -1,0 +1,1807 @@
+import { LineEdit, TextEdit, SpinBox, ListView, Palette } from "std-widgets.slint";
+
+export struct Row {
+    id: int,
+    name: string,
+    size: string,
+    progress: float,
+    percent: string,
+    speed: string,
+    eta: string,
+    status: string,
+    kind: int,
+    category: string,
+    error: string,
+    folder: string,
+}
+
+export struct NavItem {
+    key: string,
+    label: string,
+    count: int,
+    heading: bool,
+}
+
+export struct Swatch {
+    key: string,
+    label: string,
+    color: color,
+}
+
+struct Star {
+    x: float,
+    y: float,
+    s: float,
+    p: int,
+}
+
+export global Theme {
+    in-out property <bool> dark: true;
+    // Set from Settings (Background, Dock).
+    in-out property <color> bg-dark: #060a12;
+    in-out property <color> panel-dark: #0d1522;
+    in-out property <color> glow-dark: #f97316;
+    in-out property <color> glow2-dark: #14b8a6;
+    in-out property <bool> dock-tinted;
+    in-out property <color> dock-tint: #14b8a6;
+    out property <color> bg: dark ? bg-dark : #eef2f7;
+    out property <color> panel: dark ? panel-dark.with-alpha(0.85) : #ffffffe0;
+    out property <color> panel-solid: dark ? panel-dark : #ffffff;
+    out property <color> dock-bg: !dock-tinted ? panel : dock-tint.with-alpha(dark ? 0.3 : 0.24);
+    out property <color> dock-border: !dock-tinted ? border : dock-tint.with-alpha(0.55);
+    out property <color> tile: dark ? #ffffff0b : #0f172a0a;
+    out property <color> tile-border: dark ? #ffffff14 : #0f172a14;
+    out property <color> hover: dark ? #ffffff0f : #0f172a0d;
+    out property <color> selected: dark ? #14b8a624 : #14b8a62e;
+    out property <color> border: dark ? #ffffff1a : #0f172a1a;
+    out property <color> text: dark ? #e8eef6 : #0f172a;
+    out property <color> muted: dark ? #8a96a8 : #5b6678;
+    out property <color> accent: #14b8a6;
+    out property <color> accent-hover: #2dd4bf;
+    out property <color> on-accent: #032421;
+    out property <color> track: dark ? #ffffff14 : #0f172a14;
+    out property <color> warn: #f59e0b;
+    out property <color> danger: dark ? #f87171 : #dc2626;
+    out property <color> ok: dark ? #5eead4 : #0f766e;
+    out property <color> glow: dark ? glow-dark.with-alpha(0.2) : #f9731618;
+    out property <color> glow2: dark ? glow2-dark.with-alpha(0.15) : #14b8a614;
+}
+
+// Line icons on a 24×24 grid.
+export global Icons {
+    public pure function path(n: string) -> string {
+        if (n == "all") { return "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"; }
+        if (n == "active") { return "M12 4v11 M7 10l5 5l5 -5 M5 20h14"; }
+        if (n == "queued") { return "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7v5l3 2"; }
+        if (n == "done") { return "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M8 12l3 3l5 -6"; }
+        if (n == "failed") { return "M12 3L22 20H2z M12 9v5 M12 16.5v1"; }
+        if (n == "cat:video") { return "M3 6h13v12H3z M16 10l5 -3v10l-5 -3"; }
+        if (n == "cat:music") { return "M9 18V5l11 -2v13 M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M14 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"; }
+        if (n == "cat:archives") { return "M3 7l9 -4l9 4v10l-9 4l-9 -4z M3 7l9 4l9 -4 M12 11v10"; }
+        if (n == "cat:documents") { return "M6 3h8l5 5v13H6z M14 3v5h5 M9 13h6 M9 17h6"; }
+        if (n == "cat:programs") { return "M7 7h10v10H7z M10 10h4v4h-4z M9 3v4 M15 3v4 M9 17v4 M15 17v4 M3 9h4 M3 15h4 M17 9h4 M17 15h4"; }
+        if (n == "cat:images") { return "M3 5h18v14H3z M3 16l5 -5l4 4l3 -3l6 6 M14 9a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0"; }
+        if (n == "add") { return "M12 5v14 M5 12h14"; }
+        if (n == "resume") { return "M7 4l13 8l-13 8z"; }
+        if (n == "pause") { return "M8 5v14 M16 5v14"; }
+        if (n == "remove") { return "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1 -13 M10 11v6 M14 11v6"; }
+        if (n == "up") { return "M12 19V5 M6 11l6 -6l6 6"; }
+        if (n == "down") { return "M12 5v14 M6 13l6 6l6 -6"; }
+        if (n == "open") { return "M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6"; }
+        if (n == "link") { return "M10 14a4 4 0 0 0 5.7 0l3 -3a4 4 0 0 0 -5.7 -5.7l-1 1 M14 10a4 4 0 0 0 -5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1 -1"; }
+        if (n == "folder") { return "M3 6h6l2 2h10v11H3z"; }
+        if (n == "pause-all") { return "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M10 9v6 M14 9v6"; }
+        if (n == "resume-all") { return "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M10 8l6 4l-6 4z"; }
+        if (n == "settings") { return "M4 6h9 M17 6h3 M15 4v4 M4 12h3 M11 12h9 M9 10v4 M4 18h11 M19 18h1 M17 16v4"; }
+        return "M4 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0 M10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0 M17 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0";
+    }
+}
+
+component Icon inherits Path {
+    in property <string> name;
+    in property <color> tint: Theme.text;
+    width: 18px;
+    height: 18px;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    commands: Icons.path(root.name);
+    stroke: root.tint;
+    stroke-width: 1.7px;
+    fill: transparent;
+}
+
+// Rounded square holding an icon, as in the sidebar and the rows.
+component Tile inherits Rectangle {
+    in property <string> icon;
+    in property <color> tint: Theme.text.with-alpha(0.85);
+    in property <bool> lit;
+    in property <length> icon-size: 17px;
+    width: 34px;
+    height: 34px;
+    border-radius: self.width * 0.3;
+    background: lit ? Theme.accent.with-alpha(0.16) : Theme.tile;
+    border-width: 1px;
+    border-color: lit ? Theme.accent.with-alpha(0.4) : Theme.tile-border;
+    animate background, border-color { duration: 120ms; }
+    Icon {
+        name: root.icon;
+        tint: root.lit ? Theme.accent : root.tint;
+        width: root.icon-size;
+        height: root.icon-size;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+}
+
+// A floating glass panel.
+component Glass inherits Rectangle {
+    background: Theme.panel;
+    border-radius: 18px;
+    border-width: 1px;
+    border-color: Theme.border;
+}
+
+component Btn inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary;
+    in property <bool> danger;
+    in property <bool> enabled: true;
+    callback clicked;
+    height: 34px;
+    horizontal-stretch: 0;
+    border-radius: 10px;
+    border-width: primary ? 0px : 1px;
+    border-color: Theme.border;
+    background: !enabled ? transparent
+        : primary ? (danger ? (ta.has-hover ? #ef4444 : #dc2626) : (ta.has-hover ? Theme.accent-hover : Theme.accent))
+        : (ta.has-hover ? Theme.hover : transparent);
+    animate background { duration: 140ms; }
+    opacity: enabled ? 1 : 0.4;
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        Text {
+            text: root.text;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            font-size: 13px;
+            font-weight: primary ? 600 : 400;
+            color: primary ? (danger ? #ffffff : Theme.on-accent) : (danger ? Theme.danger : Theme.text);
+        }
+    }
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+}
+
+component Bar inherits Rectangle {
+    in property <float> value;
+    in property <int> kind;
+    height: 5px;
+    border-radius: 2.5px;
+    background: Theme.track;
+    fill := Rectangle {
+        x: 0;
+        y: 0;
+        height: parent.height;
+        border-radius: 2.5px;
+        clip: true;
+        width: root.value < 0 ? parent.width : parent.width * max(0, min(1, root.value));
+        property <color> c: kind == 4 ? Theme.danger : kind == 2 ? Theme.warn : kind == 3 ? Theme.ok : Theme.accent;
+        background: root.value < 0 ? c.with-alpha(0.35) : c;
+        animate width { duration: 500ms; easing: ease-out; }
+        // A soft light sweeping across while downloading.
+        if root.kind == 1: Rectangle {
+            width: 48px;
+            height: parent.height;
+            x: -48px + Math.mod(animation-tick() / 1ms, 1800) / 1800 * (parent.width + 48px);
+            background: @linear-gradient(90deg, #ffffff00 0%, #ffffff70 50%, #ffffff00 100%);
+        }
+    }
+}
+
+component Pill inherits Rectangle {
+    in property <string> text;
+    in property <int> kind;
+    property <color> tint: kind == 1 ? Theme.accent : kind == 2 ? Theme.warn : kind == 3 ? Theme.ok : kind == 4 ? Theme.danger : Theme.muted;
+    height: 24px;
+    width: inner.preferred-width;
+    border-radius: 12px;
+    background: tint.with-alpha(0.15);
+    border-width: 1px;
+    border-color: tint.with-alpha(0.25);
+    inner := HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 11px;
+        spacing: 6px;
+        if root.kind == 1: VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 6px;
+                height: 6px;
+                border-radius: 3px;
+                background: root.tint.with-alpha(0.35 + 0.65 * Math.abs(Math.sin(animation-tick() / 1ms * 0.18deg)));
+            }
+        }
+        Text {
+            text: root.text;
+            color: root.tint;
+            font-size: 11px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component DownloadRow inherits Rectangle {
+    in property <Row> dl;
+    in property <bool> selected;
+    callback clicked;
+    callback double-clicked;
+    // Right mouse button pressed; the point is in window coordinates.
+    callback right-clicked(length, length);
+    height: 64px;
+    Rectangle {
+        y: 3px;
+        width: parent.width;
+        height: parent.height - 6px;
+        border-radius: 12px;
+        background: root.selected ? Theme.selected : ta.has-hover ? Theme.hover : transparent;
+        border-width: 1px;
+        border-color: root.selected ? Theme.accent.with-alpha(0.4) : transparent;
+        animate background, border-color { duration: 160ms; }
+        HorizontalLayout {
+            padding-left: 10px;
+            padding-right: 12px;
+            spacing: 14px;
+            VerticalLayout {
+                alignment: center;
+                Tile {
+                    icon: "cat:" + root.dl.category.to-lowercase();
+                    lit: root.dl.kind == 1;
+                    tint: root.dl.kind == 4 ? Theme.danger : root.dl.kind == 3 ? Theme.ok : Theme.text.with-alpha(0.85);
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                min-width: 140px;
+                spacing: 3px;
+                Text {
+                    text: dl.name;
+                    color: Theme.text;
+                    font-size: 13px;
+                    font-weight: 600;
+                    overflow: elide;
+                }
+                Text {
+                    text: dl.error != "" ? dl.error : dl.category;
+                    color: dl.error != "" ? Theme.danger : Theme.muted;
+                    font-size: 11px;
+                    overflow: elide;
+                }
+            }
+            Text {
+                width: 140px;
+                text: dl.size;
+                color: Theme.muted;
+                font-size: 12px;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            VerticalLayout {
+                width: 160px;
+                alignment: center;
+                spacing: 6px;
+                Bar { value: dl.progress; kind: dl.kind; }
+                Text { text: dl.percent; color: Theme.muted; font-size: 11px; }
+            }
+            Text {
+                width: 90px;
+                text: dl.speed;
+                color: Theme.text;
+                font-size: 12px;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+            Text {
+                width: 56px;
+                text: dl.eta;
+                color: Theme.muted;
+                font-size: 12px;
+                vertical-alignment: center;
+            }
+            HorizontalLayout {
+                width: 112px;
+                alignment: start;
+                VerticalLayout {
+                    alignment: center;
+                    Pill { text: dl.status; kind: dl.kind; }
+                }
+            }
+        }
+    }
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+        double-clicked => { root.double-clicked(); }
+        pointer-event(e) => {
+            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                root.right-clicked(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+    }
+}
+
+// One line of the right-click menu.
+component MenuLine inherits Rectangle {
+    in property <string> text;
+    in property <string> icon;
+    in property <string> keys;
+    in property <bool> danger;
+    callback clicked;
+    height: 34px;
+    border-radius: 8px;
+    background: ta.has-hover ? (danger ? Theme.danger.with-alpha(0.14) : Theme.hover) : transparent;
+    animate background { duration: 100ms; }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 12px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Icon { name: root.icon; width: 16px; height: 16px; tint: root.danger ? Theme.danger : Theme.text.with-alpha(0.85); }
+        }
+        Text {
+            text: root.text;
+            color: root.danger ? Theme.danger : Theme.text;
+            font-size: 13px;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        if root.keys != "": Text {
+            text: root.keys;
+            color: Theme.muted;
+            font-size: 11px;
+            vertical-alignment: center;
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component MenuSep inherits Rectangle {
+    height: 9px;
+    Rectangle { y: 4px; height: 1px; background: Theme.border; }
+}
+
+component NavRow inherits Rectangle {
+    in property <NavItem> item;
+    in property <bool> active;
+    in property <int> total;
+    callback clicked;
+    height: item.heading ? 28px : 40px;
+    border-radius: 10px;
+    background: item.heading || active ? transparent : ta.has-hover ? Theme.hover : transparent;
+    animate background { duration: 120ms; }
+    if item.heading: Text {
+        x: 8px;
+        y: parent.height - self.height - 4px;
+        text: item.label.to-uppercase();
+        color: Theme.muted;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 1.2px;
+    }
+    if !item.heading: HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 10px;
+        spacing: 11px;
+        VerticalLayout {
+            alignment: center;
+            Tile {
+                width: 30px;
+                height: 30px;
+                icon-size: 15px;
+                icon: root.item.key;
+                lit: root.active;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 6px;
+            HorizontalLayout {
+                Text {
+                    text: root.item.label;
+                    color: root.active ? Theme.text : Theme.text.with-alpha(0.82);
+                    font-size: 13px;
+                    font-weight: root.active ? 600 : 400;
+                    horizontal-stretch: 1;
+                }
+                Text {
+                    text: root.item.count > 0 ? "\{root.item.count}" : "";
+                    color: root.active ? Theme.accent : Theme.muted;
+                    font-size: 12px;
+                    font-weight: 600;
+                }
+            }
+            Rectangle {
+                height: 3px;
+                border-radius: 1.5px;
+                background: Theme.track;
+                Rectangle {
+                    x: 0;
+                    height: parent.height;
+                    border-radius: 1.5px;
+                    width: root.total > 0 ? parent.width * root.item.count / root.total : 0px;
+                    background: root.active ? Theme.accent : Theme.muted.with-alpha(0.45);
+                    animate width { duration: 600ms; easing: ease-out; }
+                    animate background { duration: 200ms; }
+                }
+            }
+        }
+    }
+    ta := TouchArea {
+        enabled: !root.item.heading;
+        mouse-cursor: root.item.heading ? default : pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// An icon button in the bottom dock, with a label that floats up on hover.
+component DockBtn inherits Rectangle {
+    in property <string> icon;
+    in property <string> tip;
+    in property <bool> enabled: true;
+    in property <bool> primary;
+    in property <bool> danger;
+    callback clicked;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: primary ? (ta.has-hover ? Theme.accent-hover : Theme.accent)
+        : ta.has-hover && enabled ? Theme.hover : transparent;
+    animate background { duration: 140ms; }
+    Icon {
+        name: root.icon;
+        tint: (root.primary ? Theme.on-accent : root.danger ? Theme.danger : Theme.text).with-alpha(root.enabled ? 1 : 0.3);
+        width: 20px;
+        height: 20px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2 - (ta.has-hover && root.enabled ? 2px : 0px);
+        animate y { duration: 180ms; easing: ease-out; }
+    }
+    // Hover glow line under the button.
+    Rectangle {
+        y: parent.height + 5px;
+        height: 3px;
+        border-radius: 1.5px;
+        width: ta.has-hover && root.enabled ? 18px : 0px;
+        x: (parent.width - self.width) / 2;
+        background: root.danger ? Theme.danger : Theme.accent;
+        animate width { duration: 180ms; easing: ease-out; }
+    }
+    Rectangle {
+        height: 28px;
+        width: tipt.preferred-width + 22px;
+        x: (parent.width - self.width) / 2;
+        y: ta.has-hover ? -40px : -32px;
+        opacity: ta.has-hover ? 1 : 0;
+        visible: self.opacity > 0;
+        animate y, opacity { duration: 160ms; easing: ease-out; }
+        border-radius: 8px;
+        background: Theme.panel-solid;
+        border-width: 1px;
+        border-color: Theme.border;
+        drop-shadow-blur: 12px;
+        drop-shadow-color: #00000060;
+        tipt := Text {
+            width: parent.width;
+            height: parent.height;
+            text: root.tip;
+            color: Theme.text;
+            font-size: 12px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+}
+
+component DockSep inherits Rectangle {
+    width: 11px;
+    Rectangle {
+        x: 5px;
+        width: 1px;
+        height: 24px;
+        y: (parent.height - self.height) / 2;
+        background: Theme.border;
+    }
+}
+
+component Stat inherits VerticalLayout {
+    in property <string> value;
+    in property <string> label;
+    alignment: center;
+    spacing: 2px;
+    Text {
+        text: root.value;
+        color: Theme.text;
+        font-size: 26px;
+        font-weight: 700;
+    }
+    Text {
+        text: root.label;
+        color: Theme.muted;
+        font-size: 12px;
+    }
+}
+
+component StatSep inherits Rectangle {
+    width: 1px;
+    background: Theme.border;
+}
+
+component Check inherits Rectangle {
+    in property <string> text;
+    in property <bool> switch;
+    in-out property <bool> checked;
+    height: 26px;
+    HorizontalLayout {
+        spacing: 10px;
+        alignment: start;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: root.switch ? 36px : 18px;
+                height: 18px;
+                border-radius: root.switch ? 9px : 5px;
+                background: root.checked ? Theme.accent : transparent;
+                border-width: root.checked ? 0px : 1.5px;
+                border-color: ta.has-hover ? Theme.text : Theme.muted;
+                animate background { duration: 160ms; }
+                if root.switch: Rectangle {
+                    width: 12px;
+                    height: 12px;
+                    y: 3px;
+                    x: root.checked ? parent.width - 15px : 3px;
+                    border-radius: 6px;
+                    background: root.checked ? Theme.on-accent : Theme.muted;
+                    animate x { duration: 180ms; easing: ease-out; }
+                }
+                if !root.switch && root.checked: Text {
+                    width: parent.width;
+                    height: parent.height;
+                    text: "✓";
+                    color: Theme.on-accent;
+                    font-size: 13px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+        Text {
+            text: root.text;
+            color: Theme.text;
+            vertical-alignment: center;
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.checked = !root.checked; }
+    }
+}
+
+// A row of round colour buttons; the chosen one gets a ring.
+component SwatchRow inherits HorizontalLayout {
+    in property <[Swatch]> items;
+    in-out property <string> value;
+    callback picked;
+    spacing: 6px;
+    alignment: start;
+    for s in root.items: Rectangle {
+        width: 48px;
+        height: 50px;
+        property <bool> on: s.key == root.value;
+        Rectangle {
+            x: (parent.width - 30px) / 2;
+            y: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 15px;
+            border-width: on ? 2px : 1px;
+            border-color: on ? Theme.text : ta.has-hover ? Theme.muted : Theme.border;
+            animate border-color { duration: 150ms; }
+            Rectangle {
+                width: on ? 20px : ta.has-hover ? 25px : 23px;
+                height: self.width;
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                border-radius: self.width / 2;
+                background: s.color;
+                animate width { duration: 180ms; easing: ease-out; }
+            }
+        }
+        Text {
+            y: 34px;
+            width: parent.width;
+            text: s.label;
+            font-size: 10px;
+            color: on ? Theme.text : Theme.muted;
+            horizontal-alignment: center;
+        }
+        ta := TouchArea {
+            mouse-cursor: pointer;
+            clicked => {
+                root.value = s.key;
+                root.picked();
+            }
+        }
+    }
+}
+
+component Field inherits VerticalLayout {
+    in property <string> label;
+    spacing: 5px;
+    Text {
+        text: root.label;
+        color: Theme.muted;
+        font-size: 12px;
+    }
+    @children
+}
+
+component Dialog inherits Rectangle {
+    in property <string> title;
+    in property <length> panel-width: 540px;
+    callback cancel;
+    property <bool> shown;
+    background: shown ? #000000a8 : #00000000;
+    animate background { duration: 200ms; }
+    Timer {
+        interval: 16ms;
+        running: !root.shown;
+        triggered => { root.shown = true; }
+    }
+    TouchArea { }
+    FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.cancel();
+                return accept;
+            }
+            reject
+        }
+        Rectangle {
+            width: min(root.panel-width, root.width - 40px);
+            // Taller than the window: the content scrolls.
+            height: min(body.preferred-height, root.height - 40px);
+            x: (root.width - self.width) / 2;
+            y: max(20px, (root.height - self.height) / 2) + (root.shown ? 0px : 18px);
+            opacity: root.shown ? 1 : 0;
+            animate y { duration: 280ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+            animate opacity { duration: 200ms; }
+            background: Theme.panel-solid;
+            border-radius: 18px;
+            border-width: 1px;
+            border-color: Theme.border;
+            drop-shadow-blur: 40px;
+            drop-shadow-color: #00000090;
+            clip: true;
+            Flickable {
+                content-width: self.width;
+                content-height: body.preferred-height;
+                body := VerticalLayout {
+                    width: parent.width;
+                    height: self.preferred-height;
+                    padding: 24px;
+                    spacing: 14px;
+                    Text {
+                        text: root.title;
+                        font-size: 19px;
+                        font-weight: 700;
+                        color: Theme.text;
+                    }
+                    @children
+                }
+            }
+        }
+    }
+}
+
+// The big logo at the top. It draws itself in when the window opens; the arrow
+// glides forward while something downloads, and nudges every few seconds when idle.
+component LogoMark inherits Rectangle {
+    in property <bool> busy;
+    in property <bool> shown;
+    property <bool> beat;
+    property <bool> hot: root.beat || ta.has-hover;
+    property <length> nudge: root.hot ? 6px : 0px;
+    animate nudge { duration: 420ms; easing: cubic-bezier(0.3, 1.4, 0.5, 1); }
+    property <float> glow: root.busy ? 0.32 : root.hot ? 0.34 : 0.16;
+    animate glow { duration: 500ms; easing: ease-in-out; }
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    background: Theme.accent.with-alpha(ta.has-hover ? 0.2 : 0.12);
+    border-width: 1px;
+    border-color: Theme.accent.with-alpha(root.busy ? 0.6 : 0.35);
+    animate background, border-color { duration: 250ms; }
+    Timer {
+        interval: 5s;
+        running: !root.busy;
+        triggered => { root.beat = true; }
+    }
+    Timer {
+        interval: 600ms;
+        running: root.beat;
+        triggered => { root.beat = false; }
+    }
+    // Soft glow around the tile.
+    Rectangle {
+        width: 150px;
+        height: 150px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        background: @radial-gradient(circle, Theme.accent.with-alpha(root.glow) 0%, #14b8a600 62%);
+    }
+    // Revealed left to right when the window opens.
+    Rectangle {
+        x: 12px;
+        y: 12px;
+        width: root.shown ? 52px : 0px;
+        height: 44px;
+        clip: true;
+        animate width { duration: 900ms; delay: 250ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+        Path {
+            x: 0;
+            y: 0;
+            width: 44px;
+            height: 44px;
+            viewbox-width: 64;
+            viewbox-height: 64;
+            stroke: Theme.accent;
+            stroke-width: 3.4px;
+            fill: transparent;
+            commands: "M 6 14 C 22 14 24 32 38 32 M 6 50 C 22 50 24 32 38 32";
+        }
+        Path {
+            x: root.busy ? 2px + 4px * Math.sin(animation-tick() / 1ms * 0.4deg) : root.nudge;
+            y: 0;
+            width: 44px;
+            height: 44px;
+            viewbox-width: 64;
+            viewbox-height: 64;
+            stroke: Theme.accent-hover;
+            stroke-width: 3.4px;
+            fill: transparent;
+            commands: "M 38 32 L 58 32 M 50 23 L 59 32 L 50 41";
+        }
+    }
+    ta := TouchArea { }
+}
+
+export component AppWindow inherits Window {
+    title: "Download Fast";
+    icon: @image-url("icon.svg");
+    preferred-width: 1200px;
+    preferred-height: 780px;
+    min-width: 960px;
+    min-height: 640px;
+    background: Theme.bg;
+    default-font-size: 13px;
+    forward-focus: keys;
+
+    // Sidebar and list
+    in property <[NavItem]> nav;
+    in-out property <string> filter: "all";
+    in-out property <int> nav-index: 0;
+    in property <int> nav-heading-index: -1;
+    in property <int> total-count;
+    in property <[Row]> rows;
+    in-out property <int> selected-id: -1;
+    in property <int> selected-kind: -1;
+    in property <string> status-text;
+    in property <string> notice;
+    in property <string> empty-text: "No downloads yet.";
+    callback filter-chosen(string);
+    callback row-chosen(int);
+    callback row-opened(int);
+    callback act(string);
+
+    // Header
+    in property <string> title-text: "All downloads";
+    in property <string> stat-downloads: "0";
+    in property <string> stat-active: "0";
+    in property <string> stat-speed: "—";
+    in property <string> stat-done: "0";
+
+    // Add dialog
+    in-out property <bool> add-open;
+    in-out property <string> add-urls;
+    in-out property <bool> add-mirrors;
+    in-out property <string> add-sha;
+    in-out property <string> add-folder;
+    in-out property <string> add-name;
+    in-out property <int> add-connections: 8;
+    in-out property <bool> add-paused;
+    in-out property <string> add-error;
+    callback add-requested();
+    callback add-submit();
+
+    // Settings dialog
+    in-out property <bool> settings-open;
+    in-out property <string> s-folder;
+    in-out property <bool> s-sort;
+    in-out property <int> s-parallel: 3;
+    in-out property <int> s-connections: 8;
+    in-out property <string> s-limit;
+    in-out property <bool> s-schedule;
+    in-out property <string> s-start;
+    in-out property <string> s-stop;
+    in-out property <bool> s-dark: true;
+    in-out property <bool> s-clipboard: true;
+    in-out property <string> s-error;
+    in-out property <string> s-bg: "space";
+    in-out property <string> s-dock: "glass";
+    in-out property <string> s-frame: "match";
+    in property <[Swatch]> bg-swatches;
+    in property <[Swatch]> dock-swatches;
+    in property <[Swatch]> frame-swatches;
+    // Show the chosen colours right away; put the saved ones back when Settings closes.
+    callback colors-preview();
+    callback colors-reset();
+
+    // Browser extension setup guide
+    in-out property <bool> guide-open;
+    in property <string> guide-browser: "Chrome";
+    in property <string> guide-folder;
+    in property <string> guide-note;
+    callback guide-start(string);
+    callback guide-copy();
+    callback guide-reopen();
+    callback settings-requested();
+    callback settings-submit();
+
+    // Remove dialog
+    in-out property <bool> remove-open;
+    in property <string> remove-name;
+    in property <bool> remove-finished;
+    in-out property <bool> remove-delete-file;
+    callback remove-requested();
+    callback remove-submit();
+
+    // About dialog
+    in-out property <bool> about-open;
+    in property <string> app-version;
+    callback open-url(string);
+
+    // Right-click menu on a download
+    in-out property <bool> menu-open;
+    property <length> menu-x;
+    property <length> menu-y;
+
+    property <bool> has-selection: selected-id >= 0;
+    property <bool> dark-mode: Theme.dark;
+    property <bool> ready;
+    // Set once the window is on screen, so the entrance animation is seen.
+    in property <bool> started;
+    property <int> twinkle;
+    property <[Star]> stars: [
+        {x:0.000,y:0.921,s:1.5,p:0}, {x:0.729,y:0.533,s:1.5,p:2}, {x:0.755,y:0.543,s:2.1,p:1}, {x:0.817,y:0.242,s:1.6,p:2}, {x:0.698,y:0.054,s:2.1,p:1}, {x:0.922,y:0.807,s:1.2,p:1}, {x:0.923,y:0.689,s:2.0,p:1}, {x:0.912,y:0.908,s:1.6,p:1}, {x:0.837,y:0.332,s:1.2,p:0}, {x:0.428,y:0.295,s:2.5,p:1}, {x:0.729,y:0.878,s:1.1,p:0}, {x:0.561,y:0.509,s:1.7,p:0}, {x:0.909,y:0.055,s:1.6,p:1}, {x:0.664,y:0.924,s:1.8,p:0}, {x:0.406,y:0.284,s:1.6,p:1}, {x:0.333,y:0.532,s:2.0,p:0}, {x:0.906,y:0.458,s:2.4,p:1}, {x:0.634,y:0.516,s:1.8,p:2}, {x:0.940,y:0.397,s:2.1,p:0}, {x:0.587,y:0.351,s:1.5,p:1}, {x:0.795,y:0.878,s:1.2,p:2}, {x:0.078,y:0.407,s:1.2,p:0}, {x:0.996,y:0.220,s:2.0,p:0}, {x:0.457,y:0.593,s:1.2,p:2}, {x:0.885,y:0.891,s:2.4,p:2}, {x:0.761,y:0.275,s:1.0,p:0}, {x:0.076,y:0.002,s:2.0,p:0}, {x:0.741,y:0.489,s:2.1,p:0}, {x:0.882,y:0.235,s:1.6,p:2}, {x:0.118,y:0.489,s:1.0,p:2}, {x:0.637,y:0.922,s:1.0,p:2}, {x:0.188,y:0.969,s:1.9,p:2}, {x:0.266,y:0.223,s:1.3,p:1}, {x:0.052,y:0.769,s:2.1,p:2}, {x:0.498,y:0.033,s:1.2,p:2}, {x:0.131,y:0.688,s:2.4,p:0}, {x:0.883,y:0.861,s:2.6,p:2}, {x:0.765,y:0.420,s:1.4,p:2}, {x:0.882,y:0.398,s:1.4,p:1}, {x:0.887,y:0.559,s:1.6,p:1}, {x:0.735,y:0.335,s:2.2,p:1}, {x:0.199,y:0.312,s:2.6,p:2}, {x:0.632,y:0.872,s:2.5,p:0}, {x:0.645,y:0.135,s:1.8,p:1}, {x:0.771,y:0.946,s:1.8,p:0}, {x:0.447,y:0.166,s:2.1,p:1}, {x:0.562,y:0.507,s:2.2,p:1}, {x:0.751,y:0.026,s:1.5,p:1}, {x:0.203,y:0.723,s:1.5,p:0}, {x:0.660,y:0.429,s:1.1,p:2}, {x:0.823,y:0.915,s:2.5,p:2}, {x:0.959,y:0.025,s:2.2,p:1}, {x:0.724,y:0.898,s:1.1,p:0}, {x:0.080,y:0.108,s:1.1,p:0}, {x:0.605,y:0.946,s:1.3,p:0}, {x:0.202,y:0.675,s:1.4,p:1}, {x:0.994,y:0.423,s:2.1,p:2}, {x:0.397,y:0.416,s:1.1,p:0}, {x:0.808,y:0.974,s:1.2,p:2}, {x:0.509,y:0.122,s:1.3,p:1}, {x:0.171,y:0.078,s:1.4,p:1}, {x:0.556,y:0.481,s:2.6,p:0}, {x:0.413,y:0.314,s:1.0,p:0}, {x:0.413,y:0.091,s:1.4,p:2}, {x:0.777,y:0.764,s:1.7,p:2}, {x:0.962,y:0.801,s:2.1,p:1}, {x:0.348,y:0.407,s:1.8,p:1}, {x:0.567,y:0.722,s:2.1,p:1}, {x:0.729,y:0.885,s:2.4,p:2}, {x:0.438,y:0.487,s:2.5,p:2}
+    ];
+
+    init => {
+        Palette.color-scheme = Theme.dark ? ColorScheme.dark : ColorScheme.light;
+    }
+    changed dark-mode => {
+        Palette.color-scheme = self.dark-mode ? ColorScheme.dark : ColorScheme.light;
+    }
+    changed settings-open => {
+        if (!self.settings-open) { root.colors-reset(); }
+    }
+    changed s-dark => {
+        if (self.settings-open) { root.colors-preview(); }
+    }
+
+    Timer {
+        interval: 40ms;
+        running: root.started && !root.ready;
+        triggered => { root.ready = true; }
+    }
+    Timer {
+        interval: 4s;
+        running: Theme.dark;
+        triggered => { root.twinkle = Math.mod(root.twinkle + 1, 3); }
+    }
+
+    // ── Space background ──
+    Rectangle {
+        clip: true;
+        Rectangle {
+            width: root.width * 1.1;
+            height: self.width;
+            x: -root.width * 0.42;
+            y: root.height * 0.38;
+            background: @radial-gradient(circle, Theme.glow 0%, transparent 62%);
+        }
+        Rectangle {
+            width: root.width * 0.9;
+            height: self.width;
+            x: root.width * 0.55;
+            y: -root.width * 0.5;
+            background: @radial-gradient(circle, Theme.glow2 0%, transparent 62%);
+        }
+        for star in root.stars: Rectangle {
+            x: parent.width * star.x;
+            y: parent.height * star.y;
+            width: star.s * 1px;
+            height: star.s * 1px;
+            border-radius: star.s * 0.5px;
+            visible: Theme.dark;
+            background: #ffffff.with-alpha(Math.mod(star.p + root.twinkle, 3) == 0 ? 0.9 : Math.mod(star.p + root.twinkle, 3) == 1 ? 0.45 : 0.18);
+            animate background { duration: 900ms; easing: ease-in-out; }
+        }
+    }
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if (root.menu-open && event.text == Key.Escape) {
+                root.menu-open = false;
+                return accept;
+            }
+            if (root.add-open || root.settings-open || root.remove-open || root.guide-open || root.about-open) {
+                if (event.text == Key.Escape) {
+                    root.about-open = false;
+                    root.add-open = false;
+                    root.settings-open = false;
+                    root.remove-open = false;
+                    root.guide-open = false;
+                    return accept;
+                }
+                return reject;
+            }
+            if (event.text == Key.Delete && root.has-selection) {
+                root.remove-requested();
+                return accept;
+            }
+            if (event.modifiers.control && (event.text == "n" || event.text == "N")) {
+                root.add-requested();
+                return accept;
+            }
+            if (event.text == " " && root.has-selection) {
+                root.act(root.selected-kind == 1 || root.selected-kind == 0 ? "pause" : "resume");
+                return accept;
+            }
+            reject
+        }
+
+        Rectangle {
+            width: parent.width;
+            height: parent.height;
+            y: root.ready ? 0px : 26px;
+            opacity: root.ready ? 1 : 0;
+            animate y { duration: 700ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+            animate opacity { duration: 550ms; }
+
+            VerticalLayout {
+                padding: 22px;
+                padding-bottom: 0px;
+                spacing: 16px;
+
+                // ── Header ──
+                HorizontalLayout {
+                    padding-left: 6px;
+                    padding-right: 6px;
+                    spacing: 26px;
+                    HorizontalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 18px;
+                        VerticalLayout {
+                            alignment: center;
+                            LogoMark { busy: root.stat-active != "0"; shown: root.ready; }
+                        }
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 1;
+                        spacing: 2px;
+                        Text {
+                            text: "Download Fast";
+                            color: Theme.accent;
+                            font-size: 14px;
+                            font-weight: 700;
+                            letter-spacing: 0.5px;
+                        }
+                        Text {
+                            text: root.title-text;
+                            color: Theme.text;
+                            font-size: 36px;
+                            font-weight: 800;
+                            overflow: elide;
+                        }
+                    }
+                    }
+                    Stat { value: root.stat-downloads; label: "downloads"; }
+                    StatSep { }
+                    Stat { value: root.stat-active; label: "downloading"; }
+                    StatSep { }
+                    Stat { value: root.stat-speed; label: "speed"; }
+                    StatSep { }
+                    Stat { value: root.stat-done; label: "finished"; }
+                }
+
+                HorizontalLayout {
+                    spacing: 16px;
+                    vertical-stretch: 1;
+
+                    // ── Sidebar ──
+                    Glass {
+                        width: 250px;
+                        VerticalLayout {
+                            padding: 14px;
+                            padding-top: 16px;
+                            spacing: 10px;
+                            HorizontalLayout {
+                                padding-left: 6px;
+                                padding-right: 6px;
+                                Text {
+                                    text: "Library";
+                                    color: Theme.text;
+                                    font-size: 14px;
+                                    font-weight: 700;
+                                    horizontal-stretch: 1;
+                                }
+                                if root.stat-active != "0": HorizontalLayout {
+                                    spacing: 6px;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Rectangle {
+                                            width: 6px;
+                                            height: 6px;
+                                            border-radius: 3px;
+                                            background: Theme.accent.with-alpha(0.35 + 0.65 * Math.abs(Math.sin(animation-tick() / 1ms * 0.18deg)));
+                                        }
+                                    }
+                                    Text { text: "live"; color: Theme.accent; font-size: 11px; vertical-alignment: center; }
+                                }
+                            }
+                            Rectangle {
+                                // The highlight slides to the chosen item.
+                                Rectangle {
+                                    visible: root.nav-index >= 0;
+                                    x: 0;
+                                    width: parent.width;
+                                    height: 40px;
+                                    y: root.nav-index * 42px - (root.nav-heading-index >= 0 && root.nav-index > root.nav-heading-index ? 12px : 0px);
+                                    animate y { duration: 150ms; easing: ease-out; }
+                                    border-radius: 10px;
+                                    background: Theme.selected;
+                                    border-width: 1px;
+                                    border-color: Theme.accent.with-alpha(0.28);
+                                }
+                                VerticalLayout {
+                                    spacing: 2px;
+                                    alignment: start;
+                                    for item[i] in root.nav: NavRow {
+                                        item: item;
+                                        total: root.total-count;
+                                        active: i == root.nav-index;
+                                        clicked => {
+                                            root.filter = item.key;
+                                            root.nav-index = i;
+                                            root.filter-chosen(item.key);
+                                        }
+                                    }
+                                }
+                            }
+                            Rectangle { vertical-stretch: 1; }
+                        }
+                    }
+
+                    // ── Downloads ──
+                    Glass {
+                        horizontal-stretch: 1;
+                        VerticalLayout {
+                            padding: 10px;
+                            padding-top: 4px;
+                            HorizontalLayout {
+                                height: 36px;
+                                padding-left: 10px;
+                                padding-right: 12px;
+                                spacing: 14px;
+                                Rectangle { width: 34px; }
+                                Text { text: "NAME"; horizontal-stretch: 1; min-width: 140px; color: Theme.muted; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; vertical-alignment: center; }
+                                Text { text: "SIZE"; width: 140px; color: Theme.muted; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; vertical-alignment: center; }
+                                Text { text: "PROGRESS"; width: 160px; color: Theme.muted; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; vertical-alignment: center; }
+                                Text { text: "SPEED"; width: 90px; color: Theme.muted; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; vertical-alignment: center; }
+                                Text { text: "ETA"; width: 56px; color: Theme.muted; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; vertical-alignment: center; }
+                                Text { text: "STATUS"; width: 112px; color: Theme.muted; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; vertical-alignment: center; }
+                            }
+                            Rectangle { height: 1px; background: Theme.border; }
+                            Rectangle {
+                                vertical-stretch: 1;
+                                ListView {
+                                    for r in root.rows: DownloadRow {
+                                        dl: r;
+                                        selected: r.id == root.selected-id;
+                                        clicked => {
+                                            root.selected-id = r.id;
+                                            root.row-chosen(r.id);
+                                            keys.focus();
+                                        }
+                                        double-clicked => { root.row-opened(r.id); }
+                                        right-clicked(x, y) => {
+                                            root.selected-id = r.id;
+                                            root.row-chosen(r.id);
+                                            root.menu-x = x;
+                                            root.menu-y = y;
+                                            root.menu-open = true;
+                                            keys.focus();
+                                        }
+                                    }
+                                }
+                                if root.rows.length == 0: VerticalLayout {
+                                    alignment: center;
+                                    spacing: 16px;
+                                    padding: 30px;
+                                    HorizontalLayout {
+                                        alignment: center;
+                                        Tile {
+                                            width: 64px;
+                                            height: 64px;
+                                            icon-size: 28px;
+                                            icon: root.filter == "all" ? "active" : root.filter;
+                                            tint: Theme.muted;
+                                        }
+                                    }
+                                    Text {
+                                        text: root.empty-text;
+                                        color: Theme.muted;
+                                        font-size: 14px;
+                                        horizontal-alignment: center;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ── Footer: status, dock, notices ──
+                HorizontalLayout {
+                    height: 92px;
+                    spacing: 16px;
+                    padding-left: 6px;
+                    padding-right: 6px;
+                    Text {
+                        text: root.status-text;
+                        color: Theme.muted;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                        min-width: 0px;
+                        preferred-width: 0px;
+                        overflow: elide;
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Glass {
+                            height: 64px;
+                            border-radius: 20px;
+                            background: Theme.dock-bg;
+                            border-color: Theme.dock-border;
+                            animate background, border-color { duration: 300ms; }
+                            width: dock.preferred-width;
+                            dock := HorizontalLayout {
+                                padding: 10px;
+                                spacing: 6px;
+                                DockBtn { icon: "add"; tip: "Add  (Ctrl+N)"; primary: true; clicked => { root.add-requested(); } }
+                                DockSep { }
+                                DockBtn {
+                                    icon: "resume";
+                                    tip: "Resume";
+                                    enabled: root.selected-kind == 2 || root.selected-kind == 4;
+                                    clicked => { root.act("resume"); }
+                                }
+                                DockBtn {
+                                    icon: "pause";
+                                    tip: "Pause";
+                                    enabled: root.selected-kind == 0 || root.selected-kind == 1;
+                                    clicked => { root.act("pause"); }
+                                }
+                                DockBtn {
+                                    icon: "remove";
+                                    tip: "Remove";
+                                    danger: true;
+                                    enabled: root.has-selection;
+                                    clicked => { root.remove-requested(); }
+                                }
+                                DockSep { }
+                                DockBtn {
+                                    icon: "up";
+                                    tip: "Move up";
+                                    enabled: root.selected-kind == 0 || root.selected-kind == 2;
+                                    clicked => { root.act("up"); }
+                                }
+                                DockBtn {
+                                    icon: "down";
+                                    tip: "Move down";
+                                    enabled: root.selected-kind == 0 || root.selected-kind == 2;
+                                    clicked => { root.act("down"); }
+                                }
+                                DockBtn {
+                                    icon: "folder";
+                                    tip: "Open folder";
+                                    enabled: root.has-selection;
+                                    clicked => { root.act("folder"); }
+                                }
+                                DockSep { }
+                                DockBtn { icon: "pause-all"; tip: "Pause all"; clicked => { root.act("pause-all"); } }
+                                DockBtn { icon: "resume-all"; tip: "Resume all"; clicked => { root.act("resume-all"); } }
+                                DockSep { }
+                                DockBtn { icon: "settings"; tip: "Settings"; clicked => { root.settings-requested(); } }
+                            }
+                        }
+                    }
+                    Text {
+                        text: root.notice;
+                        color: Theme.danger;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                        horizontal-alignment: right;
+                        horizontal-stretch: 1;
+                        min-width: 0px;
+                        preferred-width: 0px;
+                        overflow: elide;
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Btn { text: "About"; clicked => { root.about-open = true; } }
+                    }
+                }
+            }
+        }
+    }
+
+    // ── Right-click menu on a download ──
+    if root.menu-open: Rectangle {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        // A click anywhere else closes the menu.
+        TouchArea {
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down) { root.menu-open = false; }
+            }
+        }
+        menu := Rectangle {
+            property <length> h: lines.preferred-height;
+            width: 230px;
+            height: h;
+            x: max(8px, min(root.menu-x, root.width - self.width - 8px));
+            y: root.menu-y + h > root.height - 8px ? max(8px, root.menu-y - h) : root.menu-y;
+            border-radius: 12px;
+            background: Theme.panel-solid;
+            border-width: 1px;
+            border-color: Theme.border;
+            drop-shadow-blur: 24px;
+            drop-shadow-color: #00000070;
+            TouchArea { }
+            lines := VerticalLayout {
+                padding: 5px;
+                if root.selected-kind == 3: MenuLine {
+                    text: "Open";
+                    icon: "open";
+                    keys: "Double-click";
+                    clicked => { root.menu-open = false; root.act("open"); }
+                }
+                MenuLine {
+                    text: "Open folder";
+                    icon: "folder";
+                    clicked => { root.menu-open = false; root.act("folder"); }
+                }
+                if root.selected-kind != 3: MenuSep { }
+                if root.selected-kind == 2 || root.selected-kind == 4: MenuLine {
+                    text: root.selected-kind == 4 ? "Try again" : "Resume";
+                    icon: "resume";
+                    keys: "Space";
+                    clicked => { root.menu-open = false; root.act("resume"); }
+                }
+                if root.selected-kind == 0 || root.selected-kind == 1: MenuLine {
+                    text: "Pause";
+                    icon: "pause";
+                    keys: "Space";
+                    clicked => { root.menu-open = false; root.act("pause"); }
+                }
+                if root.selected-kind == 0 || root.selected-kind == 2: MenuLine {
+                    text: "Move up";
+                    icon: "up";
+                    clicked => { root.menu-open = false; root.act("up"); }
+                }
+                if root.selected-kind == 0 || root.selected-kind == 2: MenuLine {
+                    text: "Move down";
+                    icon: "down";
+                    clicked => { root.menu-open = false; root.act("down"); }
+                }
+                MenuSep { }
+                MenuLine {
+                    text: "Copy link";
+                    icon: "link";
+                    clicked => { root.menu-open = false; root.act("copy-link"); }
+                }
+                MenuSep { }
+                MenuLine {
+                    text: "Remove…";
+                    icon: "remove";
+                    keys: "Del";
+                    danger: true;
+                    clicked => { root.menu-open = false; root.remove-requested(); }
+                }
+            }
+        }
+    }
+
+    // ── Add dialog ──
+    if root.add-open: Dialog {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        title: "Add downloads";
+        cancel => { root.add-open = false; keys.focus(); }
+        init => { urls.focus(); }
+        Field {
+            label: "Links, one per line";
+            urls := TextEdit {
+                height: 110px;
+                text <=> root.add-urls;
+                font-size: 13px;
+            }
+        }
+        Check {
+            text: "These links are mirrors of the same file";
+            checked <=> root.add-mirrors;
+        }
+        HorizontalLayout {
+            spacing: 12px;
+            Field {
+                label: "Save as (optional)";
+                LineEdit {
+                    text <=> root.add-name;
+                    placeholder-text: "Name from the server";
+                }
+            }
+            Field {
+                label: "Connections";
+                width: 130px;
+                SpinBox {
+                    minimum: 1;
+                    maximum: 32;
+                    value <=> root.add-connections;
+                }
+            }
+        }
+        Field {
+            label: "Folder (optional)";
+            LineEdit {
+                text <=> root.add-folder;
+                placeholder-text: "Automatic: sorted by file type";
+            }
+        }
+        Field {
+            label: "SHA-256 (optional)";
+            LineEdit {
+                text <=> root.add-sha;
+                placeholder-text: "Checked when the download finishes";
+            }
+        }
+        Check {
+            text: "Add paused";
+            checked <=> root.add-paused;
+        }
+        if root.add-error != "": Text {
+            text: root.add-error;
+            color: Theme.danger;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            Btn { text: "Cancel"; clicked => { root.add-open = false; keys.focus(); } }
+            Btn { text: "Add"; primary: true; clicked => { root.add-submit(); } }
+        }
+    }
+
+    // ── Settings dialog ──
+    if root.settings-open: Dialog {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        title: "Settings";
+        cancel => { root.settings-open = false; keys.focus(); }
+        panel-width: 580px;
+        Field {
+            label: "Download folder";
+            LineEdit { text <=> root.s-folder; }
+        }
+        Check {
+            switch: true;
+            text: "Sort into folders by file type (Video, Music, Archives…)";
+            checked <=> root.s-sort;
+        }
+        HorizontalLayout {
+            spacing: 12px;
+            Field {
+                label: "Downloads at once";
+                SpinBox { minimum: 1; maximum: 16; value <=> root.s-parallel; }
+            }
+            Field {
+                label: "Connections each";
+                SpinBox { minimum: 1; maximum: 32; value <=> root.s-connections; }
+            }
+            Field {
+                label: "Speed limit";
+                LineEdit { text <=> root.s-limit; placeholder-text: "None (e.g. 2M, 500K)"; }
+            }
+        }
+        Check {
+            switch: true;
+            text: "Only download during a daily time window";
+            checked <=> root.s-schedule;
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            Text { text: "From"; color: Theme.muted; vertical-alignment: center; }
+            LineEdit { width: 90px; text <=> root.s-start; enabled: root.s-schedule; placeholder-text: "23:00"; }
+            Text { text: "to"; color: Theme.muted; vertical-alignment: center; }
+            LineEdit { width: 90px; text <=> root.s-stop; enabled: root.s-schedule; placeholder-text: "07:00"; }
+        }
+        Check {
+            switch: true;
+            text: "Dark mode";
+            checked <=> root.s-dark;
+        }
+        Text {
+            text: "Colours";
+            color: Theme.text;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        Field {
+            label: "Background (dark mode)";
+            SwatchRow { items: root.bg-swatches; value <=> root.s-bg; picked => { root.colors-preview(); } }
+        }
+        Field {
+            label: "Dock (bottom bar)";
+            SwatchRow { items: root.dock-swatches; value <=> root.s-dock; picked => { root.colors-preview(); } }
+        }
+        Field {
+            label: "Window frame";
+            SwatchRow { items: root.frame-swatches; value <=> root.s-frame; picked => { root.colors-preview(); } }
+        }
+        Text {
+            text: "Browser";
+            color: Theme.text;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        Check {
+            switch: true;
+            text: "Catch file links I copy (right-click a download link, Copy link)";
+            checked <=> root.s-clipboard;
+        }
+        Text {
+            text: "To catch downloads when you click them, add the Download Fast extension:";
+            color: Theme.muted;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 8px;
+            Btn { text: "Set up Chrome"; clicked => { root.settings-open = false; root.guide-start("chrome"); } }
+            Btn { text: "Set up Edge"; clicked => { root.settings-open = false; root.guide-start("edge"); } }
+        }
+        if root.s-error != "": Text {
+            text: root.s-error;
+            color: Theme.danger;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            Btn { text: "Cancel"; clicked => { root.settings-open = false; keys.focus(); } }
+            Btn { text: "Save"; primary: true; clicked => { root.settings-submit(); } }
+        }
+    }
+
+    // ── Browser setup guide ──
+    if root.guide-open: Dialog {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        title: "Connect " + root.guide-browser;
+        cancel => { root.guide-open = false; keys.focus(); }
+        panel-width: 600px;
+        Text {
+            text: root.guide-browser + " only lets you add this extension yourself. It takes three clicks in the Extensions page that just opened:";
+            color: Theme.text;
+            wrap: word-wrap;
+        }
+        for step[i] in [
+            "Turn on Developer mode (the switch at the top right).",
+            "Click Load unpacked.",
+            "Choose the folder below. Its path is already copied: paste it into the folder box and press Enter, then click Select Folder.",
+        ]: HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                alignment: start;
+                Rectangle {
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 12px;
+                    background: Theme.accent.with-alpha(0.18);
+                    border-width: 1px;
+                    border-color: Theme.accent.with-alpha(0.5);
+                    Text {
+                        text: i + 1;
+                        color: Theme.accent;
+                        font-size: 12px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+            Text {
+                text: step;
+                color: Theme.text;
+                wrap: word-wrap;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+        }
+        Rectangle {
+            height: 40px;
+            border-radius: 10px;
+            background: Theme.tile;
+            border-width: 1px;
+            border-color: Theme.border;
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 6px;
+                spacing: 8px;
+                Text {
+                    text: root.guide-folder;
+                    color: Theme.text;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Btn { text: "Copy"; clicked => { root.guide-copy(); } }
+                }
+            }
+        }
+        Text {
+            text: "After that, downloads you start in " + root.guide-browser + " go to Download Fast, and right-clicking a link offers Save with Download Fast. " + root.guide-browser + " may remind you about developer-mode extensions when it starts; that's expected.";
+            color: Theme.muted;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+        if root.guide-note != "": Text {
+            text: root.guide-note;
+            color: Theme.warn;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            Btn { text: "Open Extensions page"; clicked => { root.guide-reopen(); } }
+            Btn { text: "Done"; primary: true; clicked => { root.guide-open = false; keys.focus(); } }
+        }
+    }
+
+    // ── About ──
+    if root.about-open: Dialog {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        title: "About Download Fast";
+        cancel => { root.about-open = false; keys.focus(); }
+        panel-width: 520px;
+        HorizontalLayout {
+            alignment: center;
+            padding-top: 6px;
+            LogoMark { shown: true; }
+        }
+        VerticalLayout {
+            spacing: 4px;
+            Text {
+                text: "Download Fast";
+                color: Theme.text;
+                font-size: 28px;
+                font-weight: 800;
+                horizontal-alignment: center;
+            }
+            Text {
+                text: "Version " + root.app-version;
+                color: Theme.muted;
+                font-size: 12px;
+                horizontal-alignment: center;
+            }
+            Text {
+                text: "Created by Danny Rudd";
+                color: Theme.accent;
+                font-size: 15px;
+                font-weight: 600;
+                horizontal-alignment: center;
+            }
+        }
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                height: 40px;
+                width: gh.preferred-width;
+                border-radius: 10px;
+                border-width: 1px;
+                border-color: Theme.border;
+                background: gh-ta.has-hover ? Theme.hover : Theme.tile;
+                animate background { duration: 140ms; }
+                gh := HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 16px;
+                    spacing: 10px;
+                    VerticalLayout {
+                        alignment: center;
+                        Image {
+                            source: @image-url("github.svg");
+                            colorize: Theme.text;
+                            width: 20px;
+                            height: 20px;
+                        }
+                    }
+                    Text {
+                        text: "github.com/danny19862025";
+                        color: Theme.text;
+                        vertical-alignment: center;
+                    }
+                }
+                gh-ta := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.open-url("https://github.com/danny19862025"); }
+                }
+            }
+        }
+        Text {
+            text: "A fast, polite download manager. Each file is fetched over several connections at once, downloads pause and resume even after a restart, and finished files are sorted into tidy folders. The browser extension hands downloads from Chrome, Edge and Firefox to Download Fast.\n\nDownload Fast sends nothing to anyone. MIT licence.";
+            color: Theme.muted;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: end;
+            Btn { text: "Close"; primary: true; clicked => { root.about-open = false; keys.focus(); } }
+        }
+    }
+
+    // ── Remove dialog ──
+    if root.remove-open: Dialog {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        title: "Remove download";
+        cancel => { root.remove-open = false; keys.focus(); }
+        panel-width: 460px;
+        Text {
+            text: root.remove-finished
+                ? "Remove “" + root.remove-name + "” from the list?"
+                : "Remove “" + root.remove-name + "”? The partly downloaded data will be deleted.";
+            color: Theme.text;
+            wrap: word-wrap;
+        }
+        if root.remove-finished: Check {
+            text: "Also delete the file from disk";
+            checked <=> root.remove-delete-file;
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            Btn { text: "Cancel"; clicked => { root.remove-open = false; keys.focus(); } }
+            Btn { text: "Remove"; primary: true; danger: true; clicked => { root.remove-submit(); } }
+        }
+    }
+}
+
+// Shown while the app starts: only the logo, drawing itself, in a frameless transparent window.
+export component Splash inherits Window {
+    no-frame: true;
+    always-on-top: true;
+    background: transparent;
+    width: 260px;
+    height: 260px;
+    title: "Download Fast";
+    icon: @image-url("icon.svg");
+    // 0 waiting, 1 drawing, 2 leaving
+    in-out property <int> phase;
+    Timer {
+        interval: 60ms;
+        running: root.phase == 0;
+        triggered => { root.phase = 1; }
+    }
+    Timer {
+        interval: 1250ms;
+        running: root.phase == 1;
+        triggered => { root.phase = 2; }
+    }
+
+    // Soft glow behind the logo.
+    Rectangle {
+        width: 240px;
+        height: 240px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        background: @radial-gradient(circle, #14b8a650 0%, #14b8a600 62%);
+        opacity: root.phase == 1 ? 1 : 0;
+        animate opacity { duration: 500ms; easing: ease-in-out; }
+    }
+    // A ring that ripples outwards once.
+    Rectangle {
+        width: root.phase >= 1 ? 250px : 70px;
+        height: self.width;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: self.width / 2;
+        border-width: 2px;
+        border-color: #2dd4bf;
+        opacity: root.phase >= 1 ? 0 : 0.9;
+        animate width { duration: 1000ms; delay: 350ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+        animate opacity { duration: 900ms; delay: 300ms; easing: ease-out; }
+    }
+    // The logo, revealed left to right as if drawn.
+    Rectangle {
+        width: 132px;
+        height: 132px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2 - (root.phase == 2 ? 10px : 0px);
+        opacity: root.phase == 2 ? 0 : 1;
+        animate y, opacity { duration: 320ms; easing: ease-in; }
+        Rectangle {
+            x: 0;
+            y: 0;
+            height: parent.height;
+            width: root.phase >= 1 ? parent.width : 0px;
+            clip: true;
+            animate width { duration: 800ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
+            Path {
+                x: 0;
+                y: 0;
+                width: 132px;
+                height: 132px;
+                viewbox-width: 64;
+                viewbox-height: 64;
+                stroke: #14b8a6;
+                stroke-width: 7px;
+                fill: transparent;
+                commands: "M 6 14 C 22 14 24 32 38 32 M 6 50 C 22 50 24 32 38 32 M 38 32 L 58 32 M 50 23 L 59 32 L 50 41";
+            }
+        }
+    }
+}

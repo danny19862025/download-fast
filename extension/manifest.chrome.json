@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Download Fast",
+  "version": "0.1.0",
+  "description": "Send links and downloads to the Download Fast download manager.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvNZLhJVnDPu8DEMZUz6KcxKnZ3RD17y11ZWD3b+xuWEgvQ2zLTTFyHppTKGHRundZc7d69jwoo/h70nPtUvokxmERdjrO7jhMhj7EbnzGYhORn/Cyc8pd7GDpeIl4lNngZUxbcOVB8UP7BWoECbqxSu1I2XAlgm7hVmVAIE2EdPm6Y+fxHNBE1K8wttVvIWMFzqpJye44lEa5mKyFIZedRrSXYKNT6WomngXmu6vERBreLjTblm7QcDsylo7uJnBAll3QOQXzSH7Z6BxXoM9KRI9koz2ukOr0uendx3zE2FjS2U+YqtdtXS4NK539tEEoWqpyL3P4BRj8+uwl2zLcwIDAQAB",
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "action": {
+    "default_title": "Open Download Fast",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["contextMenus", "downloads", "nativeMessaging", "notifications", "storage"],
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "minimum_chrome_version": "123"
+}

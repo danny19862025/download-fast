@@ -1,0 +1,79 @@
+:root {
+  color-scheme: dark light;
+  --bg: #0b1517;
+  --panel: #0f1d20;
+  --border: #1d3438;
+  --text: #e4f1f0;
+  --muted: #84a09e;
+  --accent: #14b8a6;
+  --on-accent: #032421;
+  --bad: #f87171;
+  --ok: #5eead4;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f3f7f7;
+    --panel: #ffffff;
+    --border: #d3dfdf;
+    --text: #0f2421;
+    --muted: #5a6f6c;
+    --bad: #dc2626;
+    --ok: #0f766e;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 system-ui, "Segoe UI", Ubuntu, Cantarell, sans-serif;
+}
+main { max-width: 620px; margin: 0 auto; padding: 32px 20px 48px; }
+header { display: flex; gap: 14px; align-items: center; margin-bottom: 24px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 12px; }
+section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+p { margin: 0 0 10px; }
+.muted { color: var(--muted); font-size: 13px; }
+.status { font-weight: 600; }
+.status.ok { color: var(--ok); }
+.status.bad { color: var(--bad); }
+.help pre {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  user-select: all;
+}
+.row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.stack { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.indent { margin-left: 28px; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+input[type="number"] { width: 80px; }
+input, textarea {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font: inherit;
+}
+input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input:disabled, textarea:disabled { opacity: .5; }
+button {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.saved { color: var(--ok); min-height: 1.5em; margin: 0; }

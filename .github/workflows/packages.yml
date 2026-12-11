@@ -1,0 +1,42 @@
+name: Test and package
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    # The oldest supported Ubuntu keeps the binaries compatible with older distributions.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libfontconfig1-dev libxkbcommon-dev \
+            libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev
+      - name: Tests
+        run: |
+          node extension/build.js
+          node --test extension/test
+          cargo test --workspace --locked
+      - name: Packages
+        run: bash packaging/build-packages.sh
+      - name: Smoke test
+        run: bash packaging/smoke-test.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: downloadfast-linux
+          path: |
+            dist/*.deb
+            dist/*.rpm
+            dist/*.AppImage
+            extension/dist/*.zip

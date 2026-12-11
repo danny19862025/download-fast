@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Download Fast
+GenericName=Download Manager
+Comment=Fast, polite segmented downloads
+Exec=downloadfast gui
+Icon=downloadfast
+Terminal=false
+Categories=Network;FileTransfer;
+Keywords=download;manager;mirror;segmented;
+StartupWMClass=downloadfast

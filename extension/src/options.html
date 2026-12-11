@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Download Fast settings</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="icons/icon-48.png" alt="" width="40" height="40">
+      <div>
+        <h1>Download Fast</h1>
+        <p class="muted">Send links and downloads to the Download Fast download manager.</p>
+      </div>
+    </header>
+
+    <section>
+      <h2>Connection</h2>
+      <p id="status" class="status">Checking…</p>
+      <div id="help" class="help" hidden>
+        <p>Install Download Fast, then run this once in a terminal so your browser can reach it:</p>
+        <pre>downloadfast setup-browser</pre>
+        <p class="muted">The Linux packages do this for every user automatically. Restart the browser afterwards.</p>
+      </div>
+      <button id="check" type="button">Check again</button>
+    </section>
+
+    <section>
+      <h2>Downloads started in the browser</h2>
+      <label class="row">
+        <input id="takeover" type="checkbox">
+        <span>Hand downloads over to Download Fast</span>
+      </label>
+      <label class="row indent">
+        <span>Only files of at least</span>
+        <input id="minSizeMB" type="number" min="0" step="1" inputmode="numeric">
+        <span>MB (0 = every download)</span>
+      </label>
+      <label class="stack indent">
+        <span>Always keep downloads from these sites in the browser (one per line)</span>
+        <textarea id="skipSites" rows="3" placeholder="example.com"></textarea>
+      </label>
+      <p class="muted indent">Files that need you to be signed in to a site may not download in Download Fast. Add such sites above.
+        If Download Fast cannot take a download, it goes back to the browser.</p>
+      <p id="saved" class="saved" aria-live="polite"></p>
+    </section>
+
+    <section>
+      <h2>Right-click menu</h2>
+      <p class="muted">Right-click any link, video or audio and choose <b>Save with Download Fast</b>. The toolbar button opens the Download Fast window.</p>
+    </section>
+  </main>
+  <script src="logic.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
