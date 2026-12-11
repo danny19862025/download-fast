@@ -1656,6 +1656,7 @@ export component AppWindow inherits Window {
         }
         HorizontalLayout {
             alignment: center;
+            spacing: 10px;
             Rectangle {
                 height: 40px;
                 width: gh.preferred-width;
@@ -1686,6 +1687,36 @@ export component AppWindow inherits Window {
                 gh-ta := TouchArea {
                     mouse-cursor: pointer;
                     clicked => { root.open-url("https://github.com/danny19862025"); }
+                }
+            }
+            Rectangle {
+                height: 40px;
+                width: bmc.preferred-width;
+                border-radius: 10px;
+                background: bmc-ta.has-hover ? #ffe74d : #ffdd00;
+                animate background { duration: 140ms; }
+                bmc := HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 16px;
+                    spacing: 8px;
+                    VerticalLayout {
+                        alignment: center;
+                        Image {
+                            source: @image-url("coffee.svg");
+                            width: 22px;
+                            height: 22px;
+                        }
+                    }
+                    Text {
+                        text: "Buy Me a Coffee";
+                        color: #0d0c22;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                }
+                bmc-ta := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.open-url("https://buymeacoffee.com/danny1986"); }
                 }
             }
         }
