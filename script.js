@@ -1,54 +1,147 @@
-// Download Fast website: starfield, scroll reveals, the live segmented-download demo,
-// the one-connection vs eight-connection race, and the tilting screenshot.
+// Download Fast Website — Ambient starfield + packet streams, 6-theme switcher,
+// interactive 1-32 connection segment-stealing simulator, 1-vs-8 race, 3D screenshot
+// switcher, cursor-spotlight cards, distro install switcher, and CLI playground.
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const $ = (s) => document.querySelector(s);
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
-  // ── Starfield (twinkling, gently drifting) ──
+  // ── 1. Theme Switcher (6 real app themes) ──
+  const themeDots = $$("[data-set-theme]");
+  function applyTheme(name) {
+    document.documentElement.dataset.theme = name;
+    themeDots.forEach((b) => {
+      const active = b.dataset.setTheme === name;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    try { localStorage.setItem("df-theme", name); } catch {}
+  }
+  themeDots.forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
+  try {
+    const saved = localStorage.getItem("df-theme");
+    if (saved && themeDots.some((b) => b.dataset.setTheme === saved)) applyTheme(saved);
+  } catch {}
+
+  // ── 2. Mobile Nav Toggle & Scroll Progress Bar ──
+  const nav = $("#nav");
+  const navLinks = $("#nav-links");
+  const navToggle = $("#nav-toggle");
+  const progressBar = $("#scroll-progress");
+
+  if (navToggle && navLinks) {
+    navToggle.addEventListener("click", () => {
+      const open = navLinks.classList.toggle("open");
+      navToggle.setAttribute("aria-expanded", String(open));
+    });
+    $$("a", navLinks).forEach((a) =>
+      a.addEventListener("click", () => {
+        navLinks.classList.remove("open");
+        navToggle.setAttribute("aria-expanded", "false");
+      }),
+    );
+  }
+
+  const onScroll = () => {
+    nav.classList.toggle("scrolled", scrollY > 10);
+    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    progressBar.style.width = `${Math.min(100, (scrollY / max) * 100)}%`;
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // ── 3. Dual-Layer Canvas: Twinkling Starfield + High-Speed Packet Streaks ──
   const canvas = $("#stars");
   const ctx = canvas.getContext("2d");
   let stars = [];
-  function sizeStars() {
+  let streaks = [];
+  let bgRaf = 0;
+
+  function sizeCanvas() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = innerWidth * dpr;
     canvas.height = innerHeight * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round((innerWidth * innerHeight) / 7000);
+    const n = Math.min(220, Math.round((innerWidth * innerHeight) / 7200));
     stars = Array.from({ length: n }, () => ({
       x: Math.random() * innerWidth,
       y: Math.random() * innerHeight,
-      r: Math.random() * 1.2 + 0.2,
-      a: Math.random() * 0.6 + 0.15,
+      r: Math.random() * 1.25 + 0.25,
+      a: Math.random() * 0.55 + 0.15,
       t: Math.random() * Math.PI * 2,
       s: Math.random() * 0.8 + 0.2,
     }));
+    streaks = Array.from({ length: 7 }, () => spawnStreak(true));
   }
-  function drawStars(time) {
+
+  function spawnStreak(randomX = false) {
+    return {
+      x: randomX ? Math.random() * innerWidth : -160 - Math.random() * 240,
+      y: Math.random() * innerHeight * 0.85,
+      len: 70 + Math.random() * 120,
+      speed: 220 + Math.random() * 260,
+      a: 0.08 + Math.random() * 0.14,
+    };
+  }
+
+  let lastBg = 0;
+  function drawBg(time) {
+    const dt = Math.min((time - (lastBg || time)) / 1000, 0.05);
+    lastBg = time;
     ctx.clearRect(0, 0, innerWidth, innerHeight);
-    const shift = scrollY * 0.05;
+    const shift = scrollY * 0.055;
+
     for (const st of stars) {
-      const tw = still ? 1 : 0.65 + 0.35 * Math.sin(st.t + time * 0.001 * st.s);
+      const tw = still ? 1 : 0.62 + 0.38 * Math.sin(st.t + time * 0.0011 * st.s);
       const y = (((st.y - shift * st.s) % innerHeight) + innerHeight) % innerHeight;
       ctx.globalAlpha = st.a * tw;
-      ctx.fillStyle = "#e6edf5";
+      ctx.fillStyle = "#e8eff8";
       ctx.beginPath();
       ctx.arc(st.x, y, st.r, 0, Math.PI * 2);
       ctx.fill();
     }
-    if (!still) requestAnimationFrame(drawStars);
+
+    if (!still) {
+      for (const s of streaks) {
+        s.x += s.speed * dt;
+        s.y += s.speed * 0.16 * dt;
+        if (s.x - s.len > innerWidth || s.y > innerHeight + 40) {
+          Object.assign(s, spawnStreak(false));
+        }
+        const grad = ctx.createLinearGradient(s.x - s.len, s.y - s.len * 0.16, s.x, s.y);
+        grad.addColorStop(0, "rgba(45, 212, 191, 0)");
+        grad.addColorStop(1, `rgba(94, 234, 212, ${s.a})`);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(s.x - s.len, s.y - s.len * 0.16);
+        ctx.lineTo(s.x, s.y);
+        ctx.stroke();
+      }
+      bgRaf = requestAnimationFrame(drawBg);
+    }
   }
-  sizeStars();
-  addEventListener("resize", sizeStars);
-  requestAnimationFrame(drawStars);
-  if (still) addEventListener("scroll", () => drawStars(0), { passive: true });
 
-  // ── Navigation border once scrolled ──
-  const nav = $(".nav");
-  const onScroll = () => nav.classList.toggle("scrolled", scrollY > 10);
-  addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  sizeCanvas();
+  addEventListener("resize", sizeCanvas);
+  if (still) {
+    drawBg(0);
+    addEventListener("scroll", () => drawBg(0), { passive: true });
+  } else {
+    bgRaf = requestAnimationFrame(drawBg);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        cancelAnimationFrame(bgRaf);
+        bgRaf = 0;
+      } else if (!bgRaf) {
+        lastBg = 0;
+        bgRaf = requestAnimationFrame(drawBg);
+      }
+    });
+  }
 
-  // ── Reveal on scroll, staggered within each group ──
+  // ── 4. Staggered Scroll Reveals & Spotlight Hover ──
   const revealer = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
@@ -57,41 +150,104 @@
         revealer.unobserve(e.target);
       }
     },
-    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+    { threshold: 0.1, rootMargin: "0px 0px -30px 0px" },
   );
-  document.querySelectorAll(".reveal").forEach((el) => {
+  $$(".reveal").forEach((el) => {
     const siblings = [...el.parentElement.children].filter((c) => c.classList.contains("reveal"));
-    el.style.setProperty("--d", `${Math.min(siblings.indexOf(el), 6) * 0.09}s`);
+    el.style.setProperty("--d", `${Math.min(siblings.indexOf(el), 6) * 0.075}s`);
     revealer.observe(el);
   });
 
-  // When something is on screen, run it; pause it otherwise.
+  $$(".spotlight").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+    });
+  });
+
   function whenVisible(el, start, stop) {
-    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0.2 }).observe(el);
+    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0.15 }).observe(el);
   }
 
-  // ── Live demo: one file over 8 connections, re-split as parts finish ──
-  const SIZE_MB = 1434; // 1.4 GB
-  const RUN_SECONDS = 15;
+  // ── 5. Interactive Live Multi-Segment Download Simulator (1-32 Connections) ──
+  const SIZE_MB = 1434;
   const bar = $("#segbar");
   const doneEl = $("#demo-done");
+  const pctEl = $("#demo-pct");
   const speedEl = $("#demo-speed");
   const connsEl = $("#demo-conns");
+  const mirrorEl = $("#demo-mirror");
+  const pulseEl = $("#demo-pulse");
+  const slider = $("#conn-slider");
+  const connLabel = $("#conn-label");
+  const pauseBtn = $("#demo-pause");
+  const failoverBtn = $("#demo-failover");
+  const resetBtn = $("#demo-reset");
+  const sparkCanvas = $("#sparkline");
+  const sCtx = sparkCanvas ? sparkCanvas.getContext("2d") : null;
+
+  let targetConns = 8;
   let segs = [];
   let nextId = 0;
   let demoRaf = 0;
   let demoLast = 0;
   let holdUntil = 0;
   let shownSpeed = 0;
+  let paused = false;
+  let failoverTimer = 0;
+  let mirrorIdx = 1;
+  const speedHistory = new Array(64).fill(0);
 
-  function connectionRate() {
-    // Each connection gets its own speed, as with a real server.
-    return (1 / RUN_SECONDS / 8) * (0.6 + Math.random() * 0.8);
+  function perConnRate() {
+    // Realistic diminishing returns as thread count climbs from 1 to 32
+    const totalSpeedMb = 14 + Math.min(targetConns, 16) * 6.5 + Math.max(0, targetConns - 16) * 2.2;
+    const baseFraction = totalSpeedMb / SIZE_MB / Math.max(1, targetConns);
+    return baseFraction * (0.65 + Math.random() * 0.7);
   }
+
   function resetDemo() {
-    segs = Array.from({ length: 8 }, (_, i) => ({ id: nextId++, start: i / 8, end: (i + 1) / 8, pos: i / 8, rate: connectionRate(), fresh: false }));
+    segs = Array.from({ length: targetConns }, (_, i) => ({
+      id: nextId++,
+      start: i / targetConns,
+      end: (i + 1) / targetConns,
+      pos: i / targetConns,
+      rate: perConnRate(),
+      fresh: false,
+    }));
     bar.replaceChildren();
+    holdUntil = 0;
+    shownSpeed = 0;
+    speedHistory.fill(0);
+    renderDemo();
   }
+
+  function drawSparkline() {
+    if (!sCtx) return;
+    const w = sparkCanvas.width;
+    const h = sparkCanvas.height;
+    sCtx.clearRect(0, 0, w, h);
+    const maxV = Math.max(30, ...speedHistory) * 1.15;
+    sCtx.beginPath();
+    speedHistory.forEach((v, i) => {
+      const x = (i / (speedHistory.length - 1)) * w;
+      const y = h - 3 - (v / maxV) * (h - 8);
+      if (i === 0) sCtx.moveTo(x, y);
+      else sCtx.lineTo(x, y);
+    });
+    sCtx.strokeStyle = "#2dd4bf";
+    sCtx.lineWidth = 2;
+    sCtx.stroke();
+    sCtx.lineTo(w, h);
+    sCtx.lineTo(0, h);
+    sCtx.closePath();
+    const g = sCtx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "rgba(45, 212, 191, 0.28)");
+    g.addColorStop(1, "rgba(45, 212, 191, 0)");
+    sCtx.fillStyle = g;
+    sCtx.fill();
+  }
+
   function renderDemo() {
     const seen = new Set();
     for (const s of segs) {
@@ -101,14 +257,16 @@
         el = document.createElement("div");
         el.className = "seg";
         el.dataset.id = s.id;
-        el.append(document.createElement("div"));
-        el.firstChild.className = "done";
+        const inner = document.createElement("div");
+        inner.className = "done";
+        el.append(inner);
         bar.append(el);
       }
+      const span = Math.max(0.0001, s.end - s.start);
       el.style.left = `${s.start * 100}%`;
-      el.style.width = `${(s.end - s.start) * 100}%`;
-      el.firstChild.style.width = `${((s.pos - s.start) / (s.end - s.start)) * 100}%`;
-      el.classList.toggle("active", s.pos < s.end);
+      el.style.width = `${span * 100}%`;
+      el.firstChild.style.width = `${Math.min(100, Math.max(0, ((s.pos - s.start) / span) * 100))}%`;
+      el.classList.toggle("active", !paused && s.pos < s.end);
       if (s.fresh) {
         el.classList.remove("fresh");
         void el.offsetWidth;
@@ -116,46 +274,98 @@
         s.fresh = false;
       }
     }
-    for (const el of [...bar.children]) if (!seen.has(el.dataset.id)) el.remove();
-    const done = segs.reduce((a, s) => a + (s.pos - s.start), 0);
-    const active = segs.filter((s) => s.pos < s.end);
-    const speed = active.reduce((a, s) => a + s.rate, 0) * SIZE_MB;
-    shownSpeed += (speed - shownSpeed) * 0.08;
-    doneEl.textContent = done >= 0.999 ? "1.4 GB" : `${Math.round(done * SIZE_MB).toLocaleString()} MB`;
-    speedEl.textContent = shownSpeed.toFixed(1);
-    connsEl.textContent = active.length;
+    for (const el of [...bar.children]) {
+      if (!seen.has(el.dataset.id)) el.remove();
+    }
+
+    const done = Math.min(1, segs.reduce((a, s) => a + Math.max(0, s.pos - s.start), 0));
+    const active = paused ? [] : segs.filter((s) => s.pos < s.end);
+    const rawSpeed = paused ? 0 : active.reduce((a, s) => a + s.rate, 0) * SIZE_MB;
+    shownSpeed += (rawSpeed - shownSpeed) * (paused ? 0.25 : 0.1);
+    speedHistory.push(Math.max(0, shownSpeed));
+    if (speedHistory.length > 64) speedHistory.shift();
+
+    doneEl.textContent = done >= 0.999 ? "1,434 MB" : `${Math.round(done * SIZE_MB).toLocaleString()} MB`;
+    pctEl.textContent = `${Math.min(100, Math.round(done * 100))}%`;
+    speedEl.textContent = (shownSpeed < 0.05 ? 0 : shownSpeed).toFixed(1);
+    connsEl.textContent = String(active.length);
+    pulseEl.classList.toggle("paused", paused || active.length === 0);
+    drawSparkline();
   }
+
   function stepDemo(time) {
     const dt = Math.min((time - (demoLast || time)) / 1000, 0.05);
     demoLast = time;
-    if (holdUntil) {
-      if (time > holdUntil) {
-        holdUntil = 0;
-        resetDemo();
-      }
-    } else {
-      for (const s of segs) {
-        if (s.pos >= s.end) continue;
-        s.rate += (connectionRate() - s.rate) * 0.02; // speeds wander a little
-        s.pos = Math.min(s.end, s.pos + s.rate * dt);
-        if (s.pos >= s.end) {
-          // This connection is free: take over half of the biggest part still left.
-          const big = segs.filter((o) => o.pos < o.end).sort((a, b) => b.end - b.pos - (a.end - a.pos))[0];
-          if (big && big.end - big.pos > 0.012) {
-            const mid = big.pos + (big.end - big.pos) / 2;
-            segs.push({ id: nextId++, start: mid, end: big.end, pos: mid, rate: connectionRate(), fresh: true });
-            big.end = mid;
+
+    if (!paused) {
+      if (holdUntil) {
+        if (time > holdUntil) resetDemo();
+      } else {
+        for (const s of segs) {
+          if (s.pos >= s.end) continue;
+          s.rate += (perConnRate() - s.rate) * 0.03;
+          s.pos = Math.min(s.end, s.pos + s.rate * dt);
+          if (s.pos >= s.end && targetConns > 1) {
+            const big = segs
+              .filter((o) => o.pos < o.end)
+              .sort((a, b) => (b.end - b.pos) - (a.end - a.pos))[0];
+            if (big && big.end - big.pos > 0.015) {
+              const mid = big.pos + (big.end - big.pos) / 2;
+              segs.push({ id: nextId++, start: mid, end: big.end, pos: mid, rate: perConnRate(), fresh: true });
+              big.end = mid;
+            }
           }
         }
+        if (segs.every((s) => s.pos >= s.end)) holdUntil = time + 2400;
       }
-      if (segs.every((s) => s.pos >= s.end)) holdUntil = time + 2200;
     }
+
     renderDemo();
     demoRaf = requestAnimationFrame(stepDemo);
   }
+
+  slider.addEventListener("input", () => {
+    targetConns = Math.max(1, Math.min(32, parseInt(slider.value, 10) || 8));
+    connLabel.textContent = String(targetConns);
+    resetDemo();
+    if (still) {
+      segs.forEach((s) => (s.pos = s.start + (s.end - s.start) * 0.62));
+      renderDemo();
+    }
+  });
+
+  pauseBtn.addEventListener("click", () => {
+    paused = !paused;
+    pauseBtn.textContent = paused ? "Resume" : "Pause";
+    pauseBtn.classList.toggle("active", paused);
+    renderDemo();
+  });
+
+  failoverBtn.addEventListener("click", () => {
+    clearTimeout(failoverTimer);
+    mirrorEl.textContent = `Mirror #${mirrorIdx} stalled — skipping...`;
+    mirrorEl.classList.add("warn");
+    segs.forEach((s) => { s.rate *= 0.25; });
+    failoverTimer = setTimeout(() => {
+      mirrorIdx = mirrorIdx === 1 ? 2 : 1;
+      mirrorEl.textContent = `Mirror #${mirrorIdx} (auto-failover ok)`;
+      mirrorEl.classList.remove("warn");
+      segs.forEach((s) => { s.rate = perConnRate() * 1.15; s.fresh = true; });
+    }, 850);
+  });
+
+  resetBtn.addEventListener("click", () => {
+    paused = false;
+    pauseBtn.textContent = "Pause";
+    pauseBtn.classList.remove("active");
+    resetDemo();
+  });
+
   resetDemo();
   if (still) {
-    segs.forEach((s) => (s.pos = s.start + (s.end - s.start) * 0.6));
+    segs.forEach((s) => (s.pos = s.start + (s.end - s.start) * 0.62));
+    shownSpeed = 78.4;
+    speedHistory.fill(78.4);
     renderDemo();
   } else {
     whenVisible(
@@ -165,11 +375,13 @@
     );
   }
 
-  // ── Race: one connection against eight ──
+  // ── 6. Interactive 1-vs-8 Speed Race ──
   const slow = $("#race-slow");
   const slowT = $("#race-slow-t");
   const fastTrack = $("#race-fast");
   const fastT = $("#race-fast-t");
+  const raceStatus = $("#race-status");
+  const raceReplay = $("#race-replay");
   const parts = Array.from({ length: 8 }, () => {
     const p = document.createElement("div");
     p.className = "part";
@@ -177,20 +389,28 @@
     fastTrack.append(p);
     return p.firstChild;
   });
-  const SLOW_S = 12;
+
+  const SLOW_S = 11.5;
   let raceRaf = 0;
   let raceStart = 0;
   let partRates = [];
+
+  function startRace() {
+    raceStart = 0;
+    partRates = parts.map(() => (1 / (SLOW_S / 5.5)) * (0.82 + Math.random() * 0.36));
+    raceStatus.textContent = "Racing...";
+  }
+
   function stepRace(time) {
     if (!raceStart) {
       raceStart = time;
-      // Together the eight parts finish about 5 to 6 times sooner.
-      partRates = parts.map(() => 1 / (SLOW_S / 5.5) * (0.8 + Math.random() * 0.4));
+      if (!partRates.length) partRates = parts.map(() => (1 / (SLOW_S / 5.5)) * (0.82 + Math.random() * 0.36));
     }
     const t = (time - raceStart) / 1000;
     const s = Math.min(1, t / SLOW_S);
     slow.style.width = `${s * 100}%`;
     slowT.textContent = `${Math.floor(s * 100)}%`;
+
     let f = 0;
     parts.forEach((p, i) => {
       const v = Math.min(1, t * partRates[i]);
@@ -199,40 +419,226 @@
     });
     fastT.textContent = `${Math.floor(f * 100)}%`;
     fastT.classList.toggle("won", f >= 1);
-    if (s >= 1 && t > SLOW_S + 2) raceStart = 0; // run it again
+
+    if (f >= 1 && s < 1) {
+      raceStatus.textContent = `Download Fast finished while browser is at ${Math.floor(s * 100)}%`;
+    } else if (s >= 1) {
+      raceStatus.textContent = "Complete — restarting...";
+      if (t > SLOW_S + 2.2) startRace();
+    }
     raceRaf = requestAnimationFrame(stepRace);
   }
+
+  raceReplay.addEventListener("click", () => {
+    startRace();
+    if (!raceRaf && !still) raceRaf = requestAnimationFrame(stepRace);
+  });
+
   if (still) {
-    slow.style.width = "18%";
+    slow.style.width = "19%";
     parts.forEach((p) => (p.style.width = "100%"));
-    slowT.textContent = "18%";
+    slowT.textContent = "19%";
     fastT.textContent = "100%";
+    fastT.classList.add("won");
+    raceStatus.textContent = "Download Fast finished at 19%";
   } else {
     whenVisible(
       $("#race"),
-      () => { if (!raceRaf) { raceStart = 0; raceRaf = requestAnimationFrame(stepRace); } },
+      () => { if (!raceRaf) { startRace(); raceRaf = requestAnimationFrame(stepRace); } },
       () => { cancelAnimationFrame(raceRaf); raceRaf = 0; },
     );
   }
 
-  // ── Screenshot: flattens as it scrolls in, tilts toward the pointer ──
+  // ── 7. App Window Showcase: View Switcher + 3D Tilt ──
+  const shotBtns = $$("[data-shot]");
+  const shotImgs = $$("[data-shot-img]");
+  shotBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.shot;
+      shotBtns.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      shotImgs.forEach((img) => img.classList.toggle("active", img.dataset.shotImg === key));
+    });
+  });
+
   const win = $("#tilt");
-  if (!still) {
+  if (win && !still) {
     let pointer = { x: 0, y: 0 };
-    const update = () => {
+    const updateTilt = () => {
       const r = win.getBoundingClientRect();
-      const centre = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; // -0.5 … 0.5 around the middle
-      const rx = Math.max(-2, Math.min(12, centre * 18)) + pointer.y * -4;
+      const centre = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+      const rx = Math.max(-2, Math.min(10, centre * 15)) + pointer.y * -4;
       win.style.setProperty("--rx", `${rx}deg`);
       win.style.setProperty("--ry", `${pointer.x * 5}deg`);
     };
-    addEventListener("scroll", update, { passive: true });
+    addEventListener("scroll", updateTilt, { passive: true });
     win.addEventListener("mousemove", (e) => {
       const r = win.getBoundingClientRect();
       pointer = { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 };
-      update();
+      updateTilt();
     });
-    win.addEventListener("mouseleave", () => { pointer = { x: 0, y: 0 }; update(); });
-    update();
+    win.addEventListener("mouseleave", () => { pointer = { x: 0, y: 0 }; updateTilt(); });
+    updateTilt();
+  }
+
+  // Open Chrome setup details when clicking the Chrome card
+  const chromeCard = $("#chrome-card");
+  const chromeHowto = $("#chrome-howto");
+  if (chromeCard && chromeHowto) {
+    chromeCard.addEventListener("click", () => { chromeHowto.open = true; });
+  }
+
+  // ── 8. Cross-Platform Distro Switcher & Copy Buttons ──
+  const distroTabs = $$("[data-distro]");
+  const distroPanels = $$("[data-distro-panel]");
+  distroTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const key = tab.dataset.distro;
+      distroTabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle("active", on);
+        t.setAttribute("aria-selected", String(on));
+      });
+      distroPanels.forEach((p) => p.classList.toggle("active", p.dataset.distroPanel === key));
+    });
+  });
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.append(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+
+  $$("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const code = btn.closest(".code-block")?.querySelector("pre code")?.textContent || "";
+      try {
+        await copyText(code.trim());
+        btn.textContent = "Copied!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = "Copy";
+          btn.classList.remove("copied");
+        }, 1600);
+      } catch {
+        btn.textContent = "Select & Copy";
+      }
+    });
+  });
+
+  // ── 9. Interactive CLI Terminal Playground (Verified Commands) ──
+  const CLI_SCENARIOS = {
+    get: {
+      cmd: "downloadfast get https://releases.ubuntu.com/24.04/ubuntu-24.04.1-desktop-amd64.iso",
+      out: [
+        "Probing server... range requests supported (5.7 GiB)",
+        "Opening 8 connections -> ~/Downloads/Programs/ubuntu-24.04.1-desktop-amd64.iso",
+        "[██████████████████████████████░░░░░░]  82%  41.8 MiB/s  ETA 0:24  (Ctrl+C pauses)",
+        "<ok>✓ Saved cleanly. Progress persisted every second via SQLite.</ok>",
+      ],
+    },
+    mirrors: {
+      cmd: "downloadfast add https://mirror-a.example/debian.iso -m https://mirror-b.example/debian.iso -c 16 --sha256 e3b0c44298fc...",
+      out: [
+        "Queued #7 debian.iso (16 connections, 2 mirrors, SHA-256 verification enabled)",
+        "<warn>! mirror-a.example timed out -> seamlessly switched to mirror-b.example</warn>",
+        "Size check passed across mirrors (632.0 MiB)",
+        "<ok>✓ SHA-256 matched e3b0c44298fc... -> ~/Downloads/Programs/debian.iso</ok>",
+      ],
+    },
+    schedule: {
+      cmd: "downloadfast config --limit 2M --parallel 2 --connections 8 --schedule 23:00-07:00",
+      out: [
+        "Updated settings in downloadfast.db:",
+        "  speed_limit : 2 MiB/s",
+        "  parallel    : 2 concurrent downloads",
+        "  connections : 8 per file (max 8 per host)",
+        "  schedule    : 23:00–07:00 daily window",
+        "<ok>✓ Active instance reloaded over local IPC (127.0.0.1).</ok>",
+      ],
+    },
+    daemon: {
+      cmd: "downloadfast setup-browser && downloadfast daemon && downloadfast list --json",
+      out: [
+        "Registered native messaging host for Firefox, Edge, Chrome & Brave.",
+        "Daemon running headless (IPC token written to ipc.json, user-readable only).",
+        '[{"id":7,"name":"debian.iso","status":"done","speed_bps":0,"category":"Programs"}]',
+      ],
+    },
+  };
+
+  const cliScreen = $("#cli-screen");
+  const cliTabs = $$("[data-cli]");
+  let cliTimer = 0;
+
+  function formatLine(line) {
+    if (line.startsWith("<ok>")) return `<span class="cli-ok">${line.slice(4, -5)}</span>`;
+    if (line.startsWith("<warn>")) return `<span class="cli-warn">${line.slice(6, -7)}</span>`;
+    return `<span class="cli-dim">${line.replace(/</g, "&lt;")}</span>`;
+  }
+
+  function renderCli(key) {
+    clearInterval(cliTimer);
+    const s = CLI_SCENARIOS[key] || CLI_SCENARIOS.get;
+    if (still) {
+      cliScreen.innerHTML = `<span class="cli-prompt">$</span> ${s.cmd}\n\n${s.out.map(formatLine).join("\n")}`;
+      return;
+    }
+    let idx = 0;
+    let outIdx = 0;
+    cliScreen.innerHTML = `<span class="cli-prompt">$</span> <span class="cli-caret"></span>`;
+    cliTimer = setInterval(() => {
+      if (idx < s.cmd.length) {
+        idx = Math.min(s.cmd.length, idx + 3);
+        cliScreen.innerHTML = `<span class="cli-prompt">$</span> ${s.cmd.slice(0, idx)}<span class="cli-caret"></span>`;
+      } else if (outIdx < s.out.length) {
+        outIdx++;
+        const lines = s.out.slice(0, outIdx).map(formatLine).join("\n");
+        cliScreen.innerHTML = `<span class="cli-prompt">$</span> ${s.cmd}\n\n${lines}<span class="cli-caret"></span>`;
+      } else {
+        clearInterval(cliTimer);
+        const lines = s.out.map(formatLine).join("\n");
+        cliScreen.innerHTML = `<span class="cli-prompt">$</span> ${s.cmd}\n\n${lines}\n\n<span class="cli-prompt">$</span> <span class="cli-caret"></span>`;
+      }
+    }, 34);
+  }
+
+  cliTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      cliTabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle("active", on);
+        t.setAttribute("aria-selected", String(on));
+      });
+      renderCli(tab.dataset.cli);
+    });
+  });
+
+  if (still) {
+    renderCli("get");
+  } else {
+    let cliBooted = false;
+    whenVisible(
+      $("#cli"),
+      () => {
+        if (!cliBooted) {
+          cliBooted = true;
+          renderCli("get");
+        }
+      },
+      () => {},
+    );
   }
 })();
