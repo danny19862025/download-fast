@@ -112,6 +112,87 @@ fn open_path(p: &Path) {
     let _ = std::process::Command::new(cmd).arg(p).spawn();
 }
 
+/// "Check for updates" and "Download and install" in the About window.
+fn wire_updates(app: &AppWindow) {
+    use crate::updates;
+    let latest: Arc<std::sync::Mutex<Option<updates::Release>>> = Default::default();
+    {
+        let (weak, latest) = (app.as_weak(), latest.clone());
+        app.on_check_updates(move || {
+            let app = weak.unwrap();
+            app.set_update_busy(true);
+            app.set_update_problem(false);
+            app.set_update_action("".into());
+            app.set_update_progress(-1.0);
+            app.set_update_status("Checking GitHub for the latest release…".into());
+            let (weak, latest) = (weak.clone(), latest.clone());
+            tokio::spawn(async move {
+                let result = updates::check().await;
+                let _ = weak.upgrade_in_event_loop(move |app| {
+                    app.set_update_busy(false);
+                    match result {
+                        Ok(r) => {
+                            let current = updates::current_version();
+                            let mut status = updates::summary(&r, current);
+                            if r.version > current {
+                                let install = r.can_install() && updates::is_installed_copy();
+                                app.set_update_action(
+                                    if install { format!("Download and install {}", updates::show(r.version)) } else { "Open download page".into() }.into(),
+                                );
+                                if !install && cfg!(windows) && r.can_install() {
+                                    status += " This is a portable copy, so get the new zip from the download page.";
+                                }
+                            }
+                            app.set_update_status(status.into());
+                            *latest.lock().unwrap() = Some(r);
+                        }
+                        Err(e) => {
+                            app.set_update_problem(true);
+                            app.set_update_status(e.into());
+                        }
+                    }
+                });
+            });
+        });
+    }
+    {
+        let (weak, latest) = (app.as_weak(), latest);
+        app.on_update_act(move || {
+            let Some(r) = latest.lock().unwrap().clone() else { return };
+            if !(r.can_install() && updates::is_installed_copy()) {
+                open_url(&r.page_url);
+                return;
+            }
+            let app = weak.unwrap();
+            app.set_update_busy(true);
+            app.set_update_problem(false);
+            app.set_update_progress(0.0);
+            app.set_update_status(format!("Downloading Download Fast {}…", updates::show(r.version)).into());
+            let weak = weak.clone();
+            tokio::spawn(async move {
+                let dir = std::env::temp_dir().join("DownloadFast-update");
+                let w = weak.clone();
+                let result = updates::download_verified(&r, &dir, move |p| {
+                    let _ = w.upgrade_in_event_loop(move |app| app.set_update_progress(p));
+                })
+                .await
+                .and_then(|path| updates::run_installer(&path));
+                let _ = weak.upgrade_in_event_loop(move |app| match result {
+                    Ok(()) => app.set_update_status(
+                        "Checksum verified. Download Fast will close, update and reopen in a few seconds. Downloads in progress pick up where they left off.".into(),
+                    ),
+                    Err(e) => {
+                        app.set_update_busy(false);
+                        app.set_update_progress(-1.0);
+                        app.set_update_problem(true);
+                        app.set_update_status(format!("The update didn't finish: {e}. You can download it from Releases instead.").into());
+                    }
+                });
+            });
+        });
+    }
+}
+
 /// Open a web page in the default browser.
 fn open_url(url: &str) {
     #[cfg(windows)]
@@ -464,6 +545,7 @@ pub fn run() -> Result<i32> {
     app.set_frame_swatches(swatches(view::frame_swatches()));
     app.set_app_version(env!("CARGO_PKG_VERSION").into());
     app.on_open_url(|url| open_url(&url));
+    wire_updates(&app);
 
     let shutdown = CancellationToken::new();
     let weak = app.as_weak();

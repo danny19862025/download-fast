@@ -7,6 +7,7 @@ pub mod cli;
 pub mod gui;
 pub mod host;
 pub mod spawn;
+pub mod updates;
 pub mod view;
 
 use anyhow::Result;

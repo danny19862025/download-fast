@@ -62,6 +62,8 @@ Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; Value
 Filename: "{app}\downloadfast.exe"; Parameters: "setup-browser"; Flags: runhidden; StatusMsg: "Connecting your browsers…"
 Filename: "{app}\downloadfastw.exe"; Parameters: "gui"; Description: "Open Download Fast"; Flags: postinstall nowait skipifsilent
 Filename: "{app}\extension"; Description: "Show the browser extension files"; Flags: postinstall shellexec skipifsilent unchecked
+; An update started from About (setup /SILENT /RELAUNCH) opens Download Fast again afterwards.
+Filename: "{app}\downloadfastw.exe"; Parameters: "gui"; Flags: nowait runasoriginaluser; Check: RelaunchRequested
 
 [UninstallRun]
 Filename: "{app}\downloadfast.exe"; Parameters: "stop"; Flags: runhidden; RunOnceId: "StopDownloadFast"
@@ -98,6 +100,16 @@ begin
   while (Length(Path) > 0) and (Path[Length(Path)] = ';') do
     Delete(Path, Length(Path), 1);
   RegWriteExpandStringValue(HKCU, EnvKey, 'Path', Path);
+end;
+
+function RelaunchRequested: Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), '/RELAUNCH') = 0 then
+      Result := True;
 end;
 
 // Stop a running Download Fast before files are replaced, so its downloads are saved cleanly.

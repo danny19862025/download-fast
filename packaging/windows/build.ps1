@@ -43,5 +43,12 @@ $zip = "dist\DownloadFast-$version-windows-x64-portable.zip"
 Remove-Item -Force $zip -ErrorAction SilentlyContinue
 Compress-Archive -Path "$stage\*" -DestinationPath $zip
 
+Write-Host '==> Checksums'
+# The About window's "Download and install" only runs an installer that matches this list.
+$sums = Get-ChildItem dist -File | Where-Object { $_.Name -like "DownloadFast-$version-*" } | Sort-Object Name | ForEach-Object {
+    "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+}
+[IO.File]::WriteAllText((Join-Path $root 'dist\SHA256SUMS.txt'), (($sums -join "`n") + "`n"))
+
 Write-Host '==> Done'
 Get-ChildItem dist | Format-Table Name, Length
