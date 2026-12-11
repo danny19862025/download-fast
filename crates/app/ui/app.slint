@@ -860,14 +860,6 @@ export component AppWindow inherits Window {
     callback colors-preview();
     callback colors-reset();
 
-    // Browser extension setup guide
-    in-out property <bool> guide-open;
-    in property <string> guide-browser: "Chrome";
-    in property <string> guide-folder;
-    in property <string> guide-note;
-    callback guide-start(string);
-    callback guide-copy();
-    callback guide-reopen();
     callback settings-requested();
     callback settings-submit();
 
@@ -883,14 +875,6 @@ export component AppWindow inherits Window {
     in-out property <bool> about-open;
     in property <string> app-version;
     callback open-url(string);
-    // Updates (in About)
-    in property <string> update-status: "Check GitHub for a newer Download Fast release.";
-    in property <bool> update-problem;
-    in property <bool> update-busy;
-    in property <float> update-progress: -1;
-    in property <string> update-action;
-    callback check-updates();
-    callback update-act();
 
     // Right-click menu on a download
     in-out property <bool> menu-open;
@@ -966,13 +950,12 @@ export component AppWindow inherits Window {
                 root.menu-open = false;
                 return accept;
             }
-            if (root.add-open || root.settings-open || root.remove-open || root.guide-open || root.about-open) {
+            if (root.add-open || root.settings-open || root.remove-open || root.about-open) {
                 if (event.text == Key.Escape) {
                     root.about-open = false;
                     root.add-open = false;
                     root.settings-open = false;
                     root.remove-open = false;
-                    root.guide-open = false;
                     return accept;
                 }
                 return reject;
@@ -1509,18 +1492,6 @@ export component AppWindow inherits Window {
             text: "Catch file links I copy (right-click a download link, Copy link)";
             checked <=> root.s-clipboard;
         }
-        Text {
-            text: "To catch downloads when you click them, add the Download Fast extension:";
-            color: Theme.muted;
-            font-size: 12px;
-            wrap: word-wrap;
-        }
-        HorizontalLayout {
-            alignment: start;
-            spacing: 8px;
-            Btn { text: "Set up Chrome"; clicked => { root.settings-open = false; root.guide-start("chrome"); } }
-            Btn { text: "Set up Edge"; clicked => { root.settings-open = false; root.guide-start("edge"); } }
-        }
         if root.s-error != "": Text {
             text: root.s-error;
             color: Theme.danger;
@@ -1534,98 +1505,8 @@ export component AppWindow inherits Window {
         }
     }
 
-    // ── Browser setup guide ──
-    if root.guide-open: Dialog {
-        x: 0;
-        y: 0;
-        width: root.width;
-        height: root.height;
-        title: "Connect " + root.guide-browser;
-        cancel => { root.guide-open = false; keys.focus(); }
-        panel-width: 600px;
-        Text {
-            text: root.guide-browser + " only lets you add this extension yourself. It takes three clicks in the Extensions page that just opened:";
-            color: Theme.text;
-            wrap: word-wrap;
-        }
-        for step[i] in [
-            "Turn on Developer mode (the switch at the top right).",
-            "Click Load unpacked.",
-            "Choose the folder below. Its path is already copied: paste it into the folder box and press Enter, then click Select Folder.",
-        ]: HorizontalLayout {
-            spacing: 12px;
-            VerticalLayout {
-                alignment: start;
-                Rectangle {
-                    width: 24px;
-                    height: 24px;
-                    border-radius: 12px;
-                    background: Theme.accent.with-alpha(0.18);
-                    border-width: 1px;
-                    border-color: Theme.accent.with-alpha(0.5);
-                    Text {
-                        text: i + 1;
-                        color: Theme.accent;
-                        font-size: 12px;
-                        font-weight: 700;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-                }
-            }
-            Text {
-                text: step;
-                color: Theme.text;
-                wrap: word-wrap;
-                vertical-alignment: center;
-                horizontal-stretch: 1;
-            }
-        }
-        Rectangle {
-            height: 40px;
-            border-radius: 10px;
-            background: Theme.tile;
-            border-width: 1px;
-            border-color: Theme.border;
-            HorizontalLayout {
-                padding-left: 12px;
-                padding-right: 6px;
-                spacing: 8px;
-                Text {
-                    text: root.guide-folder;
-                    color: Theme.text;
-                    font-size: 12px;
-                    vertical-alignment: center;
-                    overflow: elide;
-                    horizontal-stretch: 1;
-                }
-                VerticalLayout {
-                    alignment: center;
-                    Btn { text: "Copy"; clicked => { root.guide-copy(); } }
-                }
-            }
-        }
-        Text {
-            text: "After that, downloads you start in " + root.guide-browser + " go to Download Fast, and right-clicking a link offers Save with Download Fast. " + root.guide-browser + " may remind you about developer-mode extensions when it starts; that's expected.";
-            color: Theme.muted;
-            font-size: 12px;
-            wrap: word-wrap;
-        }
-        if root.guide-note != "": Text {
-            text: root.guide-note;
-            color: Theme.warn;
-            font-size: 12px;
-            wrap: word-wrap;
-        }
-        HorizontalLayout {
-            alignment: end;
-            spacing: 8px;
-            Btn { text: "Open Extensions page"; clicked => { root.guide-reopen(); } }
-            Btn { text: "Done"; primary: true; clicked => { root.guide-open = false; keys.focus(); } }
-        }
-    }
-
     // ── About ──
+    // Store build: updates come from the Microsoft Store, so About only identifies the app.
     if root.about-open: Dialog {
         x: 0;
         y: 0;
@@ -1633,7 +1514,7 @@ export component AppWindow inherits Window {
         height: root.height;
         title: "About Download Fast";
         cancel => { root.about-open = false; keys.focus(); }
-        panel-width: 580px;
+        panel-width: 460px;
         HorizontalLayout {
             alignment: center;
             padding-top: 6px;
@@ -1655,139 +1536,23 @@ export component AppWindow inherits Window {
                 horizontal-alignment: center;
             }
             Text {
-                text: "Created by Danny Rudd";
-                color: Theme.accent;
-                font-size: 15px;
-                font-weight: 600;
+                text: "MIT License";
+                color: Theme.muted;
+                font-size: 12px;
                 horizontal-alignment: center;
             }
         }
         HorizontalLayout {
             alignment: center;
-            spacing: 10px;
-            Rectangle {
-                height: 40px;
-                width: gh.preferred-width;
-                border-radius: 10px;
-                border-width: 1px;
-                border-color: Theme.border;
-                background: gh-ta.has-hover ? Theme.hover : Theme.tile;
-                animate background { duration: 140ms; }
-                gh := HorizontalLayout {
-                    padding-left: 14px;
-                    padding-right: 16px;
-                    spacing: 10px;
-                    VerticalLayout {
-                        alignment: center;
-                        Image {
-                            source: @image-url("github.svg");
-                            colorize: Theme.text;
-                            width: 20px;
-                            height: 20px;
-                        }
-                    }
-                    Text {
-                        text: "github.com/danny19862025";
-                        color: Theme.text;
-                        vertical-alignment: center;
-                    }
-                }
-                gh-ta := TouchArea {
-                    mouse-cursor: pointer;
-                    clicked => { root.open-url("https://github.com/danny19862025"); }
-                }
+            spacing: 8px;
+            Btn {
+                text: "Privacy policy ↗";
+                clicked => { root.open-url("https://github.com/danny19862025/download-fast/blob/main/PRIVACY.md"); }
             }
-            Rectangle {
-                height: 40px;
-                width: bmc.preferred-width;
-                border-radius: 10px;
-                background: bmc-ta.has-hover ? #ffe74d : #ffdd00;
-                animate background { duration: 140ms; }
-                bmc := HorizontalLayout {
-                    padding-left: 12px;
-                    padding-right: 16px;
-                    spacing: 8px;
-                    VerticalLayout {
-                        alignment: center;
-                        Image {
-                            source: @image-url("coffee.svg");
-                            width: 22px;
-                            height: 22px;
-                        }
-                    }
-                    Text {
-                        text: "Buy Me a Coffee";
-                        color: #0d0c22;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                    }
-                }
-                bmc-ta := TouchArea {
-                    mouse-cursor: pointer;
-                    clicked => { root.open-url("https://buymeacoffee.com/danny1986"); }
-                }
+            Btn {
+                text: "Report a problem ↗";
+                clicked => { root.open-url("https://github.com/danny19862025/download-fast/issues"); }
             }
-        }
-        Rectangle {
-            border-radius: 12px;
-            background: Theme.tile;
-            border-width: 1px;
-            border-color: Theme.border;
-            height: upd.preferred-height;
-            upd := VerticalLayout {
-                padding: 14px;
-                spacing: 10px;
-                Text {
-                    text: "UPDATES";
-                    color: Theme.accent;
-                    font-size: 10px;
-                    font-weight: 700;
-                    letter-spacing: 1.2px;
-                }
-                HorizontalLayout {
-                    alignment: start;
-                    spacing: 8px;
-                    Btn {
-                        text: root.update-busy ? "Checking…" : "Check for updates";
-                        enabled: !root.update-busy;
-                        clicked => { root.check-updates(); }
-                    }
-                    if root.update-action != "": Btn {
-                        text: root.update-action;
-                        primary: true;
-                        enabled: !root.update-busy;
-                        clicked => { root.update-act(); }
-                    }
-                    Btn {
-                        text: "Releases ↗";
-                        clicked => { root.open-url("https://github.com/danny19862025/download-fast/releases/latest"); }
-                    }
-                }
-                if root.update-progress >= 0: Rectangle {
-                    height: 4px;
-                    border-radius: 2px;
-                    background: Theme.track;
-                    Rectangle {
-                        x: 0;
-                        width: parent.width * clamp(root.update-progress, 0, 1);
-                        height: parent.height;
-                        border-radius: 2px;
-                        background: Theme.accent;
-                    }
-                }
-                Text {
-                    text: root.update-status;
-                    color: root.update-problem ? Theme.warn : Theme.text;
-                    font-size: 12px;
-                    wrap: word-wrap;
-                }
-            }
-        }
-        Text {
-            text: "A fast, polite download manager. Each file is fetched over several connections at once, downloads pause and resume even after a restart, and finished files are sorted into tidy folders. The browser extension hands downloads from Chrome, Edge and Firefox to Download Fast.\n\nDownload Fast sends nothing to anyone. MIT licence.";
-            color: Theme.muted;
-            font-size: 12px;
-            wrap: word-wrap;
         }
         HorizontalLayout {
             alignment: end;

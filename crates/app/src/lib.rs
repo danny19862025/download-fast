@@ -2,12 +2,10 @@
 //! Two executables share this code: `downloadfast` (console) and, on Windows,
 //! `downloadfastw` (no console window; used by the Start menu shortcut).
 
-pub mod browsers;
 pub mod cli;
 pub mod gui;
 pub mod host;
 pub mod spawn;
-pub mod updates;
 pub mod view;
 
 use anyhow::Result;

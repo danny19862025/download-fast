@@ -52,12 +52,6 @@ pub enum Cmd {
     Stop,
     /// Open the window (also what plain `downloadfast` does)
     Gui,
-    /// Connect the browser extension: register Download Fast with Firefox, Chrome, Chromium, Brave and Edge
-    SetupBrowser {
-        /// Undo the registration
-        #[arg(long)]
-        remove: bool,
-    },
 }
 
 #[derive(Args, Clone)]
@@ -226,19 +220,6 @@ pub async fn run(cli: Cli) -> Result<i32> {
             Ok(0)
         }
         Cmd::Gui => unreachable!("the window is started from main"),
-        Cmd::SetupBrowser { remove } => {
-            let lines = crate::browsers::setup(remove)?;
-            if lines.is_empty() {
-                println!("Nothing to do.");
-            }
-            for l in lines {
-                println!("{l}");
-            }
-            if !remove {
-                println!("Done. Install the Download Fast extension in your browser, then right-click a link.");
-            }
-            Ok(0)
-        }
     }
 }
 

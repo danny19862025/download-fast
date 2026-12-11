@@ -22,8 +22,7 @@ pub const FIREFOX_ID: &str = "downloadfast@downloadfast.app";
 /// The ID of the extension when loaded by hand (fixed by the "key" in manifest.chrome.json).
 pub const CHROME_ID: &str = "lmgmihaadaddpnodkkfgefobenmajdmc";
 /// The IDs the Chrome Web Store and Edge Add-ons give the published extension.
-/// Empty until it is published. Once set, `setup-browser` (run by the installer) asks
-/// Chrome and Edge to add it from their store, and the program accepts it.
+/// The program accepts messages from these published extensions.
 /// Chrome Web Store item ID (Developer Dashboard).
 pub const CHROME_STORE_ID: &str = "kimnhmehlpgdocpbdjpplgphbicfmbfo";
 /// Edge Add-ons "CRX ID" (Partner Center, Extension overview).
