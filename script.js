@@ -1,29 +1,29 @@
-// Download Fast Website — Ambient starfield + packet streams, 6-theme switcher,
-// interactive 1-32 connection segment-stealing simulator, 1-vs-8 race, 3D screenshot
-// switcher, cursor-spotlight cards, distro install switcher, and CLI playground.
+// Download Fast Flagship Website — Interactive 3D product stage, live 1-32 connection
+// segment-stealing engine simulator, 1-vs-8 race, 6-theme switcher, cursor-spotlight
+// bento grid, multi-distro Linux/Windows install switcher, and CLI playground.
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
-  // ── 1. Theme Switcher (6 real app themes) ──
-  const themeDots = $$("[data-set-theme]");
+  // ── 1. Theme Switcher (syncs navbar dots + bento theme cards) ──
+  const themeButtons = $$("[data-set-theme]");
   function applyTheme(name) {
     document.documentElement.dataset.theme = name;
-    themeDots.forEach((b) => {
+    themeButtons.forEach((b) => {
       const active = b.dataset.setTheme === name;
       b.classList.toggle("active", active);
       b.setAttribute("aria-pressed", String(active));
     });
     try { localStorage.setItem("df-theme", name); } catch {}
   }
-  themeDots.forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
+  themeButtons.forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
   try {
     const saved = localStorage.getItem("df-theme");
-    if (saved && themeDots.some((b) => b.dataset.setTheme === saved)) applyTheme(saved);
+    if (saved && themeButtons.some((b) => b.dataset.setTheme === saved)) applyTheme(saved);
   } catch {}
 
-  // ── 2. Mobile Nav Toggle & Scroll Progress Bar ──
+  // ── 2. Mobile Nav & Scroll Progress ──
   const nav = $("#nav");
   const navLinks = $("#nav-links");
   const navToggle = $("#nav-toggle");
@@ -43,14 +43,14 @@
   }
 
   const onScroll = () => {
-    nav.classList.toggle("scrolled", scrollY > 10);
+    nav.classList.toggle("scrolled", scrollY > 14);
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     progressBar.style.width = `${Math.min(100, (scrollY / max) * 100)}%`;
   };
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // ── 3. Dual-Layer Canvas: Twinkling Starfield + High-Speed Packet Streaks ──
+  // ── 3. Ambient Starfield + High-Speed Packet Streaks Canvas ──
   const canvas = $("#stars");
   const ctx = canvas.getContext("2d");
   let stars = [];
@@ -62,25 +62,25 @@
     canvas.width = innerWidth * dpr;
     canvas.height = innerHeight * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.min(220, Math.round((innerWidth * innerHeight) / 7200));
+    const n = Math.min(200, Math.round((innerWidth * innerHeight) / 7600));
     stars = Array.from({ length: n }, () => ({
       x: Math.random() * innerWidth,
       y: Math.random() * innerHeight,
-      r: Math.random() * 1.25 + 0.25,
-      a: Math.random() * 0.55 + 0.15,
+      r: Math.random() * 1.15 + 0.25,
+      a: Math.random() * 0.5 + 0.14,
       t: Math.random() * Math.PI * 2,
       s: Math.random() * 0.8 + 0.2,
     }));
-    streaks = Array.from({ length: 7 }, () => spawnStreak(true));
+    streaks = Array.from({ length: 6 }, () => spawnStreak(true));
   }
 
   function spawnStreak(randomX = false) {
     return {
-      x: randomX ? Math.random() * innerWidth : -160 - Math.random() * 240,
-      y: Math.random() * innerHeight * 0.85,
-      len: 70 + Math.random() * 120,
-      speed: 220 + Math.random() * 260,
-      a: 0.08 + Math.random() * 0.14,
+      x: randomX ? Math.random() * innerWidth : -180 - Math.random() * 260,
+      y: Math.random() * innerHeight * 0.82,
+      len: 80 + Math.random() * 130,
+      speed: 210 + Math.random() * 240,
+      a: 0.07 + Math.random() * 0.12,
     };
   }
 
@@ -89,13 +89,13 @@
     const dt = Math.min((time - (lastBg || time)) / 1000, 0.05);
     lastBg = time;
     ctx.clearRect(0, 0, innerWidth, innerHeight);
-    const shift = scrollY * 0.055;
+    const shift = scrollY * 0.05;
 
     for (const st of stars) {
-      const tw = still ? 1 : 0.62 + 0.38 * Math.sin(st.t + time * 0.0011 * st.s);
+      const tw = still ? 1 : 0.62 + 0.38 * Math.sin(st.t + time * 0.001 * st.s);
       const y = (((st.y - shift * st.s) % innerHeight) + innerHeight) % innerHeight;
       ctx.globalAlpha = st.a * tw;
-      ctx.fillStyle = "#e8eff8";
+      ctx.fillStyle = "#eef4fc";
       ctx.beginPath();
       ctx.arc(st.x, y, st.r, 0, Math.PI * 2);
       ctx.fill();
@@ -104,18 +104,16 @@
     if (!still) {
       for (const s of streaks) {
         s.x += s.speed * dt;
-        s.y += s.speed * 0.16 * dt;
-        if (s.x - s.len > innerWidth || s.y > innerHeight + 40) {
-          Object.assign(s, spawnStreak(false));
-        }
-        const grad = ctx.createLinearGradient(s.x - s.len, s.y - s.len * 0.16, s.x, s.y);
+        s.y += s.speed * 0.15 * dt;
+        if (s.x - s.len > innerWidth || s.y > innerHeight + 40) Object.assign(s, spawnStreak(false));
+        const grad = ctx.createLinearGradient(s.x - s.len, s.y - s.len * 0.15, s.x, s.y);
         grad.addColorStop(0, "rgba(45, 212, 191, 0)");
         grad.addColorStop(1, `rgba(94, 234, 212, ${s.a})`);
         ctx.globalAlpha = 1;
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.moveTo(s.x - s.len, s.y - s.len * 0.16);
+        ctx.moveTo(s.x - s.len, s.y - s.len * 0.15);
         ctx.lineTo(s.x, s.y);
         ctx.stroke();
       }
@@ -131,17 +129,12 @@
   } else {
     bgRaf = requestAnimationFrame(drawBg);
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        cancelAnimationFrame(bgRaf);
-        bgRaf = 0;
-      } else if (!bgRaf) {
-        lastBg = 0;
-        bgRaf = requestAnimationFrame(drawBg);
-      }
+      if (document.hidden) { cancelAnimationFrame(bgRaf); bgRaf = 0; }
+      else if (!bgRaf) { lastBg = 0; bgRaf = requestAnimationFrame(drawBg); }
     });
   }
 
-  // ── 4. Staggered Scroll Reveals & Spotlight Hover ──
+  // ── 4. Scroll Reveals & Cursor Spotlight ──
   const revealer = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
@@ -150,11 +143,11 @@
         revealer.unobserve(e.target);
       }
     },
-    { threshold: 0.1, rootMargin: "0px 0px -30px 0px" },
+    { threshold: 0.02, rootMargin: "0px 0px 40px 0px" },
   );
   $$(".reveal").forEach((el) => {
     const siblings = [...el.parentElement.children].filter((c) => c.classList.contains("reveal"));
-    el.style.setProperty("--d", `${Math.min(siblings.indexOf(el), 6) * 0.075}s`);
+    el.style.setProperty("--d", `${Math.min(siblings.indexOf(el), 5) * 0.07}s`);
     revealer.observe(el);
   });
 
@@ -167,10 +160,45 @@
   });
 
   function whenVisible(el, start, stop) {
-    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0.15 }).observe(el);
+    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0.12 }).observe(el);
   }
 
-  // ── 5. Interactive Live Multi-Segment Download Simulator (1-32 Connections) ──
+  // ── 5. Hero 3D Product Stage Tabs + Gentle Perspective Tilt ──
+  const stageTabs = $$("[data-stage]");
+  const stagePanels = $$("[data-stage-panel]");
+  stageTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const key = tab.dataset.stage;
+      stageTabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle("active", on);
+        t.setAttribute("aria-selected", String(on));
+      });
+      stagePanels.forEach((p) => p.classList.toggle("active", p.dataset.stagePanel === key));
+    });
+  });
+
+  const stage = $("#tilt");
+  if (stage && !still) {
+    let pointer = { x: 0, y: 0 };
+    const updateTilt = () => {
+      const r = stage.getBoundingClientRect();
+      const centre = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+      const rx = Math.max(-1.5, Math.min(7, centre * 11)) + pointer.y * -2.6;
+      stage.style.setProperty("--rx", `${rx}deg`);
+      stage.style.setProperty("--ry", `${pointer.x * 3.4}deg`);
+    };
+    addEventListener("scroll", updateTilt, { passive: true });
+    stage.addEventListener("mousemove", (e) => {
+      const r = stage.getBoundingClientRect();
+      pointer = { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 };
+      updateTilt();
+    });
+    stage.addEventListener("mouseleave", () => { pointer = { x: 0, y: 0 }; updateTilt(); });
+    updateTilt();
+  }
+
+  // ── 6. Living Engine Simulator (1-32 Connections + Segment Stealing + Failover) ──
   const SIZE_MB = 1434;
   const bar = $("#segbar");
   const doneEl = $("#demo-done");
@@ -197,11 +225,10 @@
   let paused = false;
   let failoverTimer = 0;
   let mirrorIdx = 1;
-  const speedHistory = new Array(64).fill(0);
+  const speedHistory = new Array(72).fill(0);
 
   function perConnRate() {
-    // Realistic diminishing returns as thread count climbs from 1 to 32
-    const totalSpeedMb = 14 + Math.min(targetConns, 16) * 6.5 + Math.max(0, targetConns - 16) * 2.2;
+    const totalSpeedMb = 15 + Math.min(targetConns, 16) * 6.8 + Math.max(0, targetConns - 16) * 2.3;
     const baseFraction = totalSpeedMb / SIZE_MB / Math.max(1, targetConns);
     return baseFraction * (0.65 + Math.random() * 0.7);
   }
@@ -227,22 +254,22 @@
     const w = sparkCanvas.width;
     const h = sparkCanvas.height;
     sCtx.clearRect(0, 0, w, h);
-    const maxV = Math.max(30, ...speedHistory) * 1.15;
+    const maxV = Math.max(35, ...speedHistory) * 1.15;
     sCtx.beginPath();
     speedHistory.forEach((v, i) => {
       const x = (i / (speedHistory.length - 1)) * w;
-      const y = h - 3 - (v / maxV) * (h - 8);
+      const y = h - 4 - (v / maxV) * (h - 10);
       if (i === 0) sCtx.moveTo(x, y);
       else sCtx.lineTo(x, y);
     });
     sCtx.strokeStyle = "#2dd4bf";
-    sCtx.lineWidth = 2;
+    sCtx.lineWidth = 2.2;
     sCtx.stroke();
     sCtx.lineTo(w, h);
     sCtx.lineTo(0, h);
     sCtx.closePath();
     const g = sCtx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "rgba(45, 212, 191, 0.28)");
+    g.addColorStop(0, "rgba(45, 212, 191, 0.3)");
     g.addColorStop(1, "rgba(45, 212, 191, 0)");
     sCtx.fillStyle = g;
     sCtx.fill();
@@ -283,7 +310,7 @@
     const rawSpeed = paused ? 0 : active.reduce((a, s) => a + s.rate, 0) * SIZE_MB;
     shownSpeed += (rawSpeed - shownSpeed) * (paused ? 0.25 : 0.1);
     speedHistory.push(Math.max(0, shownSpeed));
-    if (speedHistory.length > 64) speedHistory.shift();
+    if (speedHistory.length > 72) speedHistory.shift();
 
     doneEl.textContent = done >= 0.999 ? "1,434 MB" : `${Math.round(done * SIZE_MB).toLocaleString()} MB`;
     pctEl.textContent = `${Math.min(100, Math.round(done * 100))}%`;
@@ -296,7 +323,6 @@
   function stepDemo(time) {
     const dt = Math.min((time - (demoLast || time)) / 1000, 0.05);
     demoLast = time;
-
     if (!paused) {
       if (holdUntil) {
         if (time > holdUntil) resetDemo();
@@ -319,7 +345,6 @@
         if (segs.every((s) => s.pos >= s.end)) holdUntil = time + 2400;
       }
     }
-
     renderDemo();
     demoRaf = requestAnimationFrame(stepDemo);
   }
@@ -329,7 +354,7 @@
     connLabel.textContent = String(targetConns);
     resetDemo();
     if (still) {
-      segs.forEach((s) => (s.pos = s.start + (s.end - s.start) * 0.62));
+      segs.forEach((s) => (s.pos = s.start + (s.end - s.start) * 0.64));
       renderDemo();
     }
   });
@@ -363,19 +388,19 @@
 
   resetDemo();
   if (still) {
-    segs.forEach((s) => (s.pos = s.start + (s.end - s.start) * 0.62));
-    shownSpeed = 78.4;
-    speedHistory.fill(78.4);
+    segs.forEach((s) => (s.pos = s.start + (s.end - s.start) * 0.64));
+    shownSpeed = 79.2;
+    speedHistory.fill(79.2);
     renderDemo();
   } else {
     whenVisible(
-      $(".demo"),
+      stage,
       () => { if (!demoRaf) { demoLast = 0; demoRaf = requestAnimationFrame(stepDemo); } },
       () => { cancelAnimationFrame(demoRaf); demoRaf = 0; },
     );
   }
 
-  // ── 6. Interactive 1-vs-8 Speed Race ──
+  // ── 7. 1-vs-8 Speed Race inside Bento ──
   const slow = $("#race-slow");
   const slowT = $("#race-slow-t");
   const fastTrack = $("#race-fast");
@@ -421,7 +446,7 @@
     fastT.classList.toggle("won", f >= 1);
 
     if (f >= 1 && s < 1) {
-      raceStatus.textContent = `Download Fast finished while browser is at ${Math.floor(s * 100)}%`;
+      raceStatus.textContent = `Download Fast finished at ${Math.floor(s * 100)}% browser progress`;
     } else if (s >= 1) {
       raceStatus.textContent = "Complete — restarting...";
       if (t > SLOW_S + 2.2) startRace();
@@ -449,41 +474,6 @@
     );
   }
 
-  // ── 7. App Window Showcase: View Switcher + 3D Tilt ──
-  const shotBtns = $$("[data-shot]");
-  const shotImgs = $$("[data-shot-img]");
-  shotBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const key = btn.dataset.shot;
-      shotBtns.forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-selected", String(on));
-      });
-      shotImgs.forEach((img) => img.classList.toggle("active", img.dataset.shotImg === key));
-    });
-  });
-
-  const win = $("#tilt");
-  if (win && !still) {
-    let pointer = { x: 0, y: 0 };
-    const updateTilt = () => {
-      const r = win.getBoundingClientRect();
-      const centre = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
-      const rx = Math.max(-2, Math.min(10, centre * 15)) + pointer.y * -4;
-      win.style.setProperty("--rx", `${rx}deg`);
-      win.style.setProperty("--ry", `${pointer.x * 5}deg`);
-    };
-    addEventListener("scroll", updateTilt, { passive: true });
-    win.addEventListener("mousemove", (e) => {
-      const r = win.getBoundingClientRect();
-      pointer = { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 };
-      updateTilt();
-    });
-    win.addEventListener("mouseleave", () => { pointer = { x: 0, y: 0 }; updateTilt(); });
-    updateTilt();
-  }
-
   // Open Chrome setup details when clicking the Chrome card
   const chromeCard = $("#chrome-card");
   const chromeHowto = $("#chrome-howto");
@@ -491,7 +481,7 @@
     chromeCard.addEventListener("click", () => { chromeHowto.open = true; });
   }
 
-  // ── 8. Cross-Platform Distro Switcher & Copy Buttons ──
+  // ── 8. Linux Distro Switcher & One-Click Copy Buttons ──
   const distroTabs = $$("[data-distro]");
   const distroPanels = $$("[data-distro-panel]");
   distroTabs.forEach((tab) => {
@@ -528,17 +518,14 @@
         await copyText(code.trim());
         btn.textContent = "Copied!";
         btn.classList.add("copied");
-        setTimeout(() => {
-          btn.textContent = "Copy";
-          btn.classList.remove("copied");
-        }, 1600);
+        setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1600);
       } catch {
         btn.textContent = "Select & Copy";
       }
     });
   });
 
-  // ── 9. Interactive CLI Terminal Playground (Verified Commands) ──
+  // ── 9. Interactive CLI Playground ──
   const CLI_SCENARIOS = {
     get: {
       cmd: "downloadfast get https://releases.ubuntu.com/24.04/ubuntu-24.04.1-desktop-amd64.iso",
@@ -581,7 +568,9 @@
 
   const cliScreen = $("#cli-screen");
   const cliTabs = $$("[data-cli]");
+  const cliCopy = $("#cli-copy");
   let cliTimer = 0;
+  let activeCliKey = "get";
 
   function formatLine(line) {
     if (line.startsWith("<ok>")) return `<span class="cli-ok">${line.slice(4, -5)}</span>`;
@@ -591,6 +580,7 @@
 
   function renderCli(key) {
     clearInterval(cliTimer);
+    activeCliKey = key;
     const s = CLI_SCENARIOS[key] || CLI_SCENARIOS.get;
     if (still) {
       cliScreen.innerHTML = `<span class="cli-prompt">$</span> ${s.cmd}\n\n${s.out.map(formatLine).join("\n")}`;
@@ -612,7 +602,7 @@
         const lines = s.out.map(formatLine).join("\n");
         cliScreen.innerHTML = `<span class="cli-prompt">$</span> ${s.cmd}\n\n${lines}\n\n<span class="cli-prompt">$</span> <span class="cli-caret"></span>`;
       }
-    }, 34);
+    }, 32);
   }
 
   cliTabs.forEach((tab) => {
@@ -626,18 +616,25 @@
     });
   });
 
+  if (cliCopy) {
+    cliCopy.addEventListener("click", async () => {
+      const cmd = (CLI_SCENARIOS[activeCliKey] || CLI_SCENARIOS.get).cmd;
+      try {
+        await copyText(cmd);
+        cliCopy.textContent = "Copied!";
+        cliCopy.classList.add("copied");
+        setTimeout(() => { cliCopy.textContent = "Copy cmd"; cliCopy.classList.remove("copied"); }, 1600);
+      } catch {}
+    });
+  }
+
   if (still) {
     renderCli("get");
   } else {
     let cliBooted = false;
     whenVisible(
       $("#cli"),
-      () => {
-        if (!cliBooted) {
-          cliBooted = true;
-          renderCli("get");
-        }
-      },
+      () => { if (!cliBooted) { cliBooted = true; renderCli("get"); } },
       () => {},
     );
   }
