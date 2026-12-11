@@ -10,6 +10,7 @@ A fast, polite, open-source download manager for **Windows** and **Linux**, writ
 [![Release](https://img.shields.io/badge/Version-v0.1.0-0f766e?style=for-the-badge&logo=github&logoColor=white)](https://github.com/danny19862025/download-fast/releases/latest)
 [![Firefox Add-on](https://img.shields.io/badge/Mozilla%20Firefox-Add--on-ff7139?style=for-the-badge&logo=firefox&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/download-fast/)
 [![Edge Add-on](https://img.shields.io/badge/Microsoft%20Edge-Add--on-0078d7?style=for-the-badge&logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/iaonjdfdcghggijldhoilheddddbannh)
+[![Chrome Web Store](https://img.shields.io/badge/Google%20Chrome-Web%20Store-4285f4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/download-fast/kimnhmehlpgdocpbdjpplgphbicfmbfo)
 [![License: MIT](https://img.shields.io/badge/License-MIT-334155?style=for-the-badge)](LICENSE)
 
 <p>
@@ -84,7 +85,7 @@ The Download Fast WebExtension (Manifest V3) hands downloads from your browser t
 |---|---|---|
 | **Mozilla Firefox** *(≥ 128.0)* | ✅ Live | **[Install from Firefox Add-ons (AMO)](https://addons.mozilla.org/en-US/firefox/addon/download-fast/)** |
 | **Microsoft Edge** | ✅ Live | **[Install from Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/iaonjdfdcghggijldhoilheddddbannh)** |
-| **Google Chrome & Brave** *(≥ 123)* | ⏳ Chrome Web Store in review | Use built-in **Settings → Browser → Set up Chrome** (Windows) or load unpacked (Linux) below |
+| **Google Chrome & Brave** *(≥ 123)* | ✅ Live | **[Install from Chrome Web Store](https://chromewebstore.google.com/detail/download-fast/kimnhmehlpgdocpbdjpplgphbicfmbfo)** |
 
 ### Set Up in Mozilla Firefox
 
@@ -103,14 +104,16 @@ The Download Fast WebExtension (Manifest V3) hands downloads from your browser t
 3. If the prompt doesn't appear, open the **[Microsoft Edge Add-ons page](https://microsoftedge.microsoft.com/addons/detail/iaonjdfdcghggijldhoilheddddbannh)** and click **Get** → **Add extension**.
 4. Done! Downloads now hand off automatically to Download Fast.
 
-### Set Up in Chrome, Brave, or Chromium *(While Store Listing Is in Review)*
+### Set Up in Chrome, Brave, or Chromium
 
-- **Windows:** Open **Settings → Browser → Set up Chrome** inside Download Fast. It automatically opens `chrome://extensions`, opens the bundled `extension` folder, copies its path to your clipboard, and walks you through clicking **Developer mode** → **Load unpacked**.
-- **Linux (`.deb` / `.rpm`):**
-  1. Unzip `/usr/share/downloadfast/extension/downloadfast-chrome-0.1.0.zip`.
-  2. Open `chrome://extensions` (or `brave://extensions`).
-  3. Turn on **Developer mode** and click **Load unpacked**, selecting the unzipped folder.
-  4. Restart the browser.
+1. Install **Download Fast**, then close and reopen **Chrome** (or Brave).
+2. On Windows, Chrome may show *"New extension added"*: click **Enable extension**.
+3. Otherwise open the **[Download Fast Chrome Web Store page](https://chromewebstore.google.com/detail/download-fast/kimnhmehlpgdocpbdjpplgphbicfmbfo)** and click **Add to Chrome**. Brave, Opera and other Chromium browsers install it from the same page.
+4. Done! Downloads now hand off automatically to Download Fast.
+
+You can also open all three store pages from the **Extensions** button at the bottom right of the Download Fast window.
+
+- **Offline / testing:** the unpacked extension is still bundled (`extension\chrome` in the Windows install folder, `/usr/share/downloadfast/extension/downloadfast-chrome-0.1.0.zip` on Linux) and can be loaded from `chrome://extensions` with **Developer mode** → **Load unpacked**.
 - **No extension needed on Windows:** With *Copied links* enabled (on by default), right-clicking any file download link and choosing **Copy link** automatically opens Download Fast's Add dialog pre-filled with the URL.
 
 ### Extension Behavior & Troubleshooting
