@@ -873,6 +873,7 @@ export component AppWindow inherits Window {
 
     // About dialog
     in-out property <bool> about-open;
+    in-out property <bool> extensions-open;
     in property <string> app-version;
     callback open-url(string);
 
@@ -950,9 +951,10 @@ export component AppWindow inherits Window {
                 root.menu-open = false;
                 return accept;
             }
-            if (root.add-open || root.settings-open || root.remove-open || root.about-open) {
+            if (root.add-open || root.settings-open || root.remove-open || root.about-open || root.extensions-open) {
                 if (event.text == Key.Escape) {
                     root.about-open = false;
+                    root.extensions-open = false;
                     root.add-open = false;
                     root.settings-open = false;
                     root.remove-open = false;
@@ -1253,9 +1255,17 @@ export component AppWindow inherits Window {
                         preferred-width: 0px;
                         overflow: elide;
                     }
-                    VerticalLayout {
-                        alignment: center;
-                        Btn { text: "About"; clicked => { root.about-open = true; } }
+                    HorizontalLayout {
+                        alignment: end;
+                        spacing: 8px;
+                        VerticalLayout {
+                            alignment: center;
+                            Btn { text: "Extensions"; clicked => { root.extensions-open = true; } }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Btn { text: "About"; clicked => { root.about-open = true; } }
+                        }
                     }
                 }
             }
@@ -1502,6 +1512,101 @@ export component AppWindow inherits Window {
             spacing: 8px;
             Btn { text: "Cancel"; clicked => { root.settings-open = false; keys.focus(); } }
             Btn { text: "Save"; primary: true; clicked => { root.settings-submit(); } }
+        }
+    }
+
+    // ── Browser extensions ──
+    if root.extensions-open: Dialog {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        title: "Browser extensions";
+        cancel => { root.extensions-open = false; keys.focus(); }
+        panel-width: 520px;
+        Text {
+            text: "Add the free Download Fast extension to your browser. Downloads you start there then go to Download Fast, and right-clicking a link offers Save with Download Fast.";
+            color: Theme.text;
+            wrap: word-wrap;
+        }
+        Text {
+            text: "The Microsoft Store version of Download Fast can't receive downloads from the extension yet. Until then, copy a download link and Download Fast offers to download it.";
+            color: Theme.warn;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+        Rectangle {
+            height: 58px;
+            border-radius: 12px;
+            background: Theme.tile;
+            border-width: 1px;
+            border-color: Theme.border;
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 10px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    spacing: 2px;
+                    Text { text: "Chrome"; color: Theme.text; font-size: 14px; font-weight: 600; }
+                    Text { text: "Also Brave, Opera and other Chromium browsers"; color: Theme.muted; font-size: 11px; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Btn { text: "Get it on Chrome Web Store ↗"; clicked => { root.open-url("https://chromewebstore.google.com/detail/kimnhmehlpgdocpbdjpplgphbicfmbfo"); } }
+                }
+            }
+        }
+        Rectangle {
+            height: 58px;
+            border-radius: 12px;
+            background: Theme.tile;
+            border-width: 1px;
+            border-color: Theme.border;
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 10px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    spacing: 2px;
+                    Text { text: "Edge"; color: Theme.text; font-size: 14px; font-weight: 600; }
+                    Text { text: "Microsoft Edge"; color: Theme.muted; font-size: 11px; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Btn { text: "Get it on Edge Add-ons ↗"; clicked => { root.open-url("https://microsoftedge.microsoft.com/addons/detail/iaonjdfdcghggijldhoilheddddbannh"); } }
+                }
+            }
+        }
+        Rectangle {
+            height: 58px;
+            border-radius: 12px;
+            background: Theme.tile;
+            border-width: 1px;
+            border-color: Theme.border;
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 10px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    spacing: 2px;
+                    Text { text: "Firefox"; color: Theme.text; font-size: 14px; font-weight: 600; }
+                    Text { text: "Firefox 128 or later"; color: Theme.muted; font-size: 11px; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Btn { text: "Get it on Firefox Add-ons ↗"; clicked => { root.open-url("https://addons.mozilla.org/firefox/addon/download-fast/"); } }
+                }
+            }
+        }
+        HorizontalLayout {
+            alignment: end;
+            Btn { text: "Close"; primary: true; clicked => { root.extensions-open = false; keys.focus(); } }
         }
     }
 
