@@ -687,6 +687,8 @@ p { margin: 0 0 1em; }
 .store-card.firefox-card:hover { border-color: #fb923c; box-shadow: 0 14px 36px rgba(249, 115, 22, 0.2); }
 .store-card.edge-card { border-color: rgba(45, 212, 191, 0.36); }
 .store-card.edge-card:hover { border-color: var(--accent-2); box-shadow: 0 14px 36px rgba(20, 184, 166, 0.22); }
+.store-card.chrome-card { border-color: rgba(66, 133, 244, 0.36); }
+.store-card.chrome-card:hover { border-color: #60a5fa; box-shadow: 0 14px 36px rgba(66, 133, 244, 0.22); }
 .store-card.soon { opacity: 0.82; }
 .store-card.soon:hover { text-decoration: none; border-color: rgba(148, 163, 184, 0.36); }
 
@@ -697,8 +699,8 @@ p { margin: 0 0 1em; }
 .store-icon.firefox svg { stroke: #fb923c; }
 .store-icon.edge { background: rgba(45, 212, 191, 0.16); border: 1px solid rgba(45, 212, 191, 0.38); }
 .store-icon.edge svg { stroke: var(--accent-2); }
-.store-icon.chrome { background: rgba(148, 163, 184, 0.12); border: 1px solid rgba(148, 163, 184, 0.26); }
-.store-icon.chrome svg { stroke: var(--muted); }
+.store-icon.chrome { background: rgba(66, 133, 244, 0.16); border: 1px solid rgba(66, 133, 244, 0.38); }
+.store-icon.chrome svg { stroke: #60a5fa; }
 .store-icon svg { width: 23px; height: 23px; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
 .store-info { display: grid; line-height: 1.25; margin-right: auto; }
@@ -706,6 +708,7 @@ p { margin: 0 0 1em; }
 .store-pill { padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; flex: none; }
 .store-pill.available { background: rgba(20, 184, 166, 0.18); color: var(--accent-3); border: 1px solid rgba(45, 212, 191, 0.42); }
 .firefox-card .store-pill.available { background: rgba(249, 115, 22, 0.18); color: #fdba74; border-color: rgba(249, 115, 22, 0.44); }
+.chrome-card .store-pill.available { background: rgba(66, 133, 244, 0.18); color: #93c5fd; border-color: rgba(66, 133, 244, 0.44); }
 .store-pill.pending { background: rgba(148, 163, 184, 0.12); color: var(--muted); border: 1px solid rgba(148, 163, 184, 0.24); }
 
 .howto { margin-top: 16px; display: grid; gap: 9px; }

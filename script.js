@@ -474,13 +474,6 @@
     );
   }
 
-  // Open Chrome setup details when clicking the Chrome card
-  const chromeCard = $("#chrome-card");
-  const chromeHowto = $("#chrome-howto");
-  if (chromeCard && chromeHowto) {
-    chromeCard.addEventListener("click", () => { chromeHowto.open = true; });
-  }
-
   // ── 8. Linux Distro Switcher & One-Click Copy Buttons ──
   const distroTabs = $$("[data-distro]");
   const distroPanels = $$("[data-distro-panel]");
