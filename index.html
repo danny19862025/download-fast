@@ -9,7 +9,7 @@
 <meta property="og:title" content="Download Fast — Fast, Polite Download Manager">
 <meta property="og:description" content="Multi-connection downloads, crash-proof resume, mirrors, SHA-256 checks, CLI, and Edge &amp; Firefox browser extensions.">
 <meta property="og:image" content="assets/screenshot-downloads.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -64,7 +64,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
           Download for Windows
         </a>
-        <a class="btn btn-ghost" href="#install">Linux &amp; Distro Guide</a>
+        <a class="btn btn-ghost" href="#linux-install">Linux Install Guide</a>
         <a class="btn btn-ghost" href="#browser">Edge &amp; Firefox Add-ons</a>
       </div>
       <div class="trust-strip reveal">
@@ -382,121 +382,135 @@
   <!-- Cross-Platform Install Hub -->
   <section id="install" class="section">
     <div class="section-head reveal">
-      <p class="kicker">Windows &amp; Linux</p>
-      <h2>Install on any platform</h2>
-      <p class="section-lead">Pick your OS or Linux distribution below for exact packages, dependencies, and one-click copy commands.</p>
+      <p class="kicker">Windows &amp; Linux Installation</p>
+      <h2>Install on Windows &amp; Linux</h2>
+      <p class="section-lead">Download for Windows 10 &amp; 11 right away, or follow the full Linux installation &amp; dependency guide across every major distribution below.</p>
     </div>
 
-    <div class="install-shell card reveal">
-      <div class="distro-tabs" role="tablist" aria-label="Operating system and Linux distribution">
-        <button type="button" class="distro-tab active" role="tab" aria-selected="true" data-distro="windows">Windows 10 / 11</button>
-        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="debian">Debian / Ubuntu / Mint</button>
-        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="fedora">Fedora / Nobara / RHEL</button>
-        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="arch">Arch / CachyOS / Manjaro</button>
-        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="opensuse">openSUSE</button>
-        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="appimage">Universal AppImage</button>
-        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="source">Alpine / Void / Source</button>
+    <!-- Windows Card (Always Visible) -->
+    <div class="install-shell card reveal windows-card">
+      <div class="panel-header">
+        <div>
+          <h3>Windows 10 &amp; 11 (x64) <span class="badge badge-teal">v0.1.0 Live Now</span></h3>
+          <p>Installs per-user with no administrator rights (or all users if chosen), adds <code>downloadfast</code> to PATH, and connects Firefox, Edge, Chrome &amp; Brave automatically.</p>
+        </div>
+        <div class="panel-ctas">
+          <a class="btn btn-primary btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.0/DownloadFast-0.1.0-setup.exe">Download Installer (.exe)</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.0/DownloadFast-0.1.0-windows-x64-portable.zip">Portable (.zip)</a>
+        </div>
       </div>
-
-      <div class="distro-panels">
-        <!-- Windows -->
-        <div class="distro-panel active" data-distro-panel="windows">
-          <div class="panel-header">
-            <div>
-              <h3>Windows 10 &amp; 11 (x64) <span class="badge badge-teal">v0.1.0 Live Now</span></h3>
-              <p>Installs per-user with no administrator rights (or all users if chosen), adds <code>downloadfast</code> to PATH, and connects Edge, Firefox, Chrome &amp; Brave automatically.</p>
-            </div>
-            <div class="panel-ctas">
-              <a class="btn btn-primary btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.0/DownloadFast-0.1.0-setup.exe">Download Installer (.exe)</a>
-              <a class="btn btn-ghost btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.0/DownloadFast-0.1.0-windows-x64-portable.zip">Portable (.zip)</a>
-            </div>
-          </div>
-          <div class="code-block">
-            <div class="code-bar"><span>Portable ZIP — launch GUI &amp; connect browser extensions (PowerShell)</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
-            <pre><code># 1. Extract DownloadFast-0.1.0-windows-x64-portable.zip anywhere
+      <div class="code-block">
+        <div class="code-bar"><span>Portable ZIP — connect browser extensions &amp; launch GUI (PowerShell)</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+        <pre><code># 1. Extract DownloadFast-0.1.0-windows-x64-portable.zip anywhere
 # 2. Connect Firefox, Edge, Chrome &amp; Brave native messaging (once)
 .\downloadfast.exe setup-browser
 
 # 3. Launch the window (no console)
 .\downloadfastw.exe</code></pre>
-          </div>
-          <p class="panel-note">Windows SmartScreen note: the installer isn't code-signed yet — click <em>More info</em> &rarr; <em>Run anyway</em>.</p>
-        </div>
+      </div>
+      <p class="panel-note">Windows SmartScreen note: the installer isn't code-signed yet — click <em>More info</em> &rarr; <em>Run anyway</em>.</p>
+    </div>
 
+    <!-- Dedicated Linux Installation & Dependencies Guide (Immediately Visible) -->
+    <div id="linux-install" class="install-shell card reveal linux-guide">
+      <div class="linux-banner">
+        <div>
+          <p class="kicker">Linux Installation &amp; Dependencies (All Distros)</p>
+          <h3>Install Download Fast on Linux</h3>
+          <p class="panel-note">Pick your Linux distribution below for exact <code>.deb</code>, <code>.rpm</code>, <code>AppImage</code>, runtime libraries, FUSE 2, and build-from-source dependency commands. <span class="badge">Native Linux release packages coming to Releases</span></p>
+        </div>
+      </div>
+
+      <div class="distro-tabs" role="tablist" aria-label="Linux distribution">
+        <button type="button" class="distro-tab active" role="tab" aria-selected="true" data-distro="debian">Debian / Ubuntu / Mint / Pop!_OS</button>
+        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="fedora">Fedora / Nobara / RHEL</button>
+        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="arch">Arch / EndeavourOS / CachyOS / Manjaro</button>
+        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="opensuse">openSUSE</button>
+        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="alpine">Alpine Linux</button>
+        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="void">Void Linux</button>
+        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="appimage">Universal AppImage</button>
+        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="source">Build from Source</button>
+      </div>
+
+      <div class="distro-panels">
         <!-- Debian / Ubuntu -->
-        <div class="distro-panel" data-distro-panel="debian">
+        <div class="distro-panel active" role="tabpanel" data-distro-panel="debian">
           <div class="panel-header">
             <div>
-              <h3>Debian, Ubuntu, Linux Mint &amp; Pop!_OS <span class="badge">Linux packages upcoming on Releases</span></h3>
-              <p>The <code>.deb</code> package registers browser native messaging for every user automatically. Runtime &amp; build libraries below cover Slint/OpenGL/X11 and AppImage FUSE2.</p>
+              <h3>Debian, Ubuntu, Linux Mint, Pop!_OS &amp; Elementary OS</h3>
+              <p>The <code>.deb</code> package registers browser native messaging for every user automatically. Runtime &amp; build commands below cover Slint/OpenGL/X11 and AppImage FUSE 2.</p>
             </div>
           </div>
           <div class="code-block">
-            <div class="code-bar"><span>Install .deb package + runtime / AppImage dependencies</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
-            <pre><code># Install the .deb release package (pulls required runtime libraries automatically)
-sudo apt update
-sudo apt install ./downloadfast_0.1.0-1_amd64.deb
-
-# Optional: libraries for minimal installs / AppImage support
-# (Ubuntu 24.04+: libfuse2t64 | Ubuntu 22.04 / Debian 12: libfuse2)
-sudo apt install -y libfontconfig1 libxkbcommon0 libxcursor1 libxrandr2 libxi6 libgl1 libfuse2t64</code></pre>
+            <div class="code-bar"><span>1. Install the .deb package (when Linux releases are published)</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <pre><code>sudo apt update
+sudo apt install ./downloadfast_0.1.0-1_amd64.deb</code></pre>
           </div>
           <div class="code-block">
-            <div class="code-bar"><span>Build-from-source dependencies (Rust + Slint + Node 18+)</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <div class="code-bar"><span>2. Runtime &amp; AppImage dependencies (minimal installs / AppImage)</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <pre><code># Ubuntu 24.04+ / Debian 13+ (Trixie):
+sudo apt install -y libfontconfig1 libxkbcommon0 libxcursor1 libxrandr2 libxi6 libgl1 libfuse2t64
+
+# Ubuntu 22.04 / Debian 12 (Bookworm) / Linux Mint 21:
+sudo apt install -y libfontconfig1 libxkbcommon0 libxcursor1 libxrandr2 libxi6 libgl1 libfuse2</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-bar"><span>3. Build-from-source dependencies (Rust + Slint + Node 18+)</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
             <pre><code>sudo apt install -y build-essential pkg-config libfontconfig1-dev libxkbcommon-dev \
   libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev</code></pre>
           </div>
         </div>
 
         <!-- Fedora / Nobara / RHEL -->
-        <div class="distro-panel" data-distro-panel="fedora">
+        <div class="distro-panel" role="tabpanel" data-distro-panel="fedora">
           <div class="panel-header">
             <div>
-              <h3>Fedora, Nobara, RHEL, Rocky &amp; AlmaLinux <span class="badge">Linux packages upcoming on Releases</span></h3>
+              <h3>Fedora, Nobara, RHEL, Rocky &amp; AlmaLinux</h3>
               <p>The <code>.rpm</code> package installs Download Fast and connects browser extensions system-wide.</p>
             </div>
           </div>
           <div class="code-block">
-            <div class="code-bar"><span>Install .rpm package + AppImage FUSE support</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <div class="code-bar"><span>1. Install the .rpm package &amp; runtime / AppImage FUSE support</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
             <pre><code># Install the .rpm release package
 sudo dnf install ./downloadfast-0.1.0-1.x86_64.rpm
 
-# Optional: AppImage FUSE2 support
-sudo dnf install -y fuse fuse-libs</code></pre>
+# Runtime &amp; AppImage FUSE 2 libraries
+sudo dnf install -y fontconfig libxkbcommon libXcursor libXrandr libXi mesa-libGL fuse fuse-libs</code></pre>
           </div>
           <div class="code-block">
-            <div class="code-bar"><span>Build-from-source dependencies</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <div class="code-bar"><span>2. Build-from-source dependencies</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
             <pre><code>sudo dnf install -y gcc pkgconf-pkg-config fontconfig-devel libxkbcommon-devel \
   libXcursor-devel libXrandr-devel libXi-devel mesa-libGL-devel</code></pre>
           </div>
         </div>
 
         <!-- Arch / CachyOS / Manjaro -->
-        <div class="distro-panel" data-distro-panel="arch">
+        <div class="distro-panel" role="tabpanel" data-distro-panel="arch">
           <div class="panel-header">
             <div>
-              <h3>Arch Linux, EndeavourOS, CachyOS &amp; Manjaro <span class="badge">AppImage &amp; Source</span></h3>
-              <p>Install the Slint/OpenGL/X11 libraries and <code>fuse2</code>, then run the universal AppImage or compile from source.</p>
+              <h3>Arch Linux, EndeavourOS, CachyOS, Manjaro &amp; Garuda</h3>
+              <p>Install the Slint/OpenGL/X11 libraries and <code>fuse2</code>, then launch the universal AppImage or compile from source.</p>
             </div>
           </div>
           <div class="code-block">
-            <div class="code-bar"><span>Dependencies (runtime, AppImage &amp; build)</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <div class="code-bar"><span>1. Install runtime, AppImage &amp; build dependencies</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
             <pre><code>sudo pacman -S --needed base-devel pkgconf fontconfig libxkbcommon \
-  libxcursor libxrandr libxi mesa fuse2
-
-# Run AppImage &amp; connect browser extensions
-chmod +x DownloadFast-0.1.0-x86_64.AppImage
+  libxcursor libxrandr libxi mesa fuse2</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-bar"><span>2. Run AppImage &amp; connect Firefox / Edge / Chrome extensions</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <pre><code>chmod +x DownloadFast-0.1.0-x86_64.AppImage
 ./DownloadFast-0.1.0-x86_64.AppImage setup-browser
 ./DownloadFast-0.1.0-x86_64.AppImage</code></pre>
           </div>
         </div>
 
         <!-- openSUSE -->
-        <div class="distro-panel" data-distro-panel="opensuse">
+        <div class="distro-panel" role="tabpanel" data-distro-panel="opensuse">
           <div class="panel-header">
             <div>
-              <h3>openSUSE Tumbleweed &amp; Leap <span class="badge">RPM &amp; AppImage</span></h3>
-              <p>Install the <code>.rpm</code> with Zypper or install the build/GUI dependencies below.</p>
+              <h3>openSUSE Tumbleweed &amp; Leap</h3>
+              <p>Install the <code>.rpm</code> with Zypper or install the GUI/build and AppImage dependencies below.</p>
             </div>
           </div>
           <div class="code-block">
@@ -504,14 +518,47 @@ chmod +x DownloadFast-0.1.0-x86_64.AppImage
             <pre><code># Install .rpm release package
 sudo zypper install ./downloadfast-0.1.0-1.x86_64.rpm
 
-# Build &amp; GUI dependencies + AppImage FUSE2
+# Build, GUI &amp; AppImage FUSE 2 dependencies
 sudo zypper install -y gcc pkg-config fontconfig-devel libxkbcommon-devel \
   libXcursor-devel libXrandr-devel libXi-devel Mesa-libGL-devel libfuse2</code></pre>
           </div>
         </div>
 
+        <!-- Alpine -->
+        <div class="distro-panel" role="tabpanel" data-distro-panel="alpine">
+          <div class="panel-header">
+            <div>
+              <h3>Alpine Linux</h3>
+              <p>Install the Slint OpenGL/X11/Fontconfig development headers and Rust/Node toolchain via <code>apk</code>.</p>
+            </div>
+          </div>
+          <div class="code-block">
+            <div class="code-bar"><span>Install dependencies with apk</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <pre><code>sudo apk add build-base pkgconf fontconfig-dev libxkbcommon-dev \
+  libxcursor-dev libxrandr-dev libxi-dev mesa-dev
+
+# Optional toolchain for building from source:
+sudo apk add rust cargo nodejs</code></pre>
+          </div>
+        </div>
+
+        <!-- Void -->
+        <div class="distro-panel" role="tabpanel" data-distro-panel="void">
+          <div class="panel-header">
+            <div>
+              <h3>Void Linux</h3>
+              <p>Install the GUI, OpenGL, and FUSE dependencies using <code>xbps-install</code>.</p>
+            </div>
+          </div>
+          <div class="code-block">
+            <div class="code-bar"><span>Install dependencies with xbps-install</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <pre><code>sudo xbps-install -Sy base-devel pkg-config fontconfig-devel libxkbcommon-devel \
+  libXcursor-devel libXrandr-devel libXi-devel MesaLib-devel fuse</code></pre>
+          </div>
+        </div>
+
         <!-- AppImage -->
-        <div class="distro-panel" data-distro-panel="appimage">
+        <div class="distro-panel" role="tabpanel" data-distro-panel="appimage">
           <div class="panel-header">
             <div>
               <h3>Universal Linux AppImage (Any Distro)</h3>
@@ -524,43 +571,77 @@ sudo zypper install -y gcc pkg-config fontconfig-devel libxkbcommon-devel \
 ./DownloadFast-0.1.0-x86_64.AppImage setup-browser
 ./DownloadFast-0.1.0-x86_64.AppImage
 
-# No FUSE2 installed? Extract and run directly:
+# No FUSE 2 installed? Extract and run without FUSE:
 ./DownloadFast-0.1.0-x86_64.AppImage --appimage-extract-and-run</code></pre>
           </div>
         </div>
 
-        <!-- Alpine / Void / Source -->
-        <div class="distro-panel" data-distro-panel="source">
+        <!-- Build from Source -->
+        <div class="distro-panel" role="tabpanel" data-distro-panel="source">
           <div class="panel-header">
             <div>
-              <h3>Alpine Linux, Void Linux &amp; Building from Source</h3>
-              <p>Requires <b>Rust (stable)</b>, <b>Node.js 18+</b> (builds &amp; tests the Manifest V3 extensions), and the Slint windowing/OpenGL dev headers.</p>
+              <h3>Building from Source (Linux &amp; Windows)</h3>
+              <p>Requires <b>Rust (stable)</b>, <b>Node.js 18+</b> (tests &amp; builds the Manifest V3 extensions), and your distro's Slint/OpenGL/X11 headers above.</p>
             </div>
           </div>
           <div class="code-block">
-            <div class="code-bar"><span>Alpine Linux (apk) &amp; Void Linux (xbps) dependencies</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
-            <pre><code># Alpine Linux
-sudo apk add build-base pkgconf fontconfig-dev libxkbcommon-dev \
-  libxcursor-dev libxrandr-dev libxi-dev mesa-dev
-
-# Void Linux
-sudo xbps-install -Sy base-devel pkg-config fontconfig-devel libxkbcommon-devel \
-  libXcursor-devel libXrandr-devel libXi-devel MesaLib-devel fuse</code></pre>
-          </div>
-          <div class="code-block">
-            <div class="code-bar"><span>Compile binary, test workspace, build extensions &amp; Linux packages</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <div class="code-bar"><span>Linux: compile binary, run tests, build extensions &amp; packages</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
             <pre><code>cargo build --release            # target/release/downloadfast
 cargo test --workspace           # engine, CLI, bridge &amp; window tests
 node --test extension/test       # WebExtension logic tests
 node extension/build.js          # extension/dist/{firefox,chrome} + zips
-bash packaging/build-packages.sh # dist/*.deb, *.rpm, *.AppImage</code></pre>
+bash packaging/build-packages.sh # dist/*.deb, *.rpm, *.AppImage
+bash packaging/smoke-test.sh     # install &amp; verify .deb on Debian/Ubuntu</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-bar"><span>Windows: Rust MSVC + VS C++ Build Tools + Node 18+ + Inno Setup 6</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <pre><code>powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1
+# Outputs dist\DownloadFast-&lt;version&gt;-setup.exe and portable zip</code></pre>
           </div>
         </div>
       </div>
 
+      <!-- Linux Dependencies Reference Table -->
+      <div class="deps-wrap">
+        <h4>Linux Dependencies Overview</h4>
+        <div class="deps-table-scroll">
+          <table class="deps-table">
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Libraries / Tools</th>
+                <th>When Needed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>GUI Runtime (Slint / OpenGL / X11)</b></td>
+                <td><code>fontconfig</code>, <code>libxkbcommon</code>, <code>libXcursor</code>, <code>libXrandr</code>, <code>libXi</code>, <code>Mesa / libGL</code></td>
+                <td>Running <code>.deb</code>, <code>.rpm</code>, or binary <em>(auto-installed by .deb/.rpm)</em></td>
+              </tr>
+              <tr>
+                <td><b>AppImage FUSE</b></td>
+                <td><code>libfuse2t64</code> / <code>libfuse2</code> / <code>fuse2</code> / <code>fuse</code></td>
+                <td>Running <code>.AppImage</code> directly <em>(optional with <code>--appimage-extract-and-run</code>)</em></td>
+              </tr>
+              <tr>
+                <td><b>Build from Source</b></td>
+                <td><b>Rust (stable)</b>, C compiler, <code>pkg-config</code>, <code>-dev</code>/<code>-devel</code> GUI headers</td>
+                <td>Compiling <code>downloadfast</code> via <code>cargo build --release</code></td>
+              </tr>
+              <tr>
+                <td><b>Extension Packaging</b></td>
+                <td><b>Node.js 18+</b></td>
+                <td>Building &amp; testing Firefox/Edge/Chrome Manifest V3 zips</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="install-footer">
-        <span>Need full distro notes, uninstall steps, or Windows source build docs?</span>
-        <a href="https://github.com/danny19862025/download-fast#readme">Read the full README on GitHub &rarr;</a>
+        <span>Data folder on Linux: <code>~/.local/share/downloadfast</code> &middot; Uninstall via <code>apt</code>/<code>dnf</code>/<code>zypper remove downloadfast</code></span>
+        <a href="https://github.com/danny19862025/download-fast#linux-installation--dependencies">Full README Guide on GitHub &rarr;</a>
       </div>
     </div>
   </section>
@@ -622,7 +703,7 @@ bash packaging/build-packages.sh # dist/*.deb, *.rpm, *.AppImage</code></pre>
       <span>&middot;</span>
       <a href="https://microsoftedge.microsoft.com/addons/detail/iaonjdfdcghggijldhoilheddddbannh" target="_blank" rel="noopener">Microsoft Edge Add-ons &nearr;</a>
       <span>&middot;</span>
-      <a href="https://github.com/danny19862025/download-fast#linux-installation--dependencies">Linux Distro Guide &nearr;</a>
+      <a href="#linux-install">Linux Install Guide &darr;</a>
     </div>
     <p class="fine">The Windows installer isn't signed yet, so SmartScreen may warn you: click <em>More info</em> &rarr; <em>Run anyway</em>.</p>
   </section>
@@ -639,6 +720,6 @@ bash packaging/build-packages.sh # dist/*.deb, *.rpm, *.AppImage</code></pre>
   </span>
 </footer>
 
-<script src="script.js"></script>
+<script src="script.js?v=3"></script>
 </body>
 </html>

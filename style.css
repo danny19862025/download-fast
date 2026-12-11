@@ -533,11 +533,27 @@ p { margin: 0 0 1em; }
 .ext-facts b { color: var(--text); }
 
 /* Cross-Platform Install Hub */
-.install-shell { padding: clamp(18px, 3vw, 28px); }
+.install-shell { padding: clamp(18px, 3vw, 28px); display: grid; gap: 16px; }
+.windows-card { margin-bottom: 22px; }
+.linux-guide { scroll-margin-top: 84px; border-color: rgba(45, 212, 191, 0.28); }
+.linux-banner h3 { font-size: 1.45rem; margin-bottom: 0.35em; }
+.linux-banner .badge { margin-left: 6px; vertical-align: middle; }
 .distro-tabs {
   display: flex; flex-wrap: wrap; gap: 8px;
-  padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+  padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 6px;
 }
+
+.deps-wrap {
+  margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--border);
+}
+.deps-wrap h4 { margin: 0 0 12px; font-size: 1rem; color: var(--text); }
+.deps-table-scroll { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+.deps-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 580px; }
+.deps-table th, .deps-table td { text-align: left; padding: 11px 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); vertical-align: top; }
+.deps-table th { background: rgba(148, 163, 184, 0.08); color: var(--text); font-weight: 660; }
+.deps-table tr:last-child td { border-bottom: none; }
+.deps-table td { color: var(--muted); }
+.deps-table td b { color: var(--text); }
 .distro-tab {
   padding: 8px 14px; border-radius: 10px; font-size: 0.86rem; font-weight: 620;
   color: var(--muted); background: rgba(148, 163, 184, 0.07); border: 1px solid var(--border);
