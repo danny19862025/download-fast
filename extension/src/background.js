@@ -13,13 +13,36 @@ async function loadSettings() {
   return normaliseSettings(stored);
 }
 
-async function bridge(message) {
+async function nativeBridge(message) {
   try {
     const reply = await api.runtime.sendNativeMessage(DOWNLOADFAST_HOST, message);
     return reply || { ok: false, error: "No answer from Download Fast." };
   } catch (e) {
     return { ok: false, unreachable: true, error: String((e && e.message) || e) };
   }
+}
+
+// The Microsoft Store version, while it is open: a local port in place of native messaging.
+async function localBridge(message) {
+  try {
+    const r = await fetch(BRIDGE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(message),
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!r.ok) return { ok: false, unreachable: true, error: `HTTP ${r.status}` };
+    return (await r.json()) || { ok: false, error: "No answer from Download Fast." };
+  } catch (e) {
+    return { ok: false, unreachable: true, error: String((e && e.message) || e) };
+  }
+}
+
+async function bridge(message) {
+  const reply = await nativeBridge(message);
+  if (!reply.unreachable) return reply;
+  const local = await localBridge(message);
+  return local.unreachable ? reply : local;
 }
 
 function notify(title, message) {

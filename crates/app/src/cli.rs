@@ -363,6 +363,7 @@ async fn daemon() -> Result<()> {
         return Ok(());
     }
     let (m, server, shutdown) = start_instance().await?;
+    crate::bridge::start_for(m.clone(), None, shutdown.clone()).await;
     eprintln!("Download Fast {} running. Stop with `downloadfast stop` or Ctrl+C.", VERSION);
     wait_for_stop(&shutdown).await;
     m.shutdown().await;

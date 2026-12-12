@@ -431,7 +431,8 @@ pub fn run() -> Result<i32> {
             w.set_started(true);
         });
     });
-    let server = rt.block_on(ipc::start_server(m.clone(), shutdown.clone(), Some(show)))?;
+    let server = rt.block_on(ipc::start_server(m.clone(), shutdown.clone(), Some(show.clone())))?;
+    rt.block_on(crate::bridge::start_for(m.clone(), Some(show), shutdown.clone()));
     {
         let s = shutdown.clone();
         tokio::spawn(async move {

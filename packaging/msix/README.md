@@ -51,10 +51,22 @@ The extension talks to the program through native messaging. On Windows, the bro
 
 The registry keys that asked Chrome, Brave and Edge to install the extension from their stores (`…\Extensions\<id>`) are redirected the same way.
 
-So on this branch the extension can't reach the program. The native messaging host code (`crates/app/src/host.rs`) is still there, so whichever option below is chosen can reuse it.
+So native messaging can't work from the package. Instead the Store build uses a local connection (option B below).
 
-### Store-safe options (not built yet)
+### What the Store build does: a local connection (option B)
 
-- **A. A `downloadfast:` link type, declared in this manifest (recommended to start with).** Add a `windows.protocol` extension to `AppxManifest.xml`. The extension then opens `downloadfast:add?url=…` instead of calling native messaging. Windows hands the link to the packaged app, so nothing is written outside the package, and it works on 1809. Costs: the browser asks "Open Download Fast?" the first time (the user can tick "always allow"). Links only go one way, so the extension can't show whether the program is running.
-- **B. A local connection from the extension to the program.** The program already listens on `127.0.0.1` for its own command line. The extension could connect to it after a one-time pairing code shown in Settings. This allows two-way status. It needs a new version of the extension in the Chrome, Edge and Firefox stores and more work.
-- **C. Keep native messaging with `unvirtualizedResources`.** This is the closest to today's behaviour. But it needs the restricted capability with a written justification, and the Store may refuse it. It still writes outside the package, and it doesn't fix problem 3.
+While Download Fast is open (window or `downloadfast daemon`), it also listens on `127.0.0.1:47873` (`crates/app/src/bridge.rs`). The extension (version 0.1.1 or later) tries native messaging first and, when that isn't there, sends the same messages to that port (`BRIDGE_URL` in `extension/src/logic.js`). Only `ping`, `add` and `show` are accepted.
+
+Who may use it:
+- Only connections to 127.0.0.1, and only with `Host: 127.0.0.1:47873` or `localhost:47873`. This stops DNS-rebinding tricks.
+- Only requests whose `Origin` is the Download Fast extension: the Chrome Web Store, Edge Add-ons or unpacked Chrome ID, or a Firefox extension. Web pages can't set `Origin`, so a website can't add downloads. Firefox gives each install a random `moz-extension://` origin, so any Firefox extension passes. Extensions can already download files themselves, so this adds no new power.
+- The extension uses CORS, so it needs no new browser permission.
+
+Limits:
+- Download Fast has to be open. When it isn't, the extension hands the download back to the browser, as before.
+- If another program already uses port 47873, the bridge doesn't start and Download Fast says so on stderr.
+
+### Other options considered
+
+- **A. A `downloadfast:` link type, declared in this manifest.** Windows would hand `downloadfast:add?url=…` to the packaged app. The browser asks "Open Download Fast?" first, and links only go one way. It could still be added later to start Download Fast when it isn't open.
+- **C. Keep native messaging with `unvirtualizedResources`.** This needs a restricted capability the Store may refuse, it still writes outside the package, and it doesn't fix problem 3.

@@ -1,6 +1,9 @@
 // Decisions the extension makes, kept free of browser APIs so they can be tested.
 
 const DOWNLOADFAST_HOST = "app.downloadfast.host";
+// The Microsoft Store version cannot register a native-messaging host, so while it is
+// open it listens here instead (127.0.0.1 only). Keep in step with crates/app/src/bridge.rs.
+const BRIDGE_URL = "http://127.0.0.1:47873/v1";
 
 const DEFAULT_SETTINGS = Object.freeze({
   // Hand downloads started in the browser over to Download Fast.
@@ -84,7 +87,7 @@ function describeReply(reply) {
   if (!reply || reply.unreachable) {
     return {
       ok: false,
-      text: "Download Fast is not connected. Install Download Fast, then run: downloadfast setup-browser",
+      text: "Download Fast is not connected. Open Download Fast, or if you installed it without the Microsoft Store, run: downloadfast setup-browser",
     };
   }
   return { ok: false, text: String(reply.error || "Download Fast refused the link.") };
@@ -93,6 +96,7 @@ function describeReply(reply) {
 if (typeof module !== "undefined") {
   module.exports = {
     DOWNLOADFAST_HOST,
+    BRIDGE_URL,
     DEFAULT_SETTINGS,
     isWebUrl,
     baseName,
