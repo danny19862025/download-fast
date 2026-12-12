@@ -95,10 +95,11 @@ The Download Fast WebExtension (Manifest V3) hands downloads from your browser t
 1. Install **Download Fast** on Windows or Linux first.
    - *Windows Installer / Linux `.deb` & `.rpm`:* registers Firefox native messaging automatically.
    - *Windows Portable ZIP / Linux AppImage:* run `downloadfast setup-browser` once (see platform guides below).
+   - *Microsoft Store:* nothing to set up. Keep Download Fast open and the extension (0.1.1 or later) finds it.
 2. Open the **[Download Fast Firefox Add-ons page](https://addons.mozilla.org/en-US/firefox/addon/download-fast/)** and click **Add to Firefox** → **Add**.
 3. Start any download in Firefox, or right-click any link, video, or audio and choose **Save with Download Fast**.
 
-*(Note: The signed Firefox Add-ons listing uses Gecko ID `downloadfast@downloadfast.app`. For offline/testing setups, the extension zip is also bundled in `extension/downloadfast-firefox-0.1.0.zip` on Windows or `/usr/share/downloadfast/extension/downloadfast-firefox-0.1.0.zip` on Linux.)*
+*(Note: The signed Firefox Add-ons listing uses Gecko ID `downloadfast@downloadfast.app`. For offline/testing setups, the extension zip is also bundled in `extension/downloadfast-firefox-0.1.1.zip` on Windows or `/usr/share/downloadfast/extension/downloadfast-firefox-0.1.1.zip` on Linux.)*
 
 ### Set Up in Microsoft Edge
 
@@ -116,7 +117,7 @@ The Download Fast WebExtension (Manifest V3) hands downloads from your browser t
 
 You can also open all three store pages from the **Extensions** button at the bottom right of the Download Fast window.
 
-- **Offline / testing:** the unpacked extension is still bundled (`extension\chrome` in the Windows install folder, `/usr/share/downloadfast/extension/downloadfast-chrome-0.1.0.zip` on Linux) and can be loaded from `chrome://extensions` with **Developer mode** → **Load unpacked**.
+- **Offline / testing:** the unpacked extension is still bundled (`extension\chrome` in the Windows install folder, `/usr/share/downloadfast/extension/downloadfast-chrome-0.1.1.zip` on Linux) and can be loaded from `chrome://extensions` with **Developer mode** → **Load unpacked**.
 - **No extension needed on Windows:** With *Copied links* enabled (on by default), right-clicking any file download link and choosing **Copy link** automatically opens Download Fast's Add dialog pre-filled with the URL.
 
 ### Extension Behavior & Troubleshooting
@@ -128,6 +129,7 @@ You can also open all three store pages from the **Extensions** button at the bo
   1. Confirm the extension is enabled on your browser's Extensions page.
   2. Click the Download Fast toolbar icon — it should launch or focus the desktop app.
   3. Run `downloadfast setup-browser` (or reinstall on Windows) to refresh native messaging manifests.
+  4. Microsoft Store version: make sure Download Fast is open, then click **Check again** in the extension's settings.
 
 ---
 
@@ -166,7 +168,7 @@ You can also open all three store pages from the **Extensions** button at the bo
 1. Open **[Download Fast on the Microsoft Store](https://apps.microsoft.com/detail/9N9SD5556HLB)** and click **Get** (or **Install**).
 2. The Store installs it, signed, with no SmartScreen warning, and keeps it up to date. Download Fast's own update check isn't included in the Store version.
 3. The `downloadfast` command works in any new terminal through a Store app alias.
-4. **Browser extension:** the Store version can't receive downloads from the extension yet; copying a download link still works. For extension hand-off, use the installer (Option 1).
+4. **Browser extension:** works with Download Fast 0.1.2 or later from the Store and extension 0.1.1 or later, while Download Fast is open. Nothing to set up. When Download Fast is closed, downloads stay in the browser.
 
 ---
 
