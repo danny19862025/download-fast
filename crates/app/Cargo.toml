@@ -66,8 +66,8 @@ assets = [
     ["../../packaging/native/chromium.json", "etc/chromium/native-messaging-hosts/app.downloadfast.host.json", "644"],
     ["../../packaging/native/chromium.json", "etc/opt/edge/native-messaging-hosts/app.downloadfast.host.json", "644"],
     ["../../packaging/native/chromium.json", "etc/opt/brave.com/brave/native-messaging-hosts/app.downloadfast.host.json", "644"],
-    ["../../extension/dist/downloadfast-firefox-0.1.0.zip", "usr/share/downloadfast/extension/", "644"],
-    ["../../extension/dist/downloadfast-chrome-0.1.0.zip", "usr/share/downloadfast/extension/", "644"],
+    ["../../extension/dist/downloadfast-firefox-0.1.1.zip", "usr/share/downloadfast/extension/", "644"],
+    ["../../extension/dist/downloadfast-chrome-0.1.1.zip", "usr/share/downloadfast/extension/", "644"],
     ["../../README.md", "usr/share/doc/downloadfast/", "644"],
 ]
 
@@ -86,8 +86,8 @@ assets = [
     { source = "../../packaging/native/chromium.json", dest = "/etc/chromium/native-messaging-hosts/app.downloadfast.host.json", mode = "644" },
     { source = "../../packaging/native/chromium.json", dest = "/etc/opt/edge/native-messaging-hosts/app.downloadfast.host.json", mode = "644" },
     { source = "../../packaging/native/chromium.json", dest = "/etc/opt/brave.com/brave/native-messaging-hosts/app.downloadfast.host.json", mode = "644" },
-    { source = "../../extension/dist/downloadfast-firefox-0.1.0.zip", dest = "/usr/share/downloadfast/extension/downloadfast-firefox-0.1.0.zip", mode = "644" },
-    { source = "../../extension/dist/downloadfast-chrome-0.1.0.zip", dest = "/usr/share/downloadfast/extension/downloadfast-chrome-0.1.0.zip", mode = "644" },
+    { source = "../../extension/dist/downloadfast-firefox-0.1.1.zip", dest = "/usr/share/downloadfast/extension/downloadfast-firefox-0.1.1.zip", mode = "644" },
+    { source = "../../extension/dist/downloadfast-chrome-0.1.1.zip", dest = "/usr/share/downloadfast/extension/downloadfast-chrome-0.1.1.zip", mode = "644" },
     { source = "../../README.md", dest = "/usr/share/doc/downloadfast/README.md", mode = "644", doc = true },
 ]
 
