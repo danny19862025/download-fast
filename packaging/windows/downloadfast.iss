@@ -1,8 +1,8 @@
 ; Download Fast installer for Windows (Inno Setup 6). Built by packaging/windows/build.ps1:
-;   ISCC.exe /DAppVersion=0.1.2 /DBinDir=<cargo target>\release packaging\windows\downloadfast.iss
+;   ISCC.exe /DAppVersion=0.1.3 /DBinDir=<cargo target>\release packaging\windows\downloadfast.iss
 
 #ifndef AppVersion
-  #define AppVersion "0.1.2"
+  #define AppVersion "0.1.3"
 #endif
 #ifndef BinDir
   #define BinDir "..\..\target\release"
