@@ -7,7 +7,7 @@
 A fast, polite, open-source download manager for **Windows** and **Linux**, written in **Rust** with a native **Slint** interface, full **CLI**, and official browser extensions for **Mozilla Firefox** and **Microsoft Edge**.
 
 [![Website](https://img.shields.io/badge/Website-Live%20Showcase-14b8a6?style=for-the-badge&logo=githubpages&logoColor=white)](https://danny19862025.github.io/download-fast/)
-[![Release](https://img.shields.io/badge/Version-v0.1.2-0f766e?style=for-the-badge&logo=github&logoColor=white)](https://github.com/danny19862025/download-fast/releases/latest)
+[![Release](https://img.shields.io/badge/Version-v0.1.3-0f766e?style=for-the-badge&logo=github&logoColor=white)](https://github.com/danny19862025/download-fast/releases/latest)
 [![Firefox Add-on](https://img.shields.io/badge/Mozilla%20Firefox-Add--on-ff7139?style=for-the-badge&logo=firefox&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/download-fast/)
 [![Edge Add-on](https://img.shields.io/badge/Microsoft%20Edge-Add--on-0078d7?style=for-the-badge&logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/iaonjdfdcghggijldhoilheddddbannh)
 [![Chrome Web Store](https://img.shields.io/badge/Google%20Chrome-Web%20Store-4285f4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/download-fast/kimnhmehlpgdocpbdjpplgphbicfmbfo)
@@ -133,11 +133,11 @@ You can also open all three store pages from the **Extensions** button at the bo
 
 ## Windows Installation (Windows 10 & 11)
 
-> **Live Release:** Windows `v0.1.2` installer and portable ZIP are available right now on the **[Releases page](https://github.com/danny19862025/download-fast/releases/latest)**, and Download Fast is also on the **[Microsoft Store](https://apps.microsoft.com/detail/9N9SD5556HLB)**.
+> **Live Release:** Windows `v0.1.3` installer and portable ZIP are available right now on the **[Releases page](https://github.com/danny19862025/download-fast/releases/latest)**, and Download Fast is also on the **[Microsoft Store](https://apps.microsoft.com/detail/9N9SD5556HLB)**.
 
 ### Option 1: Windows Installer *(Recommended)*
 
-1. Download **[`DownloadFast-0.1.2-setup.exe`](https://github.com/danny19862025/download-fast/releases/download/v0.1.2/DownloadFast-0.1.2-setup.exe)** (~17 MB) from the [latest release](https://github.com/danny19862025/download-fast/releases/latest).
+1. Download **[`DownloadFast-0.1.3-setup.exe`](https://github.com/danny19862025/download-fast/releases/download/v0.1.3/DownloadFast-0.1.3-setup.exe)** (~17 MB) from the [latest release](https://github.com/danny19862025/download-fast/releases/latest).
 2. Run the installer.
    - **Windows SmartScreen note:** Because the installer is not yet code-signed, Windows SmartScreen may show a warning. Click **More info** → **Run anyway**.
 3. Choose **Install for me only** *(requires no administrator rights)* or **Install for all users** on the first page.
@@ -149,7 +149,7 @@ You can also open all three store pages from the **Extensions** button at the bo
 
 ### Option 2: Portable ZIP *(No Installation Required)*
 
-1. Download **[`DownloadFast-0.1.2-windows-x64-portable.zip`](https://github.com/danny19862025/download-fast/releases/download/v0.1.2/DownloadFast-0.1.2-windows-x64-portable.zip)** (~22 MB) and extract it anywhere.
+1. Download **[`DownloadFast-0.1.3-windows-x64-portable.zip`](https://github.com/danny19862025/download-fast/releases/download/v0.1.3/DownloadFast-0.1.3-windows-x64-portable.zip)** (~22 MB) and extract it anywhere.
 2. Double-click **`downloadfastw.exe`** to open the desktop window (no console window).
 3. To connect your browser extensions (Firefox, Edge, Chrome, Brave), run once in PowerShell from the extracted folder:
    ```powershell
