@@ -153,7 +153,7 @@
       </div>
 
       <p class="hero-meta reveal">
-        Free &amp; open source (MIT) &middot; Windows 10/11 (no admin needed) &middot; Linux (.deb, .rpm, AppImage) &middot; Zero telemetry
+        Free &amp; open source (MIT) &middot; Windows 10/11 (no admin needed) &middot; Linux (build from source) &middot; Zero telemetry
       </p>
     </div>
 
@@ -490,7 +490,7 @@
           <details open>
             <summary>Set up in Mozilla Firefox</summary>
             <ol>
-              <li>Install Download Fast on Windows or Linux (on portable ZIP / AppImage, run <code>downloadfast setup-browser</code> once). From the Microsoft Store, there's nothing to set up: just keep Download Fast open.</li>
+              <li>Install Download Fast on Windows or Linux (on the portable ZIP or Linux, run <code>downloadfast setup-browser</code> once). From the Microsoft Store, there's nothing to set up: just keep Download Fast open.</li>
               <li>Open the <a href="https://addons.mozilla.org/en-US/firefox/addon/download-fast/" target="_blank" rel="noopener">Firefox Add-ons page</a> and click <b>Add to Firefox</b> &rarr; <b>Add</b>.</li>
               <li>Start any download or right-click any link, video, or audio &rarr; <b>Save with Download Fast</b>.</li>
             </ol>
@@ -579,7 +579,7 @@
     <div class="section-head reveal">
       <p class="kicker">Windows &amp; Linux Installation</p>
       <h2>Install on any platform</h2>
-      <p class="section-lead">Download the Windows installer right away, or copy the exact Linux packages and dependencies for your distribution below.</p>
+      <p class="section-lead">Download the Windows installer right away, or follow the step-by-step Linux build guide for your distribution below.</p>
     </div>
 
     <!-- Windows 10 & 11 Card -->
@@ -614,10 +614,11 @@
         <div>
           <p class="kicker">Linux Installation &amp; Dependencies (All Distros)</p>
           <h3>Install Download Fast on Linux</h3>
-          <p class="panel-note">Select your distribution for exact <code>.deb</code>, <code>.rpm</code>, <code>AppImage</code>, GUI runtime, FUSE 2, and build-from-source commands. <span class="badge">Native Linux packages coming to Releases</span></p>
+          <p class="panel-note"><b>There is no ready-made Linux download yet.</b> The Releases page only has Windows files, so there is no <code>.AppImage</code>, <code>.deb</code> or <code>.rpm</code> to download. On Linux you build Download Fast from source: about 5 minutes, five steps, works on any distro. <span class="badge">Prebuilt Linux packages coming to Releases</span></p>
         </div>
       </div>
 
+      <p class="panel-note"><b>Step 1 — install the build tools and libraries.</b> Pick your distribution:</p>
       <div class="distro-tabs" role="tablist" aria-label="Linux distribution">
         <button type="button" class="distro-tab active" role="tab" aria-selected="true" data-distro="debian">Debian / Ubuntu / Mint / Pop!_OS</button>
         <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="fedora">Fedora / Nobara / RHEL</button>
@@ -625,155 +626,72 @@
         <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="opensuse">openSUSE</button>
         <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="alpine">Alpine Linux</button>
         <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="void">Void Linux</button>
-        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="appimage">Universal AppImage</button>
-        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="source">Build from Source</button>
+        <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="source">Developers</button>
       </div>
 
       <div class="distro-panels">
         <div class="distro-panel active" role="tabpanel" data-distro-panel="debian">
-          <div class="panel-header">
-            <div>
-              <h3>Debian, Ubuntu, Linux Mint, Pop!_OS &amp; Elementary OS</h3>
-              <p>The <code>.deb</code> package registers browser native messaging for every user automatically. Runtime &amp; build commands below cover Slint/OpenGL/X11 and AppImage FUSE 2.</p>
-            </div>
-          </div>
           <div class="code-block">
-            <div class="code-bar"><span>1. Install the .deb package (when Linux releases are published)</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <div class="code-bar"><span>Debian, Ubuntu, Linux Mint, Pop!_OS &amp; elementary OS</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
             <pre><code>sudo apt update
-sudo apt install ./downloadfast_0.1.0-1_amd64.deb</code></pre>
-          </div>
-          <div class="code-block">
-            <div class="code-bar"><span>2. Runtime &amp; AppImage dependencies (minimal installs / AppImage)</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
-            <pre><code># Ubuntu 24.04+ / Debian 13+ (Trixie):
-sudo apt install -y libfontconfig1 libxkbcommon0 libxcursor1 libxrandr2 libxi6 libgl1 libfuse2t64
-
-# Ubuntu 22.04 / Debian 12 (Bookworm) / Linux Mint 21:
-sudo apt install -y libfontconfig1 libxkbcommon0 libxcursor1 libxrandr2 libxi6 libgl1 libfuse2</code></pre>
-          </div>
-          <div class="code-block">
-            <div class="code-bar"><span>3. Build-from-source dependencies (Rust + Slint + Node 18+)</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
-            <pre><code>sudo apt install -y build-essential pkg-config libfontconfig1-dev libxkbcommon-dev \
+sudo apt install -y build-essential pkg-config git curl libfontconfig1-dev libxkbcommon-dev \
   libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev</code></pre>
           </div>
         </div>
 
         <div class="distro-panel" role="tabpanel" data-distro-panel="fedora">
-          <div class="panel-header">
-            <div>
-              <h3>Fedora, Nobara, RHEL, Rocky &amp; AlmaLinux</h3>
-              <p>The <code>.rpm</code> package installs Download Fast and connects browser extensions system-wide.</p>
-            </div>
-          </div>
           <div class="code-block">
-            <div class="code-bar"><span>1. Install .rpm &amp; runtime / AppImage FUSE 2 libraries</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
-            <pre><code>sudo dnf install ./downloadfast-0.1.0-1.x86_64.rpm
-sudo dnf install -y fontconfig libxkbcommon libXcursor libXrandr libXi mesa-libGL fuse fuse-libs</code></pre>
-          </div>
-          <div class="code-block">
-            <div class="code-bar"><span>2. Build-from-source dependencies</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
-            <pre><code>sudo dnf install -y gcc pkgconf-pkg-config fontconfig-devel libxkbcommon-devel \
+            <div class="code-bar"><span>Fedora, Nobara, RHEL, Rocky &amp; AlmaLinux</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <pre><code>sudo dnf install -y gcc pkgconf-pkg-config git curl fontconfig-devel libxkbcommon-devel \
   libXcursor-devel libXrandr-devel libXi-devel mesa-libGL-devel</code></pre>
           </div>
         </div>
 
         <div class="distro-panel" role="tabpanel" data-distro-panel="arch">
-          <div class="panel-header">
-            <div>
-              <h3>Arch Linux, EndeavourOS, CachyOS, Manjaro &amp; Garuda</h3>
-              <p>Install the Slint/OpenGL/X11 libraries and <code>fuse2</code>, then launch the universal AppImage or compile from source.</p>
-            </div>
-          </div>
           <div class="code-block">
-            <div class="code-bar"><span>1. Install runtime, AppImage &amp; build dependencies</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
-            <pre><code>sudo pacman -S --needed base-devel pkgconf fontconfig libxkbcommon \
-  libxcursor libxrandr libxi mesa fuse2</code></pre>
-          </div>
-          <div class="code-block">
-            <div class="code-bar"><span>2. Run AppImage &amp; connect Firefox / Edge / Chrome extensions</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
-            <pre><code>chmod +x DownloadFast-0.1.0-x86_64.AppImage
-./DownloadFast-0.1.0-x86_64.AppImage setup-browser
-./DownloadFast-0.1.0-x86_64.AppImage</code></pre>
+            <div class="code-bar"><span>Arch Linux, EndeavourOS, CachyOS, Manjaro &amp; Garuda</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <pre><code>sudo pacman -S --needed base-devel pkgconf git fontconfig libxkbcommon \
+  libxcursor libxrandr libxi mesa rustup</code></pre>
           </div>
         </div>
 
         <div class="distro-panel" role="tabpanel" data-distro-panel="opensuse">
-          <div class="panel-header">
-            <div>
-              <h3>openSUSE Tumbleweed &amp; Leap</h3>
-              <p>Install the <code>.rpm</code> with Zypper or install the GUI/build and AppImage dependencies below.</p>
-            </div>
-          </div>
           <div class="code-block">
-            <div class="code-bar"><span>Install .rpm &amp; Slint / AppImage dependencies</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
-            <pre><code>sudo zypper install ./downloadfast-0.1.0-1.x86_64.rpm
-sudo zypper install -y gcc pkg-config fontconfig-devel libxkbcommon-devel \
-  libXcursor-devel libXrandr-devel libXi-devel Mesa-libGL-devel libfuse2</code></pre>
+            <div class="code-bar"><span>openSUSE Tumbleweed &amp; Leap</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <pre><code>sudo zypper install -y gcc pkg-config git curl fontconfig-devel libxkbcommon-devel \
+  libXcursor-devel libXrandr-devel libXi-devel Mesa-libGL-devel</code></pre>
           </div>
         </div>
 
         <div class="distro-panel" role="tabpanel" data-distro-panel="alpine">
-          <div class="panel-header">
-            <div>
-              <h3>Alpine Linux</h3>
-              <p>Install the Slint OpenGL/X11/Fontconfig headers and Rust/Node toolchain via <code>apk</code>.</p>
-            </div>
-          </div>
           <div class="code-block">
-            <div class="code-bar"><span>Install dependencies with apk</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
-            <pre><code>sudo apk add build-base pkgconf fontconfig-dev libxkbcommon-dev \
-  libxcursor-dev libxrandr-dev libxi-dev mesa-dev
-
-# Optional toolchain for building from source:
-sudo apk add rust cargo nodejs</code></pre>
+            <div class="code-bar"><span>Alpine Linux</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <pre><code>sudo apk add build-base pkgconf git curl fontconfig-dev libxkbcommon-dev \
+  libxcursor-dev libxrandr-dev libxi-dev mesa-dev</code></pre>
           </div>
         </div>
 
         <div class="distro-panel" role="tabpanel" data-distro-panel="void">
-          <div class="panel-header">
-            <div>
-              <h3>Void Linux</h3>
-              <p>Install the GUI, OpenGL, and FUSE dependencies using <code>xbps-install</code>.</p>
-            </div>
-          </div>
           <div class="code-block">
-            <div class="code-bar"><span>Install dependencies with xbps-install</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
-            <pre><code>sudo xbps-install -Sy base-devel pkg-config fontconfig-devel libxkbcommon-devel \
-  libXcursor-devel libXrandr-devel libXi-devel MesaLib-devel fuse</code></pre>
-          </div>
-        </div>
-
-        <div class="distro-panel" role="tabpanel" data-distro-panel="appimage">
-          <div class="panel-header">
-            <div>
-              <h3>Universal Linux AppImage (Any Distro)</h3>
-              <p>Works on any x86_64 Linux distro. Run <code>setup-browser</code> once after placing the AppImage in its final folder (re-run if you move it).</p>
-            </div>
-          </div>
-          <div class="code-block">
-            <div class="code-bar"><span>Run AppImage &amp; register Firefox / Edge / Chrome bridge</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
-            <pre><code>chmod +x DownloadFast-0.1.0-x86_64.AppImage
-./DownloadFast-0.1.0-x86_64.AppImage setup-browser
-./DownloadFast-0.1.0-x86_64.AppImage
-
-# No FUSE 2 installed? Extract and run without FUSE:
-./DownloadFast-0.1.0-x86_64.AppImage --appimage-extract-and-run</code></pre>
+            <div class="code-bar"><span>Void Linux</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <pre><code>sudo xbps-install -Sy base-devel pkg-config git curl fontconfig-devel libxkbcommon-devel \
+  libXcursor-devel libXrandr-devel libXi-devel MesaLib-devel</code></pre>
           </div>
         </div>
 
         <div class="distro-panel" role="tabpanel" data-distro-panel="source">
           <div class="panel-header">
             <div>
-              <h3>Building from Source (Linux &amp; Windows)</h3>
-              <p>Requires <b>Rust (stable)</b>, <b>Node.js 18+</b> (tests &amp; builds Manifest V3 extensions), and your distro's Slint/OpenGL/X11 headers.</p>
+              <h3>Developers: tests, extensions &amp; packages</h3>
+              <p>After steps 1–3, with <b>Node.js 18+</b> installed as well. You can also build your own <code>.deb</code>, <code>.rpm</code> and <code>.AppImage</code> here.</p>
             </div>
           </div>
           <div class="code-block">
-            <div class="code-bar"><span>Linux: compile binary, test workspace, build extensions &amp; packages</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
-            <pre><code>cargo build --release            # target/release/downloadfast
-cargo test --workspace           # engine, CLI, bridge &amp; window tests
+            <div class="code-bar"><span>Linux: test workspace, build extensions &amp; packages</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+            <pre><code>cargo test --workspace           # engine, CLI, bridge &amp; window tests
 node --test extension/test       # WebExtension logic tests
 node extension/build.js          # extension/dist/{firefox,chrome} + zips
-bash packaging/build-packages.sh # dist/*.deb, *.rpm, *.AppImage
+bash packaging/build-packages.sh # your own dist/*.deb, *.rpm, *.AppImage
 bash packaging/smoke-test.sh     # install &amp; verify .deb on Debian/Ubuntu</code></pre>
           </div>
           <div class="code-block">
@@ -784,8 +702,38 @@ bash packaging/smoke-test.sh     # install &amp; verify .deb on Debian/Ubuntu</c
         </div>
       </div>
 
+      <div class="code-block">
+        <div class="code-bar"><span>Step 2 — install Rust (stable), then close and reopen the terminal</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+        <pre><code># Arch-based (rustup was installed in step 1):
+rustup default stable
+
+# Every other distro:
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-bar"><span>Step 3 — download and build (about 5 minutes)</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+        <pre><code>git clone https://github.com/danny19862025/download-fast.git
+cd download-fast
+cargo build --release --locked -p downloadfast</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-bar"><span>Step 4 — install for your user (program, launcher entry &amp; icons)</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+        <pre><code>install -Dm755 target/release/downloadfast ~/.local/bin/downloadfast
+install -Dm644 packaging/downloadfast.svg ~/.local/share/icons/hicolor/scalable/apps/downloadfast.svg
+install -Dm644 packaging/downloadfast.png ~/.local/share/icons/hicolor/256x256/apps/downloadfast.png
+mkdir -p ~/.local/share/applications
+sed "s|^Exec=downloadfast|Exec=$HOME/.local/bin/downloadfast|" packaging/downloadfast.desktop \
+  &gt; ~/.local/share/applications/downloadfast.desktop</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-bar"><span>Step 5 — connect your browsers and open Download Fast</span><button type="button" class="copy-btn" data-copy>Copy</button></div>
+        <pre><code>~/.local/bin/downloadfast setup-browser   # Firefox, Chrome, Chromium, Brave, Edge &amp; Vivaldi
+~/.local/bin/downloadfast                 # opens the window</code></pre>
+      </div>
+      <p class="panel-note">Download Fast now also appears in your app launcher (log out and back in if it doesn't show up right away). Then add the extension from your browser's store. The commands work in bash, zsh and fish. <b>To update:</b> in the <code>download-fast</code> folder run <code>git pull</code>, then repeat step 3 and the first line of step 4.</p>
+
       <div class="deps-wrap">
-        <h4>Linux Dependencies Matrix</h4>
+        <h4>Linux Dependencies</h4>
         <div class="deps-table-scroll">
           <table class="deps-table">
             <thead>
@@ -799,22 +747,17 @@ bash packaging/smoke-test.sh     # install &amp; verify .deb on Debian/Ubuntu</c
               <tr>
                 <td><b>GUI Runtime (Slint / OpenGL / X11)</b></td>
                 <td><code>fontconfig</code>, <code>libxkbcommon</code>, <code>libXcursor</code>, <code>libXrandr</code>, <code>libXi</code>, <code>Mesa / libGL</code></td>
-                <td>Running <code>.deb</code>, <code>.rpm</code>, or binary <em>(auto-installed by .deb/.rpm)</em></td>
-              </tr>
-              <tr>
-                <td><b>AppImage FUSE</b></td>
-                <td><code>libfuse2t64</code> / <code>libfuse2</code> / <code>fuse2</code> / <code>fuse</code></td>
-                <td>Running <code>.AppImage</code> directly <em>(optional with <code>--appimage-extract-and-run</code>)</em></td>
+                <td>Running <code>downloadfast</code> <em>(already on almost every desktop)</em></td>
               </tr>
               <tr>
                 <td><b>Build from Source</b></td>
-                <td><b>Rust (stable)</b>, C compiler, <code>pkg-config</code>, <code>-dev</code>/<code>-devel</code> GUI headers</td>
-                <td>Compiling <code>downloadfast</code> via <code>cargo build --release</code></td>
+                <td><b>Rust (stable)</b> via rustup, C compiler, <code>pkg-config</code>, <code>git</code>, <code>-dev</code>/<code>-devel</code> GUI headers</td>
+                <td>Steps 1–3 above</td>
               </tr>
               <tr>
                 <td><b>Extension Packaging</b></td>
                 <td><b>Node.js 18+</b></td>
-                <td>Building &amp; testing Firefox/Edge/Chrome Manifest V3 zips</td>
+                <td>Only for developers building &amp; testing the Manifest V3 zips</td>
               </tr>
             </tbody>
           </table>
@@ -822,7 +765,7 @@ bash packaging/smoke-test.sh     # install &amp; verify .deb on Debian/Ubuntu</c
       </div>
 
       <div class="install-footer">
-        <span>Linux data: <code>~/.local/share/downloadfast</code> &middot; Uninstall: <code>apt</code>/<code>dnf</code>/<code>zypper remove downloadfast</code></span>
+        <span>Linux data: <code>~/.local/share/downloadfast</code> &middot; Uninstall: <code>downloadfast setup-browser --remove</code>, then delete <code>~/.local/bin/downloadfast</code> and <code>~/.local/share/applications/downloadfast.desktop</code></span>
         <a href="https://github.com/danny19862025/download-fast#linux-installation--dependencies">Full README on GitHub &rarr;</a>
       </div>
     </div>
