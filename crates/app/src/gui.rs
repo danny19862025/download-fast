@@ -2,6 +2,7 @@
 //! command line and the browser extension talk to it while it is open.
 
 use crate::view::{self, AddForm, SettingsForm};
+use crate::{appearance, autostart};
 use anyhow::{Context, Result};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
@@ -65,7 +66,7 @@ fn refresh(app: &AppWindow, m: &Manager, st: &mut State) {
     let cfg = m.config();
     // While Settings is open it shows a preview; leave that alone.
     if !app.get_settings_open() {
-        apply_colors(app, cfg.dark_mode, &cfg.background, &cfg.dock_color, &cfg.frame_color);
+        apply_colors(app, appearance::config_is_dark(&cfg), &cfg.background, &cfg.dock_color, &cfg.frame_color);
     }
 
     let filter = app.get_filter().to_string();
@@ -504,7 +505,8 @@ fn center_on_screen(w: &slint::Window, logical: f32) {
     let _ = (w, logical);
 }
 
-pub fn run() -> Result<i32> {
+/// Open the window; `minimized` (sign-in launch) skips the splash and starts in the taskbar.
+pub fn run(minimized: bool) -> Result<i32> {
     let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
     let _guard = rt.enter();
 
@@ -536,7 +538,8 @@ pub fn run() -> Result<i32> {
     m.start();
 
     let app = AppWindow::new()?;
-    apply_colors(&app, cfg.dark_mode, &cfg.background, &cfg.dock_color, &cfg.frame_color);
+    apply_colors(&app, appearance::config_is_dark(&cfg), &cfg.background, &cfg.dock_color, &cfg.frame_color);
+    app.set_can_follow_system(appearance::CAN_FOLLOW_SYSTEM);
     let swatches = |v: Vec<view::SwatchView>| -> ModelRc<Swatch> {
         ModelRc::new(VecModel::from(v.into_iter().map(|s| Swatch { key: s.key.into(), label: s.label.into(), color: rgb(s.rgb) }).collect::<Vec<_>>()))
     };
@@ -728,10 +731,12 @@ pub fn run() -> Result<i32> {
 
     // Colour preview while Settings is open, and back to the saved colours when it closes.
     {
-        let weak = app.as_weak();
+        let (weak, m) = (app.as_weak(), m.clone());
         app.on_colors_preview(move || {
             let app = weak.unwrap();
-            apply_colors(&app, app.get_s_dark(), &app.get_s_bg(), &app.get_s_dock(), &app.get_s_frame());
+            let mut c = m.config();
+            c.set_theme(&app.get_s_theme());
+            apply_colors(&app, appearance::config_is_dark(&c), &app.get_s_bg(), &app.get_s_dock(), &app.get_s_frame());
         });
     }
     {
@@ -739,7 +744,21 @@ pub fn run() -> Result<i32> {
         app.on_colors_reset(move || {
             let app = weak.unwrap();
             let c = m.config();
-            apply_colors(&app, c.dark_mode, &c.background, &c.dock_color, &c.frame_color);
+            apply_colors(&app, appearance::config_is_dark(&c), &c.background, &c.dock_color, &c.frame_color);
+        });
+    }
+    // The sun/moon button: switch to the other look and stop following Windows.
+    {
+        let (weak, m, dirty) = (app.as_weak(), m.clone(), dirty.clone());
+        app.on_theme_toggle(move || {
+            let app = weak.unwrap();
+            let mut c = m.config();
+            let target = if appearance::config_is_dark(&c) { "light" } else { "dark" };
+            c.set_theme(target);
+            match m.set_config(c) {
+                Ok(()) => dirty.store(true, Ordering::Relaxed),
+                Err(e) => app.set_notice(format!("Cannot save the theme: {e:#}").into()),
+            }
         });
     }
 
@@ -802,7 +821,8 @@ pub fn run() -> Result<i32> {
             app.set_s_schedule(f.schedule_on);
             app.set_s_start(f.start.into());
             app.set_s_stop(f.stop.into());
-            app.set_s_dark(f.dark);
+            app.set_s_theme(f.theme.into());
+            app.set_s_autostart(autostart::is_enabled());
             app.set_s_bg(f.background.into());
             app.set_s_dock(f.dock.into());
             app.set_s_frame(f.frame.into());
@@ -824,7 +844,8 @@ pub fn run() -> Result<i32> {
                 schedule_on: app.get_s_schedule(),
                 start: app.get_s_start().into(),
                 stop: app.get_s_stop().into(),
-                dark: app.get_s_dark(),
+                theme: app.get_s_theme().into(),
+                autostart: app.get_s_autostart(),
                 background: app.get_s_bg().into(),
                 dock: app.get_s_dock().into(),
                 frame: app.get_s_frame().into(),
@@ -833,6 +854,9 @@ pub fn run() -> Result<i32> {
             let result = view::apply_settings(&f, &m.config()).and_then(|mut c| {
                 c.base_dir = std::path::absolute(&c.base_dir)?;
                 m.set_config(c.clone())?;
+                if f.autostart != autostart::is_enabled() {
+                    autostart::set(f.autostart)?;
+                }
                 Ok(c)
             });
             match result {
@@ -888,10 +912,13 @@ pub fn run() -> Result<i32> {
         });
     }
 
-    // The logo splash plays first, then the window takes over.
+    // The logo splash plays first, then the window takes over. Opened at sign-in,
+    // the window goes straight to the taskbar instead.
     let splash = Splash::new()?;
     center_on_screen(splash.window(), 260.0);
-    splash.show()?;
+    if !minimized {
+        splash.show()?;
+    }
     // Clipboard catcher: copying a link to a file opens Add with it filled in.
     // What was on the clipboard before the window opened is ignored.
     let clip_timer = slint::Timer::default();
@@ -930,10 +957,29 @@ pub fn run() -> Result<i32> {
     let handover = slint::Timer::default();
     {
         let (s, a) = (splash.as_weak(), app.as_weak());
-        handover.start(slint::TimerMode::SingleShot, SPLASH_TIME, move || {
+        let wait = if minimized { Duration::ZERO } else { SPLASH_TIME };
+        handover.start(slint::TimerMode::SingleShot, wait, move || {
             if let Some(a) = a.upgrade() {
                 let _ = a.show();
                 a.set_started(true);
+                if minimized {
+                    // The window only becomes visible after its first frame, which would
+                    // undo an earlier minimize; so minimize once that frame is done.
+                    let w = a.as_weak();
+                    let mut done = false;
+                    let _ = a.window().set_rendering_notifier(move |state, _| {
+                        if done || !matches!(state, slint::RenderingState::AfterRendering) {
+                            return;
+                        }
+                        done = true;
+                        let w = w.clone();
+                        slint::Timer::single_shot(Duration::from_millis(50), move || {
+                            if let Some(a) = w.upgrade() {
+                                a.window().set_minimized(true);
+                            }
+                        });
+                    });
+                }
             }
             if let Some(s) = s.upgrade() {
                 let _ = s.hide();

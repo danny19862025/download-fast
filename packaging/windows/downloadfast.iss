@@ -57,6 +57,9 @@ Name: "{autodesktop}\Download Fast"; Filename: "{app}\downloadfastw.exe"; Parame
 Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; \
   Tasks: addtopath; Check: NeedsAddPath(ExpandConstant('{app}'))
 
+; Settings > "Open Download Fast when I sign in" adds this value; uninstalling removes it.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Download Fast"; Flags: uninsdeletevalue dontcreatekey
+
 [Run]
 ; Connect the browser extension (Firefox, Chrome, Edge, Brave) for this user.
 Filename: "{app}\downloadfast.exe"; Parameters: "setup-browser"; Flags: runhidden; StatusMsg: "Connecting your browsers…"

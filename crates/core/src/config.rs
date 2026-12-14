@@ -48,6 +48,8 @@ pub struct Config {
     pub sort_by_category: bool,
     pub schedule: Option<Schedule>,
     pub dark_mode: bool,
+    /// "Match Windows": follow the system's light/dark setting instead of `dark_mode`.
+    pub follow_system_theme: bool,
     /// Window colours: background, bottom dock and window frame (preset names).
     pub background: String,
     pub dock_color: String,
@@ -66,6 +68,7 @@ impl Default for Config {
             sort_by_category: true,
             schedule: None,
             dark_mode: true,
+            follow_system_theme: false,
             background: "ink".into(),
             dock_color: "glass".into(),
             frame_color: "match".into(),
@@ -82,6 +85,26 @@ impl Config {
             self.speed_limit = None;
         }
         self
+    }
+
+    /// The theme by name: "dark", "light" or "system".
+    pub fn theme(&self) -> &'static str {
+        match (self.follow_system_theme, self.dark_mode) {
+            (true, _) => "system",
+            (false, true) => "dark",
+            (false, false) => "light",
+        }
+    }
+
+    /// Set the theme by name; false for a name that isn't one of the three.
+    pub fn set_theme(&mut self, name: &str) -> bool {
+        match name.to_ascii_lowercase().as_str() {
+            "system" => self.follow_system_theme = true,
+            "dark" => (self.follow_system_theme, self.dark_mode) = (false, true),
+            "light" => (self.follow_system_theme, self.dark_mode) = (false, false),
+            _ => return false,
+        }
+        true
     }
 
     pub fn load(store: &Store) -> Result<Config> {
@@ -117,6 +140,22 @@ mod tests {
         c2.schedule = Schedule::parse("23:00-07:00");
         c2.save(&s).unwrap();
         assert_eq!(Config::load(&s).unwrap(), c2);
+    }
+
+    #[test]
+    fn theme_names() {
+        let mut c = Config::default();
+        assert_eq!(c.theme(), "dark");
+        assert!(c.set_theme("Light"));
+        assert_eq!((c.theme(), c.dark_mode), ("light", false));
+        // Following the system keeps the last chosen colour as the fallback.
+        assert!(c.set_theme("system"));
+        assert_eq!((c.theme(), c.dark_mode), ("system", false));
+        assert!(!c.set_theme("purple"));
+        assert_eq!(c.theme(), "system");
+        // Settings saved before this option existed still load.
+        let old: Config = serde_json::from_str(r#"{"dark_mode":false}"#).unwrap();
+        assert_eq!(old.theme(), "light");
     }
 
     #[test]
