@@ -51,7 +51,11 @@ pub enum Cmd {
     /// Stop the running service or window
     Stop,
     /// Open the window (also what plain `downloadfast` does)
-    Gui,
+    Gui {
+        /// Start minimized, as when opened at sign-in
+        #[arg(long)]
+        minimized: bool,
+    },
 }
 
 #[derive(Args, Clone)]
@@ -96,7 +100,7 @@ pub struct ConfigArgs {
     /// Sort into Video/Music/Archives/... folders: on or off
     #[arg(long)]
     sort: Option<String>,
-    /// Window theme: dark or light
+    /// Window theme: dark, light or system (match Windows)
     #[arg(long)]
     theme: Option<String>,
 }
@@ -219,7 +223,7 @@ pub async fn run(cli: Cli) -> Result<i32> {
             }
             Ok(0)
         }
-        Cmd::Gui => unreachable!("the window is started from main"),
+        Cmd::Gui { .. } => unreachable!("the window is started from main"),
     }
 }
 
@@ -439,7 +443,9 @@ async fn config(a: ConfigArgs) -> Result<i32> {
         changed = true;
     }
     if let Some(t) = &a.theme {
-        cfg.dark_mode = !t.eq_ignore_ascii_case("light");
+        if !cfg.set_theme(t) {
+            bail!("--theme must be dark, light or system");
+        }
         changed = true;
     }
     if changed {
@@ -452,6 +458,6 @@ async fn config(a: ConfigArgs) -> Result<i32> {
     println!("connections       {}", cfg.connections);
     println!("speed limit       {}", cfg.speed_limit.map(fmt_speed).unwrap_or_else(|| "unlimited".into()));
     println!("schedule          {}", cfg.schedule.map(|s| s.label()).unwrap_or_else(|| "always".into()));
-    println!("theme             {}", if cfg.dark_mode { "dark" } else { "light" });
+    println!("theme             {}", cfg.theme());
     Ok(0)
 }

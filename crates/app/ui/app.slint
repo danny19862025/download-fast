@@ -99,6 +99,8 @@ export global Icons {
         if (n == "folder") { return "M3 6h6l2 2h10v11H3z"; }
         if (n == "pause-all") { return "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M10 9v6 M14 9v6"; }
         if (n == "resume-all") { return "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M10 8l6 4l-6 4z"; }
+        if (n == "sun") { return "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4 -1.4 M17.7 6.3l1.4 -1.4"; }
+        if (n == "moon") { return "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"; }
         if (n == "settings") { return "M4 6h9 M17 6h3 M15 4v4 M4 12h3 M11 12h9 M9 10v4 M4 18h11 M19 18h1 M17 16v4"; }
         return "M4 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0 M10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0 M17 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0";
     }
@@ -540,6 +542,44 @@ component StatSep inherits Rectangle {
     background: Theme.border;
 }
 
+component Choice inherits Rectangle {
+    in property <[{key: string, label: string}]> items;
+    in-out property <string> value;
+    callback picked();
+    height: 34px;
+    width: row.preferred-width;
+    border-radius: 8px;
+    background: Theme.hover;
+    border-width: 1px;
+    border-color: Theme.border;
+    row := HorizontalLayout {
+        padding: 3px;
+        spacing: 2px;
+        for it in root.items: Rectangle {
+            width: label.preferred-width + 28px;
+            border-radius: 6px;
+            background: it.key == root.value ? Theme.raised : ta.has-hover ? Theme.hover : transparent;
+            border-width: it.key == root.value ? 1px : 0px;
+            border-color: Theme.border-strong;
+            animate background { duration: 120ms; }
+            label := Text {
+                text: it.label;
+                color: it.key == root.value ? Theme.text : Theme.muted;
+                font-weight: it.key == root.value ? 500 : 400;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            ta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    root.value = it.key;
+                    root.picked();
+                }
+            }
+        }
+    }
+}
+
 component Check inherits Rectangle {
     in property <string> text;
     in property <bool> switch;
@@ -837,7 +877,10 @@ export component AppWindow inherits Window {
     in-out property <bool> s-schedule;
     in-out property <string> s-start;
     in-out property <string> s-stop;
-    in-out property <bool> s-dark: true;
+    in-out property <string> s-theme: "dark";
+    in-out property <bool> s-autostart;
+    in property <bool> can-follow-system;
+    callback theme-toggle();
     in-out property <bool> s-clipboard: true;
     in-out property <string> s-error;
     in-out property <string> s-bg: "ink";
@@ -887,7 +930,7 @@ export component AppWindow inherits Window {
     changed settings-open => {
         if (!self.settings-open) { root.colors-reset(); }
     }
-    changed s-dark => {
+    changed s-theme => {
         if (self.settings-open) { root.colors-preview(); }
     }
 
@@ -1229,6 +1272,51 @@ export component AppWindow inherits Window {
                         spacing: 8px;
                         VerticalLayout {
                             alignment: center;
+                            theme-btn := Rectangle {
+                                width: 34px;
+                                height: 34px;
+                                border-radius: 8px;
+                                border-width: 1px;
+                                border-color: theme-ta.has-hover ? Theme.border-strong : Theme.border;
+                                background: theme-ta.has-hover ? Theme.raised : Theme.hover;
+                                animate background { duration: 140ms; }
+                                Icon {
+                                    name: Theme.dark ? "sun" : "moon";
+                                    width: 17px;
+                                    height: 17px;
+                                    x: (parent.width - self.width) / 2;
+                                    y: (parent.height - self.height) / 2;
+                                }
+                                theme-ta := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { root.theme-toggle(); }
+                                }
+                                Rectangle {
+                                    height: 28px;
+                                    width: theme-tip.preferred-width + 22px;
+                                    x: parent.width - self.width;
+                                    y: theme-ta.has-hover ? -36px : -30px;
+                                    opacity: theme-ta.has-hover ? 1 : 0;
+                                    visible: self.opacity > 0;
+                                    animate y, opacity { duration: 160ms; easing: ease-out; }
+                                    border-radius: 6px;
+                                    background: Theme.raised;
+                                    border-width: 1px;
+                                    border-color: Theme.border-strong;
+                                    theme-tip := Text {
+                                        width: parent.width;
+                                        height: parent.height;
+                                        text: Theme.dark ? "Light theme" : "Dark theme";
+                                        color: Theme.text;
+                                        font-size: 12px;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
                             Btn { text: "Extensions"; clicked => { root.extensions-open = true; } }
                         }
                         VerticalLayout {
@@ -1439,8 +1527,20 @@ export component AppWindow inherits Window {
         }
         Check {
             switch: true;
-            text: "Dark mode";
-            checked <=> root.s-dark;
+            text: "Open Download Fast when I sign in (starts minimized)";
+            checked <=> root.s-autostart;
+        }
+        Field {
+            label: "Theme";
+            HorizontalLayout {
+                alignment: start;
+                Choice {
+                    items: root.can-follow-system
+                        ? [{key: "dark", label: "Dark"}, {key: "light", label: "Light"}, {key: "system", label: "Match Windows"}]
+                        : [{key: "dark", label: "Dark"}, {key: "light", label: "Light"}];
+                    value <=> root.s-theme;
+                }
+            }
         }
         Text {
             text: "Colours";

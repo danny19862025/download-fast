@@ -2,6 +2,8 @@
 //! Two executables share this code: `downloadfast` (console) and, on Windows,
 //! `downloadfastw` (no console window; used by the Start menu shortcut).
 
+pub mod appearance;
+pub mod autostart;
 pub mod bridge;
 pub mod cli;
 pub mod gui;
@@ -20,9 +22,11 @@ pub fn run() -> Result<i32> {
         return host::run();
     }
     let args = cli::Cli::parse();
-    if matches!(args.cmd, None | Some(cli::Cmd::Gui)) {
+    match args.cmd {
         // No command, or `gui`: open the window. It needs the main thread for its event loop.
-        return gui::run();
+        None => return gui::run(false),
+        Some(cli::Cmd::Gui { minimized }) => return gui::run(minimized),
+        Some(_) => {}
     }
     let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
     let code = rt.block_on(cli::run(args))?;

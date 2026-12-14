@@ -352,7 +352,10 @@ pub struct SettingsForm {
     pub schedule_on: bool,
     pub start: String,
     pub stop: String,
-    pub dark: bool,
+    /// "dark", "light" or "system".
+    pub theme: String,
+    /// Open Download Fast (minimized) at sign-in. Kept by the system, not in Config.
+    pub autostart: bool,
     pub background: String,
     pub dock: String,
     pub frame: String,
@@ -369,7 +372,8 @@ pub fn settings_form(c: &Config) -> SettingsForm {
         schedule_on: c.schedule.is_some(),
         start: c.schedule.map(|s| s.start.format("%H:%M").to_string()).unwrap_or_else(|| "23:00".into()),
         stop: c.schedule.map(|s| s.stop.format("%H:%M").to_string()).unwrap_or_else(|| "07:00".into()),
-        dark: c.dark_mode,
+        theme: c.theme().into(),
+        autostart: false,
         background: backdrop(&c.background).key.into(),
         dock: c.dock_color.clone(),
         frame: c.frame_color.clone(),
@@ -408,6 +412,10 @@ pub fn apply_settings(f: &SettingsForm, base: &Config) -> Result<Config> {
     } else {
         None
     };
+    let mut themed = base.clone();
+    if !themed.set_theme(&f.theme) {
+        bail!("Choose Dark, Light or Match Windows.");
+    }
     Ok(Config {
         max_parallel: f.parallel.clamp(1, 16) as usize,
         connections: f.connections.clamp(1, 32) as u8,
@@ -415,7 +423,8 @@ pub fn apply_settings(f: &SettingsForm, base: &Config) -> Result<Config> {
         base_dir: PathBuf::from(folder),
         sort_by_category: f.sort,
         schedule,
-        dark_mode: f.dark,
+        dark_mode: themed.dark_mode,
+        follow_system_theme: themed.follow_system_theme,
         background: f.background.clone(),
         dock_color: f.dock.clone(),
         frame_color: f.frame.clone(),
@@ -570,9 +579,16 @@ mod tests {
         assert!(apply_settings(&bad, &c).is_err());
         let bad = SettingsForm { start: "25:00".into(), ..f.clone() };
         assert!(apply_settings(&bad, &c).is_err());
-        let off = SettingsForm { schedule_on: false, limit: String::new(), ..f };
+        let off = SettingsForm { schedule_on: false, limit: String::new(), ..f.clone() };
         let c2 = apply_settings(&off, &c).unwrap();
         assert_eq!((c2.schedule, c2.speed_limit), (None, None));
+
+        assert_eq!(f.theme, "dark");
+        let light = apply_settings(&SettingsForm { theme: "light".into(), ..f.clone() }, &c).unwrap();
+        assert_eq!(light.theme(), "light");
+        let system = apply_settings(&SettingsForm { theme: "system".into(), ..f.clone() }, &c).unwrap();
+        assert_eq!(system.theme(), "system");
+        assert!(apply_settings(&SettingsForm { theme: "".into(), ..f }, &c).is_err());
     }
 
     #[test]
