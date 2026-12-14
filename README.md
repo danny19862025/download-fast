@@ -44,15 +44,13 @@ A fast, polite, open-source download manager for **Windows** and **Linux**, writ
 - [Browser Extensions (Firefox, Edge, Chrome & Brave)](#browser-extensions)
 - [Windows Installation (Windows 10 & 11)](#windows-installation-windows-10--11)
 - [Linux Installation & Dependencies (All Distros)](#linux-installation--dependencies)
-  - [Linux Dependencies Matrix](#linux-dependencies-matrix)
-  - [Debian / Ubuntu / Linux Mint / Pop!_OS / Elementary OS](#debian--ubuntu--linux-mint--pop_os--elementary-os)
-  - [Fedora / Nobara / RHEL / Rocky / AlmaLinux](#fedora--nobara--rhel--rocky--almalinux)
-  - [Arch Linux / EndeavourOS / CachyOS / Manjaro / Garuda](#arch-linux--endeavouros--cachyos--manjaro--garuda)
-  - [openSUSE (Tumbleweed & Leap)](#opensuse-tumbleweed--leap)
-  - [Alpine Linux](#alpine-linux)
-  - [Void Linux](#void-linux)
-  - [Universal Linux AppImage (Any Distro)](#universal-linux-appimage-any-distro)
-  - [Building from Source (Linux & Windows)](#building-from-source)
+  - [Step 1 — Build tools & libraries (every distro)](#step-1--install-the-build-tools-and-libraries)
+  - [Step 2 — Install Rust](#step-2--install-rust)
+  - [Step 3 — Download and build](#step-3--download-and-build-download-fast)
+  - [Step 4 — Install for your user](#step-4--install-it-for-your-user)
+  - [Step 5 — Connect browsers and start](#step-5--connect-your-browsers-and-start-it)
+  - [Updating](#updating)
+  - [Building from Source (developers)](#building-from-source-developers)
 - [Using the Window & Keyboard Shortcuts](#using-the-window--keyboard-shortcuts)
 - [Command-Line Interface](#command-line-interface)
 - [File Locations, Storage & Security](#file-locations-storage--security)
@@ -93,13 +91,13 @@ The Download Fast WebExtension (Manifest V3) hands downloads from your browser t
 ### Set Up in Mozilla Firefox
 
 1. Install **Download Fast** on Windows or Linux first.
-   - *Windows Installer / Linux `.deb` & `.rpm`:* registers Firefox native messaging automatically.
-   - *Windows Portable ZIP / Linux AppImage:* run `downloadfast setup-browser` once (see platform guides below).
+   - *Windows Installer:* registers Firefox native messaging automatically.
+   - *Windows Portable ZIP / Linux:* run `downloadfast setup-browser` once (see platform guides below).
    - *Microsoft Store:* nothing to set up. Keep Download Fast open and the extension (0.1.1 or later) finds it.
 2. Open the **[Download Fast Firefox Add-ons page](https://addons.mozilla.org/en-US/firefox/addon/download-fast/)** and click **Add to Firefox** → **Add**.
 3. Start any download in Firefox, or right-click any link, video, or audio and choose **Save with Download Fast**.
 
-*(Note: The signed Firefox Add-ons listing uses Gecko ID `downloadfast@downloadfast.app`. For offline/testing setups, the extension zip is also bundled in `extension/downloadfast-firefox-0.1.1.zip` on Windows or `/usr/share/downloadfast/extension/downloadfast-firefox-0.1.1.zip` on Linux.)*
+*(Note: The signed Firefox Add-ons listing uses Gecko ID `downloadfast@downloadfast.app`. For offline/testing setups, the extension zip is also bundled in `extension/downloadfast-firefox-0.1.1.zip` on Windows or, on Linux, `extension/dist/downloadfast-firefox-0.1.1.zip` after running `node extension/build.js` in the source folder.)*
 
 ### Set Up in Microsoft Edge
 
@@ -117,7 +115,7 @@ The Download Fast WebExtension (Manifest V3) hands downloads from your browser t
 
 You can also open all three store pages from the **Extensions** button at the bottom right of the Download Fast window.
 
-- **Offline / testing:** the unpacked extension is still bundled (`extension\chrome` in the Windows install folder, `/usr/share/downloadfast/extension/downloadfast-chrome-0.1.1.zip` on Linux) and can be loaded from `chrome://extensions` with **Developer mode** → **Load unpacked**.
+- **Offline / testing:** the unpacked extension is still bundled (`extension\chrome` in the Windows install folder, `extension/dist/chrome` on Linux after running `node extension/build.js`) and can be loaded from `chrome://extensions` with **Developer mode** → **Load unpacked**.
 - **No extension needed on Windows:** With *Copied links* enabled (on by default), right-clicking any file download link and choosing **Copy link** automatically opens Download Fast's Add dialog pre-filled with the URL.
 
 ### Extension Behavior & Troubleshooting
@@ -174,173 +172,138 @@ You can also open all three store pages from the **Extensions** button at the bo
 
 ## Linux Installation & Dependencies
 
-> **Release status note:** The `v0.1.0` GitHub Release currently ships Windows binaries, with native Linux release packages (`.deb`, `.rpm`, and universal `.AppImage`) produced by the Linux packaging pipeline coming to the [Releases page](https://github.com/danny19862025/download-fast/releases). Below are the exact dependencies and installation commands for every major Linux distribution.
+> **Important: there is no ready-made Linux download yet.** The [Releases page](https://github.com/danny19862025/download-fast/releases) only has Windows files (`.exe` and `.zip`). There is no `.AppImage`, `.deb` or `.rpm` to download, so commands like `chmod +x DownloadFast-…AppImage` will fail with *No such file or directory*.
+>
+> On Linux you **build Download Fast from source**. It takes about 5 minutes and works on any x86_64 or ARM64 distribution. The steps below install it for your user only (no root needed after step 1), and it then appears in your app launcher like any other app.
 
-### Linux Dependencies Matrix
+### Step 1 — Install the build tools and libraries
 
-Download Fast is a native **Rust + Slint** application using OpenGL, X11/xkbcommon windowing, and Fontconfig.
+Download Fast is a native **Rust + Slint** app. It needs a C compiler, `pkg-config`, `git`, `curl` and the development headers for Fontconfig, xkbcommon, X11 (Xcursor, Xrandr, Xi) and OpenGL. Run the command for your distro:
 
-| Component / Purpose | Libraries / Tools Required | Needed When? |
-|---|---|---|
-| **GUI Runtime (Slint / OpenGL / X11)** | `fontconfig`, `libxkbcommon`, `libXcursor`, `libXrandr`, `libXi`, `Mesa / libGL` | Running `.deb`, `.rpm`, or compiled binary *(installed automatically by `.deb`/`.rpm`)* |
-| **AppImage Support** | `FUSE 2` (`libfuse2t64` / `libfuse2` / `fuse2` / `fuse`) | Running the `.AppImage` without `--appimage-extract-and-run` |
-| **Building Binary from Source** | **Rust (stable)**, C compiler (`gcc` / `build-essential`), `pkg-config`, plus `-dev` / `-devel` headers for the GUI libraries above | Compiling `downloadfast` with `cargo build --release` |
-| **Building / Testing Browser Extensions** | **Node.js 18+** | Running `node --test extension/test` and `node extension/build.js` |
-
----
-
-### Debian / Ubuntu / Linux Mint / Pop!_OS / Elementary OS
-
-#### 1. Install the `.deb` package *(when Linux releases are published)*
+**Debian / Ubuntu / Linux Mint / Pop!_OS / elementary OS**
 
 ```bash
 sudo apt update
-sudo apt install ./downloadfast_0.1.0-1_amd64.deb
-```
-
-*The `.deb` package connects the browser extension native-messaging bridge for every user automatically.*
-
-#### 2. Runtime & AppImage Dependencies *(for minimal installs or AppImage)*
-
-```bash
-# Ubuntu 24.04+ / Debian 13+ (Trixie):
-sudo apt update
-sudo apt install -y libfontconfig1 libxkbcommon0 libxcursor1 libxrandr2 libxi6 libgl1 libfuse2t64
-
-# Ubuntu 22.04 / Debian 12 (Bookworm) / Linux Mint 21:
-sudo apt update
-sudo apt install -y libfontconfig1 libxkbcommon0 libxcursor1 libxrandr2 libxi6 libgl1 libfuse2
-```
-
-#### 3. Build-from-Source Dependencies
-
-```bash
-sudo apt update
-sudo apt install -y build-essential pkg-config libfontconfig1-dev libxkbcommon-dev \
+sudo apt install -y build-essential pkg-config git curl libfontconfig1-dev libxkbcommon-dev \
   libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev
 ```
 
----
-
-### Fedora / Nobara / RHEL / Rocky / AlmaLinux
-
-#### 1. Install the `.rpm` package *(when Linux releases are published)*
+**Fedora / Nobara / RHEL / Rocky / AlmaLinux**
 
 ```bash
-sudo dnf install ./downloadfast-0.1.0-1.x86_64.rpm
-```
-
-*The `.rpm` package registers browser extensions system-wide automatically.*
-
-#### 2. Runtime & AppImage Dependencies
-
-```bash
-sudo dnf install -y fontconfig libxkbcommon libXcursor libXrandr libXi mesa-libGL fuse fuse-libs
-```
-
-#### 3. Build-from-Source Dependencies
-
-```bash
-sudo dnf install -y gcc pkgconf-pkg-config fontconfig-devel libxkbcommon-devel \
+sudo dnf install -y gcc pkgconf-pkg-config git curl fontconfig-devel libxkbcommon-devel \
   libXcursor-devel libXrandr-devel libXi-devel mesa-libGL-devel
 ```
 
----
-
-### Arch Linux / EndeavourOS / CachyOS / Manjaro / Garuda
-
-#### 1. Install Runtime, AppImage & Build Dependencies
+**Arch Linux / EndeavourOS / CachyOS / Manjaro / Garuda**
 
 ```bash
-sudo pacman -S --needed base-devel pkgconf fontconfig libxkbcommon \
-  libxcursor libxrandr libxi mesa fuse2
+sudo pacman -S --needed base-devel pkgconf git fontconfig libxkbcommon \
+  libxcursor libxrandr libxi mesa rustup
 ```
 
-*(Install Rust via `sudo pacman -S rustup && rustup default stable` and Node.js via `sudo pacman -S nodejs` if building from source.)*
-
-#### 2. Run AppImage & Connect Browsers
+**openSUSE (Tumbleweed & Leap)**
 
 ```bash
-chmod +x DownloadFast-0.1.0-x86_64.AppImage
-./DownloadFast-0.1.0-x86_64.AppImage setup-browser
-./DownloadFast-0.1.0-x86_64.AppImage
+sudo zypper install -y gcc pkg-config git curl fontconfig-devel libxkbcommon-devel \
+  libXcursor-devel libXrandr-devel libXi-devel Mesa-libGL-devel
 ```
 
----
-
-### openSUSE (Tumbleweed & Leap)
-
-#### 1. Install the `.rpm` package *(when Linux releases are published)*
+**Alpine Linux**
 
 ```bash
-sudo zypper install ./downloadfast-0.1.0-1.x86_64.rpm
-```
-
-#### 2. Runtime, AppImage & Build Dependencies
-
-```bash
-sudo zypper install -y gcc pkg-config fontconfig-devel libxkbcommon-devel \
-  libXcursor-devel libXrandr-devel libXi-devel Mesa-libGL-devel libfuse2
-```
-
----
-
-### Alpine Linux
-
-```bash
-sudo apk add build-base pkgconf fontconfig-dev libxkbcommon-dev \
+sudo apk add build-base pkgconf git curl fontconfig-dev libxkbcommon-dev \
   libxcursor-dev libxrandr-dev libxi-dev mesa-dev
 ```
 
-*(For building from source on Alpine, also install `rust cargo nodejs` via `sudo apk add rust cargo nodejs`.)*
-
----
-
-### Void Linux
+**Void Linux**
 
 ```bash
-sudo xbps-install -Sy base-devel pkg-config fontconfig-devel libxkbcommon-devel \
-  libXcursor-devel libXrandr-devel libXi-devel MesaLib-devel fuse
+sudo xbps-install -Sy base-devel pkg-config git curl fontconfig-devel libxkbcommon-devel \
+  libXcursor-devel libXrandr-devel libXi-devel MesaLib-devel
 ```
 
-*(For building from source on Void, install `rustup` or `rust cargo` and `nodejs`.)*
+### Step 2 — Install Rust
 
----
-
-### Universal Linux AppImage (Any Distro)
-
-Works across any x86_64 Linux distribution once the GUI runtime libraries (and FUSE 2) are available:
+Use **rustup** to get a current stable Rust. Distro `cargo` packages are often too old.
 
 ```bash
-# Make executable and launch
-chmod +x DownloadFast-0.1.0-x86_64.AppImage
-./DownloadFast-0.1.0-x86_64.AppImage
+# Arch-based (rustup was installed in step 1):
+rustup default stable
 
-# Connect Firefox, Edge, Chrome & Brave native messaging (run once; re-run if you move the file)
-./DownloadFast-0.1.0-x86_64.AppImage setup-browser
+# Every other distro:
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 ```
 
-> **Tip if your distro doesn't have FUSE 2 installed:** Run without FUSE by passing `--appimage-extract-and-run`:
-> ```bash
-> ./DownloadFast-0.1.0-x86_64.AppImage --appimage-extract-and-run
-> ```
+Then **close and reopen your terminal** so `cargo` is on your `PATH`, and check it with `cargo --version`.
+
+### Step 3 — Download and build Download Fast
+
+```bash
+git clone https://github.com/danny19862025/download-fast.git
+cd download-fast
+cargo build --release --locked -p downloadfast
+```
+
+The finished program is `target/release/downloadfast`.
+
+### Step 4 — Install it for your user
+
+Copy the program, launcher entry and icons into your home folder (these commands work in bash, zsh and fish):
+
+```bash
+install -Dm755 target/release/downloadfast ~/.local/bin/downloadfast
+install -Dm644 packaging/downloadfast.svg ~/.local/share/icons/hicolor/scalable/apps/downloadfast.svg
+install -Dm644 packaging/downloadfast.png ~/.local/share/icons/hicolor/256x256/apps/downloadfast.png
+mkdir -p ~/.local/share/applications
+sed "s|^Exec=downloadfast|Exec=$HOME/.local/bin/downloadfast|" packaging/downloadfast.desktop \
+  > ~/.local/share/applications/downloadfast.desktop
+```
+
+### Step 5 — Connect your browsers and start it
+
+```bash
+~/.local/bin/downloadfast setup-browser   # registers Firefox, Chrome, Chromium, Brave, Edge & Vivaldi
+~/.local/bin/downloadfast                 # opens the window
+```
+
+`setup-browser` prints one line for each browser it connected. Then install the extension from your browser's store (see [Browser Extensions](#browser-extensions)).
+
+**Download Fast** now also appears in your app launcher. If it doesn't show up right away, log out and back in.
+
+> **Tip:** to type just `downloadfast` in a terminal, make sure `~/.local/bin` is on your `PATH`. Most distros already do this. If not, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.bashrc` or `~/.zshrc`, or run `fish_add_path ~/.local/bin` in fish.
+
+### Updating
+
+```bash
+cd download-fast
+git pull
+cargo build --release --locked -p downloadfast
+install -Dm755 target/release/downloadfast ~/.local/bin/downloadfast
+```
+
+### Linux Dependencies Reference
+
+| Component / Purpose | Libraries / Tools Required | Needed When? |
+|---|---|---|
+| **GUI runtime (Slint / OpenGL / X11)** | `fontconfig`, `libxkbcommon`, `libXcursor`, `libXrandr`, `libXi`, Mesa / `libGL` | Running `downloadfast` (already present on almost every desktop) |
+| **Building from source** | **Rust (stable)** via rustup, C compiler, `pkg-config`, `git`, and the `-dev` / `-devel` headers of the libraries above | Step 1–3 above |
+| **Building / testing the browser extensions** | **Node.js 18+** | Only for developers running `node extension/build.js` or the extension tests |
 
 ---
 
-### Building from Source
-
-> *Note: This public repository hosts the website, releases, documentation, and privacy policy. If you are building from the upstream Download Fast Rust source tree, use the prerequisites and commands below.*
+### Building from Source (developers)
 
 #### Linux
 
-Prerequisites: **Rust (stable)** (`rustup`), **Node.js 18+**, and your distro's build dependencies listed above.
+Prerequisites: the tools from [Step 1](#step-1--install-the-build-tools-and-libraries) and [Step 2](#step-2--install-rust), plus **Node.js 18+**.
 
 ```bash
 cargo build --release            # outputs target/release/downloadfast
 cargo test --workspace           # tests engine, CLI, bridge & window logic
 node --test extension/test       # tests Manifest V3 WebExtension logic
 node extension/build.js          # builds extension/dist/{firefox,chrome} & zips
-bash packaging/build-packages.sh # builds dist/*.deb, *.rpm, *.AppImage
+bash packaging/build-packages.sh # builds your own dist/*.deb, *.rpm, *.AppImage
 bash packaging/smoke-test.sh     # installs & verifies the .deb on Debian/Ubuntu
 ```
 
@@ -446,20 +409,15 @@ downloadfast setup-browser [--remove]   # register or remove browser native mess
 ### Linux
 
 ```bash
-# Debian / Ubuntu / Mint / Pop!_OS
-sudo apt remove downloadfast
-
-# Fedora / RHEL / Nobara
-sudo dnf remove downloadfast
-
-# openSUSE
-sudo zypper remove downloadfast
-
-# If you used the AppImage and ran setup-browser manually:
-./DownloadFast-0.1.0-x86_64.AppImage setup-browser --remove
+# Disconnect the browsers, then remove the program, launcher entry and icons
+~/.local/bin/downloadfast setup-browser --remove
+rm -f ~/.local/bin/downloadfast ~/.local/share/applications/downloadfast.desktop \
+  ~/.local/share/icons/hicolor/scalable/apps/downloadfast.svg \
+  ~/.local/share/icons/hicolor/256x256/apps/downloadfast.png
 
 # Optional: remove saved download list and settings
 rm -rf ~/.local/share/downloadfast
+# You can also delete the download-fast folder you cloned in step 3
 ```
 
 ---
