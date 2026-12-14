@@ -120,7 +120,7 @@ pub fn nav_items(list: &[DownloadInfo]) -> Vec<NavView> {
     v
 }
 
-/// A dark background preset: the space colour, the glass panels on it, and its two glows (0xRRGGBB).
+/// A dark background preset: the background, the panels on it, and its two glows (0xRRGGBB).
 pub struct Backdrop {
     pub key: &'static str,
     pub label: &'static str,
@@ -128,15 +128,19 @@ pub struct Backdrop {
     pub panel: u32,
     pub glow: u32,
     pub glow2: u32,
+    /// Ink, the website's look, is flat; the coloured presets glow.
+    pub glows: bool,
 }
 
+/// The first preset is the default, and stands in for any key no longer offered
+/// (such as "space", the starry background of earlier versions).
 pub const BACKDROPS: &[Backdrop] = &[
-    Backdrop { key: "space", label: "Space", bg: 0x060a12, panel: 0x0d1522, glow: 0xf97316, glow2: 0x14b8a6 },
-    Backdrop { key: "midnight", label: "Midnight", bg: 0x000000, panel: 0x111114, glow: 0x3b82f6, glow2: 0x64748b },
-    Backdrop { key: "ocean", label: "Ocean", bg: 0x02161a, panel: 0x0a242a, glow: 0x0ea5e9, glow2: 0x2dd4bf },
-    Backdrop { key: "plum", label: "Plum", bg: 0x0e0716, panel: 0x1a1026, glow: 0xc026d3, glow2: 0x6366f1 },
-    Backdrop { key: "ember", label: "Ember", bg: 0x140904, panel: 0x22140c, glow: 0xef4444, glow2: 0xf97316 },
-    Backdrop { key: "forest", label: "Forest", bg: 0x04120a, panel: 0x0b2014, glow: 0x22c55e, glow2: 0x14b8a6 },
+    Backdrop { key: "ink", label: "Ink", bg: 0x0b0e15, panel: 0x111520, glow: 0x2dd4bf, glow2: 0x2dd4bf, glows: false },
+    Backdrop { key: "midnight", label: "Midnight", bg: 0x000000, panel: 0x111114, glow: 0x3b82f6, glow2: 0x64748b, glows: true },
+    Backdrop { key: "ocean", label: "Ocean", bg: 0x02161a, panel: 0x0a242a, glow: 0x0ea5e9, glow2: 0x2dd4bf, glows: true },
+    Backdrop { key: "plum", label: "Plum", bg: 0x0e0716, panel: 0x1a1026, glow: 0xc026d3, glow2: 0x6366f1, glows: true },
+    Backdrop { key: "ember", label: "Ember", bg: 0x140904, panel: 0x22140c, glow: 0xef4444, glow2: 0xf97316, glows: true },
+    Backdrop { key: "forest", label: "Forest", bg: 0x04120a, panel: 0x0b2014, glow: 0x22c55e, glow2: 0x14b8a6, glows: true },
 ];
 
 /// Colours offered for the dock and the window frame.
@@ -181,7 +185,7 @@ pub fn dock_swatches() -> Vec<SwatchView> {
 }
 
 pub fn frame_swatches() -> Vec<SwatchView> {
-    let mut v = vec![swatch("match", "Match", 0x0d1522)];
+    let mut v = vec![swatch("match", "Match", 0x111520)];
     v.extend(TINTS.iter().map(|t| swatch(t.0, t.1, t.2)));
     v.push(swatch("system", "System", 0x3a3a3a));
     v
@@ -191,7 +195,7 @@ pub fn frame_swatches() -> Vec<SwatchView> {
 pub fn frame_rgb(frame: &str, background: &str, dark: bool) -> Option<u32> {
     match frame {
         "system" => None,
-        f => Some(tint(f).unwrap_or(if dark { backdrop(background).bg } else { 0xeef2f7 })),
+        f => Some(tint(f).unwrap_or(if dark { backdrop(background).bg } else { 0xf4f6f9 })),
     }
 }
 
@@ -366,7 +370,7 @@ pub fn settings_form(c: &Config) -> SettingsForm {
         start: c.schedule.map(|s| s.start.format("%H:%M").to_string()).unwrap_or_else(|| "23:00".into()),
         stop: c.schedule.map(|s| s.stop.format("%H:%M").to_string()).unwrap_or_else(|| "07:00".into()),
         dark: c.dark_mode,
-        background: c.background.clone(),
+        background: backdrop(&c.background).key.into(),
         dock: c.dock_color.clone(),
         frame: c.frame_color.clone(),
         clipboard: c.watch_clipboard,
@@ -596,12 +600,15 @@ mod tests {
     #[test]
     fn colour_presets() {
         assert_eq!(backdrop("plum").bg, 0x0e0716);
-        assert_eq!(backdrop("nonsense").key, "space");
+        assert_eq!(backdrop("nonsense").key, "ink");
+        // Earlier versions saved "space"; it now opens as Ink.
+        assert_eq!(backdrop("space").key, "ink");
+        assert!(!backdrop("ink").glows && backdrop("ocean").glows);
         assert_eq!(frame_rgb("match", "ocean", true), Some(0x02161a));
-        assert_eq!(frame_rgb("match", "ocean", false), Some(0xeef2f7));
-        assert_eq!(frame_rgb("violet", "space", true), Some(0x8b5cf6));
-        assert_eq!(frame_rgb("system", "space", true), None);
-        assert_eq!(frame_rgb("unknown", "space", true), Some(0x060a12));
+        assert_eq!(frame_rgb("match", "ocean", false), Some(0xf4f6f9));
+        assert_eq!(frame_rgb("violet", "ink", true), Some(0x8b5cf6));
+        assert_eq!(frame_rgb("system", "ink", true), None);
+        assert_eq!(frame_rgb("unknown", "ink", true), Some(0x0b0e15));
         assert_eq!(text_on(0x060a12), 0xffffff);
         assert_eq!(text_on(0xeef2f7), 0x0f172a);
         assert_eq!(text_on(0xf59e0b), 0x0f172a);

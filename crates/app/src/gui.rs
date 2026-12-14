@@ -73,7 +73,6 @@ fn refresh(app: &AppWindow, m: &Manager, st: &mut State) {
     let at = |pred: &dyn Fn(&view::NavView) -> bool| nav_view.iter().position(pred).map_or(-1, |i| i as i32);
     app.set_nav_index(at(&|n| !n.heading && n.key == filter));
     app.set_nav_heading_index(at(&|n| n.heading));
-    app.set_total_count(list.len() as i32);
     let h = view::header(&filter, &nav_view, &list);
     app.set_title_text(h.title.into());
     app.set_stat_downloads(h.downloads.into());
@@ -221,6 +220,7 @@ fn apply_colors(app: &AppWindow, dark: bool, background: &str, dock: &str, frame
     t.set_panel_dark(rgb(b.panel));
     t.set_glow_dark(rgb(b.glow));
     t.set_glow2_dark(rgb(b.glow2));
+    t.set_glows(b.glows);
     match view::tint(dock) {
         Some(c) => {
             t.set_dock_tint(rgb(c));

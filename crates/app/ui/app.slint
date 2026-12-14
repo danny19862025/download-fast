@@ -28,43 +28,50 @@ export struct Swatch {
     color: color,
 }
 
-struct Star {
-    x: float,
-    y: float,
-    s: float,
-    p: int,
-}
-
+// Matches the website: an ink-dark neutral ramp and one signal-teal accent.
 export global Theme {
     in-out property <bool> dark: true;
     // Set from Settings (Background, Dock).
-    in-out property <color> bg-dark: #060a12;
-    in-out property <color> panel-dark: #0d1522;
-    in-out property <color> glow-dark: #f97316;
-    in-out property <color> glow2-dark: #14b8a6;
+    in-out property <color> bg-dark: #0b0e15;
+    in-out property <color> panel-dark: #111520;
+    in-out property <color> glow-dark: #2dd4bf;
+    in-out property <color> glow2-dark: #2dd4bf;
+    in-out property <bool> glows;
     in-out property <bool> dock-tinted;
-    in-out property <color> dock-tint: #14b8a6;
-    out property <color> bg: dark ? bg-dark : #eef2f7;
-    out property <color> panel: dark ? panel-dark.with-alpha(0.85) : #ffffffe0;
+    in-out property <color> dock-tint: #2dd4bf;
+    out property <color> bg: dark ? bg-dark : #f4f6f9;
+    out property <color> panel: dark ? panel-dark.with-alpha(glows ? 0.88 : 1) : #ffffff;
     out property <color> panel-solid: dark ? panel-dark : #ffffff;
+    out property <color> raised: dark ? panel-dark.brighter(0.45) : #eef1f5;
     out property <color> dock-bg: !dock-tinted ? panel : dock-tint.with-alpha(dark ? 0.3 : 0.24);
     out property <color> dock-border: !dock-tinted ? border : dock-tint.with-alpha(0.55);
-    out property <color> tile: dark ? #ffffff0b : #0f172a0a;
-    out property <color> tile-border: dark ? #ffffff14 : #0f172a14;
-    out property <color> hover: dark ? #ffffff0f : #0f172a0d;
-    out property <color> selected: dark ? #14b8a624 : #14b8a62e;
-    out property <color> border: dark ? #ffffff1a : #0f172a1a;
-    out property <color> text: dark ? #e8eef6 : #0f172a;
-    out property <color> muted: dark ? #8a96a8 : #5b6678;
-    out property <color> accent: #14b8a6;
-    out property <color> accent-hover: #2dd4bf;
-    out property <color> on-accent: #032421;
-    out property <color> track: dark ? #ffffff14 : #0f172a14;
-    out property <color> warn: #f59e0b;
-    out property <color> danger: dark ? #f87171 : #dc2626;
-    out property <color> ok: dark ? #5eead4 : #0f766e;
-    out property <color> glow: dark ? glow-dark.with-alpha(0.2) : #f9731618;
-    out property <color> glow2: dark ? glow2-dark.with-alpha(0.15) : #14b8a614;
+    out property <color> tile: dark ? #eef0f50a : #0f172a08;
+    out property <color> tile-border: dark ? #eef0f514 : #0f172a14;
+    out property <color> hover: dark ? #eef0f50a : #0f172a0a;
+    out property <color> selected: raised;
+    out property <color> border: dark ? #eef0f514 : #0f172a17;
+    out property <color> border-strong: dark ? #eef0f526 : #0f172a26;
+    out property <color> text: dark ? #eef0f5 : #0f172a;
+    out property <color> muted: dark ? #a3a9b8 : #5b6678;
+    out property <color> faint: dark ? #7e879c : #7a8496;
+    out property <color> accent: dark ? #2dd4bf : #0d9488;
+    out property <color> accent-hover: dark ? #5eead4 : #14b8a6;
+    out property <color> on-accent: #04201c;
+    // The main button, light on dark like the website's.
+    out property <color> primary: dark ? #eef0f5 : #0f172a;
+    out property <color> primary-hover: dark ? #ffffff : #1e293b;
+    out property <color> on-primary: dark ? #0b0e15 : #ffffff;
+    out property <color> track: dark ? #eef0f512 : #0f172a12;
+    out property <color> warn: #e5a93c;
+    out property <color> danger: #e5484d;
+    out property <color> ok: dark ? #4cc38a : #15803d;
+    out property <color> glow: dark && glows ? glow-dark.with-alpha(0.16) : transparent;
+    out property <color> glow2: dark && glows ? glow2-dark.with-alpha(0.12) : transparent;
+}
+
+// Numbers, sizes and file details, as on the website.
+export global Fonts {
+    out property <string> mono: "Cascadia Mono";
 }
 
 // Line icons on a 24×24 grid.
@@ -118,8 +125,8 @@ component Tile inherits Rectangle {
     in property <length> icon-size: 17px;
     width: 34px;
     height: 34px;
-    border-radius: self.width * 0.3;
-    background: lit ? Theme.accent.with-alpha(0.16) : Theme.tile;
+    border-radius: 8px;
+    background: lit ? Theme.accent.with-alpha(0.14) : Theme.tile;
     border-width: 1px;
     border-color: lit ? Theme.accent.with-alpha(0.4) : Theme.tile-border;
     animate background, border-color { duration: 120ms; }
@@ -136,7 +143,7 @@ component Tile inherits Rectangle {
 // A floating glass panel.
 component Glass inherits Rectangle {
     background: Theme.panel;
-    border-radius: 18px;
+    border-radius: 12px;
     border-width: 1px;
     border-color: Theme.border;
 }
@@ -149,12 +156,12 @@ component Btn inherits Rectangle {
     callback clicked;
     height: 34px;
     horizontal-stretch: 0;
-    border-radius: 10px;
+    border-radius: 8px;
     border-width: primary ? 0px : 1px;
-    border-color: Theme.border;
+    border-color: ta.has-hover ? Theme.border-strong : Theme.border;
     background: !enabled ? transparent
-        : primary ? (danger ? (ta.has-hover ? #ef4444 : #dc2626) : (ta.has-hover ? Theme.accent-hover : Theme.accent))
-        : (ta.has-hover ? Theme.hover : transparent);
+        : primary ? (danger ? (ta.has-hover ? #f0565b : Theme.danger) : (ta.has-hover ? Theme.primary-hover : Theme.primary))
+        : (ta.has-hover ? Theme.raised : Theme.hover);
     animate background { duration: 140ms; }
     opacity: enabled ? 1 : 0.4;
     HorizontalLayout {
@@ -165,8 +172,8 @@ component Btn inherits Rectangle {
             vertical-alignment: center;
             horizontal-alignment: center;
             font-size: 13px;
-            font-weight: primary ? 600 : 400;
-            color: primary ? (danger ? #ffffff : Theme.on-accent) : (danger ? Theme.danger : Theme.text);
+            font-weight: primary ? 600 : 500;
+            color: primary ? (danger ? #ffffff : Theme.on-primary) : (danger ? Theme.danger : Theme.text);
         }
     }
     ta := TouchArea {
@@ -179,17 +186,17 @@ component Btn inherits Rectangle {
 component Bar inherits Rectangle {
     in property <float> value;
     in property <int> kind;
-    height: 5px;
-    border-radius: 2.5px;
+    height: 6px;
+    border-radius: 2px;
     background: Theme.track;
     fill := Rectangle {
         x: 0;
         y: 0;
         height: parent.height;
-        border-radius: 2.5px;
+        border-radius: 2px;
         clip: true;
         width: root.value < 0 ? parent.width : parent.width * max(0, min(1, root.value));
-        property <color> c: kind == 4 ? Theme.danger : kind == 2 ? Theme.warn : kind == 3 ? Theme.ok : Theme.accent;
+        property <color> c: kind == 4 ? Theme.danger : kind == 2 ? Theme.warn : Theme.accent;
         background: root.value < 0 ? c.with-alpha(0.35) : c;
         animate width { duration: 500ms; easing: ease-out; }
         // A soft light sweeping across while downloading.
@@ -197,7 +204,7 @@ component Bar inherits Rectangle {
             width: 48px;
             height: parent.height;
             x: -48px + Math.mod(animation-tick() / 1ms, 1800) / 1800 * (parent.width + 48px);
-            background: @linear-gradient(90deg, #ffffff00 0%, #ffffff70 50%, #ffffff00 100%);
+            background: @linear-gradient(90deg, #ffffff00 0%, #ffffff55 50%, #ffffff00 100%);
         }
     }
 }
@@ -206,15 +213,15 @@ component Pill inherits Rectangle {
     in property <string> text;
     in property <int> kind;
     property <color> tint: kind == 1 ? Theme.accent : kind == 2 ? Theme.warn : kind == 3 ? Theme.ok : kind == 4 ? Theme.danger : Theme.muted;
-    height: 24px;
+    height: 22px;
     width: inner.preferred-width;
-    border-radius: 12px;
-    background: tint.with-alpha(0.15);
+    border-radius: 4px;
+    background: tint.with-alpha(0.12);
     border-width: 1px;
-    border-color: tint.with-alpha(0.25);
+    border-color: tint.with-alpha(0.3);
     inner := HorizontalLayout {
-        padding-left: 10px;
-        padding-right: 11px;
+        padding-left: 8px;
+        padding-right: 8px;
         spacing: 6px;
         if root.kind == 1: VerticalLayout {
             alignment: center;
@@ -229,7 +236,7 @@ component Pill inherits Rectangle {
             text: root.text;
             color: root.tint;
             font-size: 11px;
-            font-weight: 600;
+            font-weight: 500;
             vertical-alignment: center;
         }
     }
@@ -242,15 +249,15 @@ component DownloadRow inherits Rectangle {
     callback double-clicked;
     // Right mouse button pressed; the point is in window coordinates.
     callback right-clicked(length, length);
-    height: 64px;
+    height: 60px;
     Rectangle {
-        y: 3px;
+        y: 2px;
         width: parent.width;
-        height: parent.height - 6px;
-        border-radius: 12px;
+        height: parent.height - 4px;
+        border-radius: 8px;
         background: root.selected ? Theme.selected : ta.has-hover ? Theme.hover : transparent;
         border-width: 1px;
-        border-color: root.selected ? Theme.accent.with-alpha(0.4) : transparent;
+        border-color: root.selected ? Theme.border-strong : transparent;
         animate background, border-color { duration: 160ms; }
         HorizontalLayout {
             padding-left: 10px;
@@ -259,6 +266,9 @@ component DownloadRow inherits Rectangle {
             VerticalLayout {
                 alignment: center;
                 Tile {
+                    width: 32px;
+                    height: 32px;
+                    icon-size: 16px;
                     icon: "cat:" + root.dl.category.to-lowercase();
                     lit: root.dl.kind == 1;
                     tint: root.dl.kind == 4 ? Theme.danger : root.dl.kind == 3 ? Theme.ok : Theme.text.with-alpha(0.85);
@@ -273,12 +283,12 @@ component DownloadRow inherits Rectangle {
                     text: dl.name;
                     color: Theme.text;
                     font-size: 13px;
-                    font-weight: 600;
+                    font-weight: 500;
                     overflow: elide;
                 }
                 Text {
                     text: dl.error != "" ? dl.error : dl.category;
-                    color: dl.error != "" ? Theme.danger : Theme.muted;
+                    color: dl.error != "" ? Theme.danger : Theme.faint;
                     font-size: 11px;
                     overflow: elide;
                 }
@@ -287,6 +297,7 @@ component DownloadRow inherits Rectangle {
                 width: 140px;
                 text: dl.size;
                 color: Theme.muted;
+                font-family: Fonts.mono;
                 font-size: 12px;
                 vertical-alignment: center;
                 overflow: elide;
@@ -296,20 +307,21 @@ component DownloadRow inherits Rectangle {
                 alignment: center;
                 spacing: 6px;
                 Bar { value: dl.progress; kind: dl.kind; }
-                Text { text: dl.percent; color: Theme.muted; font-size: 11px; }
+                Text { text: dl.percent; color: Theme.faint; font-family: Fonts.mono; font-size: 11px; }
             }
             Text {
                 width: 90px;
                 text: dl.speed;
                 color: Theme.text;
+                font-family: Fonts.mono;
                 font-size: 12px;
-                font-weight: 600;
                 vertical-alignment: center;
             }
             Text {
                 width: 56px;
                 text: dl.eta;
                 color: Theme.muted;
+                font-family: Fonts.mono;
                 font-size: 12px;
                 vertical-alignment: center;
             }
@@ -341,9 +353,9 @@ component MenuLine inherits Rectangle {
     in property <string> keys;
     in property <bool> danger;
     callback clicked;
-    height: 34px;
-    border-radius: 8px;
-    background: ta.has-hover ? (danger ? Theme.danger.with-alpha(0.14) : Theme.hover) : transparent;
+    height: 32px;
+    border-radius: 6px;
+    background: ta.has-hover ? (danger ? Theme.danger.with-alpha(0.14) : Theme.raised) : transparent;
     animate background { duration: 100ms; }
     HorizontalLayout {
         padding-left: 10px;
@@ -381,67 +393,45 @@ component MenuSep inherits Rectangle {
 component NavRow inherits Rectangle {
     in property <NavItem> item;
     in property <bool> active;
-    in property <int> total;
     callback clicked;
-    height: item.heading ? 28px : 40px;
-    border-radius: 10px;
+    height: item.heading ? 30px : 34px;
+    border-radius: 8px;
     background: item.heading || active ? transparent : ta.has-hover ? Theme.hover : transparent;
     animate background { duration: 120ms; }
     if item.heading: Text {
-        x: 8px;
-        y: parent.height - self.height - 4px;
-        text: item.label.to-uppercase();
-        color: Theme.muted;
-        font-size: 10px;
-        font-weight: 600;
-        letter-spacing: 1.2px;
+        x: 10px;
+        y: parent.height - self.height - 6px;
+        text: item.label;
+        color: Theme.faint;
+        font-size: 12px;
     }
     if !item.heading: HorizontalLayout {
-        padding-left: 4px;
+        padding-left: 10px;
         padding-right: 10px;
-        spacing: 11px;
+        spacing: 10px;
         VerticalLayout {
             alignment: center;
-            Tile {
-                width: 30px;
-                height: 30px;
-                icon-size: 15px;
-                icon: root.item.key;
-                lit: root.active;
+            Icon {
+                name: root.item.key;
+                width: 16px;
+                height: 16px;
+                tint: root.active ? Theme.text : Theme.muted;
             }
         }
-        VerticalLayout {
-            alignment: center;
-            spacing: 6px;
-            HorizontalLayout {
-                Text {
-                    text: root.item.label;
-                    color: root.active ? Theme.text : Theme.text.with-alpha(0.82);
-                    font-size: 13px;
-                    font-weight: root.active ? 600 : 400;
-                    horizontal-stretch: 1;
-                }
-                Text {
-                    text: root.item.count > 0 ? "\{root.item.count}" : "";
-                    color: root.active ? Theme.accent : Theme.muted;
-                    font-size: 12px;
-                    font-weight: 600;
-                }
-            }
-            Rectangle {
-                height: 3px;
-                border-radius: 1.5px;
-                background: Theme.track;
-                Rectangle {
-                    x: 0;
-                    height: parent.height;
-                    border-radius: 1.5px;
-                    width: root.total > 0 ? parent.width * root.item.count / root.total : 0px;
-                    background: root.active ? Theme.accent : Theme.muted.with-alpha(0.45);
-                    animate width { duration: 600ms; easing: ease-out; }
-                    animate background { duration: 200ms; }
-                }
-            }
+        Text {
+            text: root.item.label;
+            color: root.active ? Theme.text : Theme.muted;
+            font-size: 13px;
+            font-weight: root.active ? 500 : 400;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        Text {
+            text: root.item.count > 0 ? "\{root.item.count}" : "";
+            color: root.active ? Theme.accent : Theme.faint;
+            font-family: Fonts.mono;
+            font-size: 12px;
+            vertical-alignment: center;
         }
     }
     ta := TouchArea {
@@ -459,15 +449,15 @@ component DockBtn inherits Rectangle {
     in property <bool> primary;
     in property <bool> danger;
     callback clicked;
-    width: 44px;
-    height: 44px;
-    border-radius: 13px;
-    background: primary ? (ta.has-hover ? Theme.accent-hover : Theme.accent)
-        : ta.has-hover && enabled ? Theme.hover : transparent;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: primary ? (ta.has-hover ? Theme.primary-hover : Theme.primary)
+        : ta.has-hover && enabled ? Theme.raised : transparent;
     animate background { duration: 140ms; }
     Icon {
         name: root.icon;
-        tint: (root.primary ? Theme.on-accent : root.danger ? Theme.danger : Theme.text).with-alpha(root.enabled ? 1 : 0.3);
+        tint: (root.primary ? Theme.on-primary : root.danger ? Theme.danger : Theme.text).with-alpha(root.enabled ? 1 : 0.3);
         width: 20px;
         height: 20px;
         x: (parent.width - self.width) / 2;
@@ -492,10 +482,10 @@ component DockBtn inherits Rectangle {
         opacity: ta.has-hover ? 1 : 0;
         visible: self.opacity > 0;
         animate y, opacity { duration: 160ms; easing: ease-out; }
-        border-radius: 8px;
-        background: Theme.panel-solid;
+        border-radius: 6px;
+        background: Theme.raised;
         border-width: 1px;
-        border-color: Theme.border;
+        border-color: Theme.border-strong;
         drop-shadow-blur: 12px;
         drop-shadow-color: #00000060;
         tipt := Text {
@@ -534,12 +524,13 @@ component Stat inherits VerticalLayout {
     Text {
         text: root.value;
         color: Theme.text;
-        font-size: 26px;
-        font-weight: 700;
+        font-family: Fonts.mono;
+        font-size: 24px;
+        font-weight: 500;
     }
     Text {
         text: root.label;
-        color: Theme.muted;
+        color: Theme.faint;
         font-size: 12px;
     }
 }
@@ -690,9 +681,9 @@ component Dialog inherits Rectangle {
             animate y { duration: 280ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
             animate opacity { duration: 200ms; }
             background: Theme.panel-solid;
-            border-radius: 18px;
+            border-radius: 12px;
             border-width: 1px;
-            border-color: Theme.border;
+            border-color: Theme.border-strong;
             drop-shadow-blur: 40px;
             drop-shadow-color: #00000090;
             clip: true;
@@ -706,8 +697,8 @@ component Dialog inherits Rectangle {
                     spacing: 14px;
                     Text {
                         text: root.title;
-                        font-size: 19px;
-                        font-weight: 700;
+                        font-size: 18px;
+                        font-weight: 600;
                         color: Theme.text;
                     }
                     @children
@@ -728,12 +719,12 @@ component LogoMark inherits Rectangle {
     animate nudge { duration: 420ms; easing: cubic-bezier(0.3, 1.4, 0.5, 1); }
     property <float> glow: root.busy ? 0.32 : root.hot ? 0.34 : 0.16;
     animate glow { duration: 500ms; easing: ease-in-out; }
-    width: 68px;
-    height: 68px;
-    border-radius: 20px;
-    background: Theme.accent.with-alpha(ta.has-hover ? 0.2 : 0.12);
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: Theme.accent.with-alpha(ta.has-hover ? 0.16 : 0.1);
     border-width: 1px;
-    border-color: Theme.accent.with-alpha(root.busy ? 0.6 : 0.35);
+    border-color: Theme.accent.with-alpha(root.busy ? 0.55 : 0.3);
     animate background, border-color { duration: 250ms; }
     Timer {
         interval: 5s;
@@ -745,43 +736,43 @@ component LogoMark inherits Rectangle {
         running: root.beat;
         triggered => { root.beat = false; }
     }
-    // Soft glow around the tile.
-    Rectangle {
-        width: 150px;
-        height: 150px;
+    // Soft glow around the tile, only with a glowing background.
+    if Theme.glows: Rectangle {
+        width: 120px;
+        height: 120px;
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;
-        background: @radial-gradient(circle, Theme.accent.with-alpha(root.glow) 0%, #14b8a600 62%);
+        background: @radial-gradient(circle, Theme.accent.with-alpha(root.glow) 0%, #2dd4bf00 62%);
     }
     // Revealed left to right when the window opens.
     Rectangle {
-        x: 12px;
-        y: 12px;
-        width: root.shown ? 52px : 0px;
-        height: 44px;
+        x: 9px;
+        y: 9px;
+        width: root.shown ? 40px : 0px;
+        height: 34px;
         clip: true;
         animate width { duration: 900ms; delay: 250ms; easing: cubic-bezier(0.65, 0, 0.35, 1); }
         Path {
             x: 0;
             y: 0;
-            width: 44px;
-            height: 44px;
+            width: 34px;
+            height: 34px;
             viewbox-width: 64;
             viewbox-height: 64;
             stroke: Theme.accent;
-            stroke-width: 3.4px;
+            stroke-width: 3px;
             fill: transparent;
             commands: "M 6 14 C 22 14 24 32 38 32 M 6 50 C 22 50 24 32 38 32";
         }
         Path {
             x: root.busy ? 2px + 4px * Math.sin(animation-tick() / 1ms * 0.4deg) : root.nudge;
             y: 0;
-            width: 44px;
-            height: 44px;
+            width: 34px;
+            height: 34px;
             viewbox-width: 64;
             viewbox-height: 64;
             stroke: Theme.accent-hover;
-            stroke-width: 3.4px;
+            stroke-width: 3px;
             fill: transparent;
             commands: "M 38 32 L 58 32 M 50 23 L 59 32 L 50 41";
         }
@@ -805,7 +796,6 @@ export component AppWindow inherits Window {
     in-out property <string> filter: "all";
     in-out property <int> nav-index: 0;
     in property <int> nav-heading-index: -1;
-    in property <int> total-count;
     in property <[Row]> rows;
     in-out property <int> selected-id: -1;
     in property <int> selected-kind: -1;
@@ -850,7 +840,7 @@ export component AppWindow inherits Window {
     in-out property <bool> s-dark: true;
     in-out property <bool> s-clipboard: true;
     in-out property <string> s-error;
-    in-out property <string> s-bg: "space";
+    in-out property <string> s-bg: "ink";
     in-out property <string> s-dock: "glass";
     in-out property <string> s-frame: "match";
     in property <[Swatch]> bg-swatches;
@@ -887,10 +877,6 @@ export component AppWindow inherits Window {
     property <bool> ready;
     // Set once the window is on screen, so the entrance animation is seen.
     in property <bool> started;
-    property <int> twinkle;
-    property <[Star]> stars: [
-        {x:0.000,y:0.921,s:1.5,p:0}, {x:0.729,y:0.533,s:1.5,p:2}, {x:0.755,y:0.543,s:2.1,p:1}, {x:0.817,y:0.242,s:1.6,p:2}, {x:0.698,y:0.054,s:2.1,p:1}, {x:0.922,y:0.807,s:1.2,p:1}, {x:0.923,y:0.689,s:2.0,p:1}, {x:0.912,y:0.908,s:1.6,p:1}, {x:0.837,y:0.332,s:1.2,p:0}, {x:0.428,y:0.295,s:2.5,p:1}, {x:0.729,y:0.878,s:1.1,p:0}, {x:0.561,y:0.509,s:1.7,p:0}, {x:0.909,y:0.055,s:1.6,p:1}, {x:0.664,y:0.924,s:1.8,p:0}, {x:0.406,y:0.284,s:1.6,p:1}, {x:0.333,y:0.532,s:2.0,p:0}, {x:0.906,y:0.458,s:2.4,p:1}, {x:0.634,y:0.516,s:1.8,p:2}, {x:0.940,y:0.397,s:2.1,p:0}, {x:0.587,y:0.351,s:1.5,p:1}, {x:0.795,y:0.878,s:1.2,p:2}, {x:0.078,y:0.407,s:1.2,p:0}, {x:0.996,y:0.220,s:2.0,p:0}, {x:0.457,y:0.593,s:1.2,p:2}, {x:0.885,y:0.891,s:2.4,p:2}, {x:0.761,y:0.275,s:1.0,p:0}, {x:0.076,y:0.002,s:2.0,p:0}, {x:0.741,y:0.489,s:2.1,p:0}, {x:0.882,y:0.235,s:1.6,p:2}, {x:0.118,y:0.489,s:1.0,p:2}, {x:0.637,y:0.922,s:1.0,p:2}, {x:0.188,y:0.969,s:1.9,p:2}, {x:0.266,y:0.223,s:1.3,p:1}, {x:0.052,y:0.769,s:2.1,p:2}, {x:0.498,y:0.033,s:1.2,p:2}, {x:0.131,y:0.688,s:2.4,p:0}, {x:0.883,y:0.861,s:2.6,p:2}, {x:0.765,y:0.420,s:1.4,p:2}, {x:0.882,y:0.398,s:1.4,p:1}, {x:0.887,y:0.559,s:1.6,p:1}, {x:0.735,y:0.335,s:2.2,p:1}, {x:0.199,y:0.312,s:2.6,p:2}, {x:0.632,y:0.872,s:2.5,p:0}, {x:0.645,y:0.135,s:1.8,p:1}, {x:0.771,y:0.946,s:1.8,p:0}, {x:0.447,y:0.166,s:2.1,p:1}, {x:0.562,y:0.507,s:2.2,p:1}, {x:0.751,y:0.026,s:1.5,p:1}, {x:0.203,y:0.723,s:1.5,p:0}, {x:0.660,y:0.429,s:1.1,p:2}, {x:0.823,y:0.915,s:2.5,p:2}, {x:0.959,y:0.025,s:2.2,p:1}, {x:0.724,y:0.898,s:1.1,p:0}, {x:0.080,y:0.108,s:1.1,p:0}, {x:0.605,y:0.946,s:1.3,p:0}, {x:0.202,y:0.675,s:1.4,p:1}, {x:0.994,y:0.423,s:2.1,p:2}, {x:0.397,y:0.416,s:1.1,p:0}, {x:0.808,y:0.974,s:1.2,p:2}, {x:0.509,y:0.122,s:1.3,p:1}, {x:0.171,y:0.078,s:1.4,p:1}, {x:0.556,y:0.481,s:2.6,p:0}, {x:0.413,y:0.314,s:1.0,p:0}, {x:0.413,y:0.091,s:1.4,p:2}, {x:0.777,y:0.764,s:1.7,p:2}, {x:0.962,y:0.801,s:2.1,p:1}, {x:0.348,y:0.407,s:1.8,p:1}, {x:0.567,y:0.722,s:2.1,p:1}, {x:0.729,y:0.885,s:2.4,p:2}, {x:0.438,y:0.487,s:2.5,p:2}
-    ];
 
     init => {
         Palette.color-scheme = Theme.dark ? ColorScheme.dark : ColorScheme.light;
@@ -910,14 +896,9 @@ export component AppWindow inherits Window {
         running: root.started && !root.ready;
         triggered => { root.ready = true; }
     }
-    Timer {
-        interval: 4s;
-        running: Theme.dark;
-        triggered => { root.twinkle = Math.mod(root.twinkle + 1, 3); }
-    }
 
-    // ── Space background ──
-    Rectangle {
+    // Background glows, for the coloured backgrounds in Settings.
+    if Theme.glows: Rectangle {
         clip: true;
         Rectangle {
             width: root.width * 1.1;
@@ -932,16 +913,6 @@ export component AppWindow inherits Window {
             x: root.width * 0.55;
             y: -root.width * 0.5;
             background: @radial-gradient(circle, Theme.glow2 0%, transparent 62%);
-        }
-        for star in root.stars: Rectangle {
-            x: parent.width * star.x;
-            y: parent.height * star.y;
-            width: star.s * 1px;
-            height: star.s * 1px;
-            border-radius: star.s * 0.5px;
-            visible: Theme.dark;
-            background: #ffffff.with-alpha(Math.mod(star.p + root.twinkle, 3) == 0 ? 0.9 : Math.mod(star.p + root.twinkle, 3) == 1 ? 0.45 : 0.18);
-            animate background { duration: 900ms; easing: ease-in-out; }
         }
     }
 
@@ -1008,16 +979,15 @@ export component AppWindow inherits Window {
                         spacing: 2px;
                         Text {
                             text: "Download Fast";
-                            color: Theme.accent;
-                            font-size: 14px;
-                            font-weight: 700;
-                            letter-spacing: 0.5px;
+                            color: Theme.muted;
+                            font-size: 13px;
+                            font-weight: 500;
                         }
                         Text {
                             text: root.title-text;
                             color: Theme.text;
-                            font-size: 36px;
-                            font-weight: 800;
+                            font-size: 28px;
+                            font-weight: 600;
                             overflow: elide;
                         }
                     }
@@ -1037,19 +1007,18 @@ export component AppWindow inherits Window {
 
                     // ── Sidebar ──
                     Glass {
-                        width: 250px;
+                        width: 232px;
                         VerticalLayout {
-                            padding: 14px;
-                            padding-top: 16px;
-                            spacing: 10px;
+                            padding: 10px;
+                            padding-top: 14px;
+                            spacing: 6px;
                             HorizontalLayout {
                                 padding-left: 6px;
                                 padding-right: 6px;
                                 Text {
                                     text: "Library";
-                                    color: Theme.text;
-                                    font-size: 14px;
-                                    font-weight: 700;
+                                    color: Theme.faint;
+                                    font-size: 12px;
                                     horizontal-stretch: 1;
                                 }
                                 if root.stat-active != "0": HorizontalLayout {
@@ -1072,20 +1041,20 @@ export component AppWindow inherits Window {
                                     visible: root.nav-index >= 0;
                                     x: 0;
                                     width: parent.width;
-                                    height: 40px;
-                                    y: root.nav-index * 42px - (root.nav-heading-index >= 0 && root.nav-index > root.nav-heading-index ? 12px : 0px);
+                                    height: 34px;
+                                    // Rows are 34px with 2px between them; the heading is 4px shorter.
+                                    y: root.nav-index * 36px - (root.nav-heading-index >= 0 && root.nav-index > root.nav-heading-index ? 4px : 0px);
                                     animate y { duration: 150ms; easing: ease-out; }
-                                    border-radius: 10px;
+                                    border-radius: 8px;
                                     background: Theme.selected;
                                     border-width: 1px;
-                                    border-color: Theme.accent.with-alpha(0.28);
+                                    border-color: Theme.border-strong;
                                 }
                                 VerticalLayout {
                                     spacing: 2px;
                                     alignment: start;
                                     for item[i] in root.nav: NavRow {
                                         item: item;
-                                        total: root.total-count;
                                         active: i == root.nav-index;
                                         clicked => {
                                             root.filter = item.key;
@@ -1110,13 +1079,13 @@ export component AppWindow inherits Window {
                                 padding-left: 10px;
                                 padding-right: 12px;
                                 spacing: 14px;
-                                Rectangle { width: 34px; }
-                                Text { text: "NAME"; horizontal-stretch: 1; min-width: 140px; color: Theme.muted; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; vertical-alignment: center; }
-                                Text { text: "SIZE"; width: 140px; color: Theme.muted; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; vertical-alignment: center; }
-                                Text { text: "PROGRESS"; width: 160px; color: Theme.muted; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; vertical-alignment: center; }
-                                Text { text: "SPEED"; width: 90px; color: Theme.muted; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; vertical-alignment: center; }
-                                Text { text: "ETA"; width: 56px; color: Theme.muted; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; vertical-alignment: center; }
-                                Text { text: "STATUS"; width: 112px; color: Theme.muted; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; vertical-alignment: center; }
+                                Rectangle { width: 32px; }
+                                Text { text: "Name"; horizontal-stretch: 1; min-width: 140px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
+                                Text { text: "Size"; width: 140px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
+                                Text { text: "Progress"; width: 160px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
+                                Text { text: "Speed"; width: 90px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
+                                Text { text: "ETA"; width: 56px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
+                                Text { text: "Status"; width: 112px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
                             }
                             Rectangle { height: 1px; background: Theme.border; }
                             Rectangle {
@@ -1187,15 +1156,15 @@ export component AppWindow inherits Window {
                     VerticalLayout {
                         alignment: center;
                         Glass {
-                            height: 64px;
-                            border-radius: 20px;
+                            height: 58px;
+                            border-radius: 12px;
                             background: Theme.dock-bg;
                             border-color: Theme.dock-border;
                             animate background, border-color { duration: 300ms; }
                             width: dock.preferred-width;
                             dock := HorizontalLayout {
-                                padding: 10px;
-                                spacing: 6px;
+                                padding: 8px;
+                                spacing: 4px;
                                 DockBtn { icon: "add"; tip: "Add  (Ctrl+N)"; primary: true; clicked => { root.add-requested(); } }
                                 DockSep { }
                                 DockBtn {

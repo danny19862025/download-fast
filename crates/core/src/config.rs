@@ -66,7 +66,7 @@ impl Default for Config {
             sort_by_category: true,
             schedule: None,
             dark_mode: true,
-            background: "space".into(),
+            background: "ink".into(),
             dock_color: "glass".into(),
             frame_color: "match".into(),
             watch_clipboard: true,
