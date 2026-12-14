@@ -35,7 +35,7 @@ pub fn desktop_entry(exe: &Path) -> String {
 }
 
 #[cfg(windows)]
-const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 #[cfg(windows)]
 const RUN_VALUE: &str = "Download Fast";
 
@@ -44,12 +44,20 @@ fn autostart_file() -> Option<PathBuf> {
     dirs::config_dir().map(|d| d.join("autostart").join("downloadfast.desktop"))
 }
 
+/// Turn opening at sign-in on the first time an installed copy runs. Returns whether
+/// `cfg` changed and should be saved. A portable copy is left alone: its folder may move.
+pub fn apply_default(cfg: &mut downloadfast_core::Config, installed: bool) -> Result<bool> {
+    if cfg.autostart_defaulted || !installed {
+        return Ok(false);
+    }
+    set(true)?;
+    cfg.autostart_defaulted = true;
+    Ok(true)
+}
+
 pub fn is_enabled() -> bool {
     #[cfg(windows)]
-    return std::process::Command::new("reg")
-        .args(["query", RUN_KEY, "/v", RUN_VALUE])
-        .output()
-        .is_ok_and(|o| o.status.success());
+    return crate::winreg::has_value(RUN_KEY, RUN_VALUE);
     #[cfg(all(unix, not(target_os = "macos")))]
     return autostart_file().is_some_and(|f| f.exists());
     #[allow(unreachable_code)]
@@ -59,16 +67,10 @@ pub fn is_enabled() -> bool {
 pub fn set(enabled: bool) -> Result<()> {
     #[cfg(windows)]
     {
-        let args = if enabled {
-            let cmd = command_line(&window_exe()?);
-            vec!["add".to_string(), RUN_KEY.into(), "/v".into(), RUN_VALUE.into(), "/t".into(), "REG_SZ".into(), "/d".into(), cmd, "/f".into()]
+        if enabled {
+            crate::winreg::set_string(RUN_KEY, RUN_VALUE, &command_line(&window_exe()?))?;
         } else {
-            vec!["delete".to_string(), RUN_KEY.into(), "/v".into(), RUN_VALUE.into(), "/f".into()]
-        };
-        let out = std::process::Command::new("reg").args(&args).output()?;
-        // Deleting a value that isn't there is already the wanted state.
-        if !out.status.success() && (enabled || is_enabled()) {
-            bail!("could not change the Windows startup setting");
+            crate::winreg::delete_value(RUN_KEY, RUN_VALUE)?;
         }
         return Ok(());
     }
@@ -104,5 +106,18 @@ mod tests {
         let entry = desktop_entry(Path::new("/opt/Download Fast/downloadfast"));
         assert!(entry.contains("Exec=\"/opt/Download Fast/downloadfast\" gui --minimized\n"));
         assert!(entry.starts_with("[Desktop Entry]\n"));
+    }
+
+    #[test]
+    fn default_is_applied_once_and_only_to_installed_copies() {
+        // Neither case may touch the system: a portable copy, or a choice already made.
+        let mut portable = downloadfast_core::Config::default();
+        assert!(!apply_default(&mut portable, false).unwrap());
+        assert!(!portable.autostart_defaulted);
+        let mut decided = downloadfast_core::Config { autostart_defaulted: true, ..Default::default() };
+        assert!(!apply_default(&mut decided, true).unwrap());
+        // Settings saved before this option existed load as not yet defaulted.
+        let old: downloadfast_core::Config = serde_json::from_str(r#"{"dark_mode":true}"#).unwrap();
+        assert!(!old.autostart_defaulted);
     }
 }

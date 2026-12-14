@@ -56,6 +56,9 @@ pub struct Config {
     pub frame_color: String,
     /// Offer to download file links copied to the clipboard.
     pub watch_clipboard: bool,
+    /// Opening at sign-in has been turned on once, as the default for installed copies.
+    /// After that the person's own choice stands, through updates too.
+    pub autostart_defaulted: bool,
 }
 
 impl Default for Config {
@@ -73,6 +76,7 @@ impl Default for Config {
             dock_color: "glass".into(),
             frame_color: "match".into(),
             watch_clipboard: true,
+            autostart_defaulted: false,
         }
     }
 }

@@ -10,6 +10,8 @@ pub mod gui;
 pub mod host;
 pub mod spawn;
 pub mod view;
+#[cfg(windows)]
+pub mod winreg;
 
 use anyhow::Result;
 use clap::Parser;

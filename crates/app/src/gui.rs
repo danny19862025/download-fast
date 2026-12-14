@@ -409,7 +409,12 @@ pub fn run(minimized: bool) -> Result<i32> {
     }
 
     let store = Store::open(&paths::db_path()).with_context(|| format!("cannot open {}", paths::db_path().display()))?;
-    let cfg = Config::load(&store)?;
+    let mut cfg = Config::load(&store)?;
+    match autostart::apply_default(&mut cfg, crate::updates::is_installed_copy()) {
+        Ok(true) => cfg.save(&store)?,
+        Ok(false) => {}
+        Err(e) => eprintln!("Could not turn on opening at sign-in: {e:#}"),
+    }
     let m = Manager::new(store, cfg.clone())?;
     m.start();
 
