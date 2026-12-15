@@ -26,7 +26,8 @@ pub fn run() -> Result<i32> {
     let args = cli::Cli::parse();
     match args.cmd {
         // No command, or `gui`: open the window. It needs the main thread for its event loop.
-        None => return gui::run(false),
+        // Windows starts the Store package with no arguments at sign-in; it says so instead.
+        None => return gui::run(autostart::launched_at_sign_in()),
         Some(cli::Cmd::Gui { minimized }) => return gui::run(minimized),
         Some(_) => {}
     }

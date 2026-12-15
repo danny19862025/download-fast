@@ -1,30 +1,22 @@
 //! Open Download Fast, minimized, when the person signs in.
-//! Windows: a value in the per-user Run key. Linux: an XDG autostart entry.
-//! The system holds the setting, so the person can also turn it off there.
+//!
+//! Windows (Microsoft Store): a Store app can't use the Run key, so the package declares
+//! a start-up task (AppxManifest.xml, TaskId below), turned on by default. The window
+//! switches it through Windows' StartupTask API, and the person can also turn it off in
+//! Settings > Apps > Startup or Task Manager; Windows then keeps it off.
+//! Linux: an XDG autostart entry.
 
 use anyhow::{bail, Result};
-use std::path::{Path, PathBuf};
+use std::path::Path;
+#[cfg(all(unix, not(target_os = "macos")))]
+use std::path::PathBuf;
 
-/// The arguments the sign-in launch uses.
+/// The arguments a sign-in launch uses on Linux.
 pub const ARGS: &str = "gui --minimized";
 
-/// The window program next to this one: `downloadfastw.exe` on Windows, so no console opens.
-fn window_exe() -> Result<PathBuf> {
-    let exe = std::env::current_exe()?;
-    #[cfg(windows)]
-    {
-        let w = exe.with_file_name("downloadfastw.exe");
-        if w.exists() {
-            return Ok(w);
-        }
-    }
-    Ok(exe)
-}
-
-/// The command line Windows runs at sign-in.
-pub fn command_line(exe: &Path) -> String {
-    format!("\"{}\" {ARGS}", exe.display())
-}
+/// The start-up task's TaskId in AppxManifest.xml.
+#[cfg(windows)]
+pub const TASK_ID: &str = "DownloadFastAtSignIn";
 
 /// The XDG autostart file's contents.
 pub fn desktop_entry(exe: &Path) -> String {
@@ -35,29 +27,57 @@ pub fn desktop_entry(exe: &Path) -> String {
 }
 
 #[cfg(windows)]
-const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-#[cfg(windows)]
-const RUN_VALUE: &str = "Download Fast";
+mod store {
+    use anyhow::{bail, Result};
+    use windows::core::HSTRING;
+    use windows::ApplicationModel::Activation::ActivationKind;
+    use windows::ApplicationModel::{AppInstance, StartupTask, StartupTaskState};
+
+    fn task() -> windows::core::Result<StartupTask> {
+        StartupTask::GetAsync(&HSTRING::from(super::TASK_ID))?.join()
+    }
+
+    fn on(state: StartupTaskState) -> bool {
+        state == StartupTaskState::Enabled || state == StartupTaskState::EnabledByPolicy
+    }
+
+    /// Off outside the package (a developer build has no start-up task).
+    pub fn is_enabled() -> bool {
+        task().and_then(|t| t.State()).is_ok_and(on)
+    }
+
+    pub fn set(enabled: bool) -> Result<()> {
+        let task = task().map_err(|e| anyhow::anyhow!("Windows start-up isn't available here ({e})"))?;
+        if !enabled {
+            task.Disable()?;
+            return Ok(());
+        }
+        let state = task.RequestEnableAsync()?.join()?;
+        if on(state) {
+            return Ok(());
+        }
+        if state == StartupTaskState::DisabledByUser {
+            bail!("Windows has Download Fast's start-up turned off. Turn it on in Windows Settings > Apps > Startup.");
+        }
+        bail!("Windows didn't allow Download Fast to start at sign-in ({state:?}).")
+    }
+
+    /// Did Windows start this copy from the start-up task?
+    pub fn launched_at_sign_in() -> bool {
+        AppInstance::GetActivatedEventArgs()
+            .and_then(|a| a.Kind())
+            .is_ok_and(|k| k == ActivationKind::StartupTask)
+    }
+}
 
 #[cfg(all(unix, not(target_os = "macos")))]
 fn autostart_file() -> Option<PathBuf> {
     dirs::config_dir().map(|d| d.join("autostart").join("downloadfast.desktop"))
 }
 
-/// Turn opening at sign-in on the first time an installed copy runs. Returns whether
-/// `cfg` changed and should be saved. A portable copy is left alone: its folder may move.
-pub fn apply_default(cfg: &mut downloadfast_core::Config, installed: bool) -> Result<bool> {
-    if cfg.autostart_defaulted || !installed {
-        return Ok(false);
-    }
-    set(true)?;
-    cfg.autostart_defaulted = true;
-    Ok(true)
-}
-
 pub fn is_enabled() -> bool {
     #[cfg(windows)]
-    return crate::winreg::has_value(RUN_KEY, RUN_VALUE);
+    return store::is_enabled();
     #[cfg(all(unix, not(target_os = "macos")))]
     return autostart_file().is_some_and(|f| f.exists());
     #[allow(unreachable_code)]
@@ -66,20 +86,13 @@ pub fn is_enabled() -> bool {
 
 pub fn set(enabled: bool) -> Result<()> {
     #[cfg(windows)]
-    {
-        if enabled {
-            crate::winreg::set_string(RUN_KEY, RUN_VALUE, &command_line(&window_exe()?))?;
-        } else {
-            crate::winreg::delete_value(RUN_KEY, RUN_VALUE)?;
-        }
-        return Ok(());
-    }
+    return store::set(enabled);
     #[cfg(all(unix, not(target_os = "macos")))]
     {
         let Some(file) = autostart_file() else { bail!("no config folder to put the autostart entry in") };
         if enabled {
             std::fs::create_dir_all(file.parent().expect("autostart file has a folder"))?;
-            std::fs::write(&file, desktop_entry(&window_exe()?))?;
+            std::fs::write(&file, desktop_entry(&std::env::current_exe()?))?;
         } else if file.exists() {
             std::fs::remove_file(&file)?;
         }
@@ -92,32 +105,31 @@ pub fn set(enabled: bool) -> Result<()> {
     }
 }
 
+/// Windows started this copy at sign-in, so the window should start minimized.
+pub fn launched_at_sign_in() -> bool {
+    #[cfg(windows)]
+    return store::launched_at_sign_in();
+    #[allow(unreachable_code)]
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn launch_lines_quote_the_path() {
-        let exe = Path::new(r"C:\Users\Ann Lee\AppData\Local\Programs\Download Fast\downloadfastw.exe");
-        assert_eq!(
-            command_line(exe),
-            r#""C:\Users\Ann Lee\AppData\Local\Programs\Download Fast\downloadfastw.exe" gui --minimized"#
-        );
+    fn autostart_entry_quotes_the_path() {
         let entry = desktop_entry(Path::new("/opt/Download Fast/downloadfast"));
         assert!(entry.contains("Exec=\"/opt/Download Fast/downloadfast\" gui --minimized\n"));
         assert!(entry.starts_with("[Desktop Entry]\n"));
     }
 
+    #[cfg(windows)]
     #[test]
-    fn default_is_applied_once_and_only_to_installed_copies() {
-        // Neither case may touch the system: a portable copy, or a choice already made.
-        let mut portable = downloadfast_core::Config::default();
-        assert!(!apply_default(&mut portable, false).unwrap());
-        assert!(!portable.autostart_defaulted);
-        let mut decided = downloadfast_core::Config { autostart_defaulted: true, ..Default::default() };
-        assert!(!apply_default(&mut decided, true).unwrap());
-        // Settings saved before this option existed load as not yet defaulted.
-        let old: downloadfast_core::Config = serde_json::from_str(r#"{"dark_mode":true}"#).unwrap();
-        assert!(!old.autostart_defaulted);
+    fn outside_the_package_start_up_is_off() {
+        // A test run has no package identity, so there is no start-up task to read.
+        assert!(!is_enabled());
+        assert!(!launched_at_sign_in());
+        assert!(set(true).is_err());
     }
 }

@@ -59,6 +59,12 @@
             <desktop:ExecutionAlias Alias="downloadfast.exe" />
           </uap3:AppExecutionAlias>
         </uap3:Extension>
+        <!-- Opens Download Fast (minimized) at sign-in; on by default. The person can turn it
+             off in Download Fast's Settings or Windows Settings > Apps > Startup.
+             TaskId must match TASK_ID in crates/app/src/autostart.rs. -->
+        <desktop:Extension Category="windows.startupTask" Executable="downloadfastw.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="DownloadFastAtSignIn" Enabled="true" DisplayName="Download Fast" />
+        </desktop:Extension>
       </Extensions>
     </Application>
   </Applications>

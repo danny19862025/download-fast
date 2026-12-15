@@ -41,6 +41,16 @@ To redraw the logo assets (`Assets\`) after changing `packaging\downloadfast.svg
 
 About now shows only the name, version, MIT licence, the privacy policy and the issues page.
 
+## Opening at sign-in
+
+The installer version adds itself to the per-user Run key. A Store app can't, so the package
+declares a start-up task instead (`windows.startupTask`, TaskId `DownloadFastAtSignIn`, matching
+`TASK_ID` in `crates/app/src/autostart.rs`). It is on by default: Windows turns it on the first
+time Download Fast runs. Settings > *Open Download Fast when I sign in* switches it through the
+`StartupTask` API, and the person can also turn it off in Windows Settings > Apps > Startup;
+Windows then keeps it off until they turn it back on there. When Windows starts the app this way
+(`ActivationKind::StartupTask`), the window opens minimized.
+
 ## Browser extension (native messaging): what breaks in MSIX
 
 The extension talks to the program through native messaging. On Windows, the browser finds the program by reading a registry key under `HKCU\Software\…\NativeMessagingHosts\app.downloadfast.host`, which points to a JSON manifest file, which gives the path of the program to start. Inside an MSIX package, each of those three steps fails:

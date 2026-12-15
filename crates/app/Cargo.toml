@@ -32,6 +32,10 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 dirs = "5"
 serde = { version = "1", features = ["derive"] }
 
+[target.'cfg(windows)'.dependencies]
+# The Store package's start-up task (StartupTask) and how this copy was started (AppInstance).
+windows = { version = "0.62", features = ["ApplicationModel", "ApplicationModel_Activation", "Foundation"] }
+
 [build-dependencies]
 slint-build = "1.19"
 winresource = "0.1"
