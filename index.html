@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="site-header" id="site-header">
@@ -73,13 +73,22 @@
         <p class="hero-lead">A native Rust and Slint download manager for Windows and Linux. Splits files across up to 32 parallel connections, saves state every second to SQLite, verifies SHA-256 digests, and connects to Firefox, Edge, and Chrome.</p>
 
         <div class="hero-ctas">
-          <a class="btn btn-primary btn-lg" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe">
+          <a class="btn btn-primary btn-lg" href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">
+            <svg class="icon-ms" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <rect x="1" y="1" width="6.2" height="6.2" rx="0.5"/>
+              <rect x="8.8" y="1" width="6.2" height="6.2" rx="0.5"/>
+              <rect x="1" y="8.8" width="6.2" height="6.2" rx="0.5"/>
+              <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.5"/>
+            </svg>
+            Microsoft Store
+          </a>
+          <a class="btn btn-secondary btn-lg" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe" download>
             <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
               <path d="M12 4v11"/>
               <path d="m7.5 10.5 4.5 4.5 4.5-4.5"/>
               <path d="M5 19h14"/>
             </svg>
-            Download for Windows
+            Download Windows (.exe)
           </a>
           <a class="btn btn-secondary btn-lg" href="#linux-install">
             <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -93,7 +102,7 @@
         <div class="hero-meta">
           <span class="mono">v0.1.4</span>
           <span class="meta-sep" aria-hidden="true">/</span>
-          <a href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">Microsoft Store</a>
+          <a href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-windows-x64-portable.zip" download>Portable (.zip)</a>
           <span class="meta-sep" aria-hidden="true">/</span>
           <a href="#browser">Browser extensions</a>
           <span class="meta-sep" aria-hidden="true">/</span>
@@ -626,9 +635,24 @@
             <p class="panel-desc">Installs per-user with no admin rights (or for all users if selected), adds <code>downloadfast</code> to PATH, and registers Firefox, Edge, Chrome, and Brave automatically.</p>
           </div>
           <div class="panel-ctas">
-            <a class="btn btn-primary btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe">Installer (.exe)</a>
-            <a class="btn btn-secondary btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-windows-x64-portable.zip">Portable (.zip)</a>
-            <a class="btn btn-secondary btn-sm" href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">Microsoft Store</a>
+            <a class="btn btn-primary btn-sm" href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">
+              <svg class="icon-ms" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                <rect x="1" y="1" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="8.8" y="1" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="1" y="8.8" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.5"/>
+              </svg>
+              Microsoft Store
+            </a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe" download>
+              <svg class="icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                <path d="M12 4v11"/>
+                <path d="m7.5 10.5 4.5 4.5 4.5-4.5"/>
+                <path d="M5 19h14"/>
+              </svg>
+              Download installer (.exe)
+            </a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-windows-x64-portable.zip" download>Portable (.zip)</a>
           </div>
         </div>
 
@@ -970,15 +994,23 @@ sed "s|^Exec=downloadfast|Exec=$HOME/.local/bin/downloadfast|" packaging/downloa
 
         <div class="final-actions-col">
           <div class="final-ctas">
-            <a class="btn btn-primary btn-lg" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe">
+            <a class="btn btn-primary btn-lg" href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">
+              <svg class="icon-ms" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <rect x="1" y="1" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="8.8" y="1" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="1" y="8.8" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.5"/>
+              </svg>
+              Microsoft Store
+            </a>
+            <a class="btn btn-secondary btn-lg" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe" download>
               <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                 <path d="M12 4v11"/>
                 <path d="m7.5 10.5 4.5 4.5 4.5-4.5"/>
                 <path d="M5 19h14"/>
               </svg>
-              Download for Windows
+              Download Windows (.exe)
             </a>
-            <a class="btn btn-secondary btn-lg" href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">Microsoft Store</a>
           </div>
           <div class="final-links">
             <a href="https://github.com/danny19862025/download-fast/releases/latest" target="_blank" rel="noopener">Portable ZIP &amp; Releases</a>

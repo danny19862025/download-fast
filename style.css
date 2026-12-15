@@ -123,6 +123,11 @@ i {
   flex-shrink: 0;
 }
 
+.icon-ms {
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
 code {
   font-family: var(--mono);
   font-size: 0.85em;
@@ -404,7 +409,7 @@ kbd {
 }
 
 .hero-copy {
-  max-width: 640px;
+  max-width: 680px;
   padding-bottom: 48px;
   animation: heroEnter 400ms var(--ease) both;
 }
