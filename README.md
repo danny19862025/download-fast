@@ -32,7 +32,14 @@ A fast, polite, open-source download manager for **Windows** and **Linux**, writ
   <a href="PRIVACY.md"><strong>🔒 Privacy</strong></a>
 </p>
 
-![Download Fast Window](docs/screenshot.png)
+![Download Fast window, dark theme](docs/screenshot.png)
+
+<details>
+<summary>Light theme</summary>
+
+![Download Fast window, light theme](docs/screenshot-light.png)
+
+</details>
 
 </div>
 
