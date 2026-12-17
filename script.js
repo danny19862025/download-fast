@@ -178,7 +178,7 @@
     const maxV = Math.ceil(peak / 20) * 20;
 
     // Quiet muted horizontal grid + mono Y-axis labels
-    sCtx.font = '400 11px "IBM Plex Mono", ui-monospace, monospace';
+    sCtx.font = '400 11px "JetBrains Mono", ui-monospace, monospace';
     sCtx.fillStyle = "#7e879c";
     sCtx.textAlign = "right";
     sCtx.textBaseline = "middle";

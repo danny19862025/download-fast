@@ -1,7 +1,7 @@
 /* Download Fast — Redesigned static stylesheet
  * Ink-dark neutral ramp matched to the hero scene (#0b0e15),
  * single signal-teal accent (#2dd4bf), 4px spacing grid,
- * IBM Plex Sans + IBM Plex Mono, and quiet purposeful motion.
+ * Source Serif 4 headings, Inter body, JetBrains Mono code (matching Toolshelf), and quiet purposeful motion.
  */
 
 :root {
@@ -32,8 +32,9 @@
   --r-lg: 12px;
   --r-xl: 16px;
 
-  --sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --serif: "Source Serif 4", Georgia, serif;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --t-fast: 150ms;
@@ -429,11 +430,11 @@ kbd {
 .hero-title {
   position: relative;
   margin: 0 0 24px;
-  font-family: var(--mono);
-  font-size: clamp(1.5rem, 6.4vw, 3.25rem);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+  font-family: var(--serif);
+  font-size: clamp(1.875rem, 7.6vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
   color: var(--text);
 }
 
@@ -449,9 +450,9 @@ kbd {
 
 .caret {
   display: inline-block;
-  width: 0.55em;
-  height: 0.92em;
-  margin-left: 0.06em;
+  width: 0.07em;
+  height: 0.9em;
+  margin-left: 0.05em;
   vertical-align: -0.1em;
   background: var(--accent);
   transition: opacity var(--t-med) var(--ease);
@@ -480,9 +481,9 @@ kbd {
 .mark svg {
   position: absolute;
   left: -2%;
-  bottom: -14%;
+  bottom: 4%;
   width: 104%;
-  height: 22%;
+  height: 14%;
   overflow: visible;
   pointer-events: none;
 }
@@ -1043,11 +1044,11 @@ kbd {
 
 .section-head h2 {
   margin: 0 0 12px;
-  font-family: var(--mono);
-  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
-  font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.03em;
+  font-family: var(--serif);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   color: var(--text);
 }
 
@@ -2201,11 +2202,11 @@ kbd {
 
 .final-copy h2 {
   margin: 0 0 12px;
-  font-family: var(--mono);
-  font-size: clamp(1.5rem, 2.4vw, 1.875rem);
-  font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.03em;
+  font-family: var(--serif);
+  font-size: clamp(1.75rem, 2.6vw, 2rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 
 .final-note {
