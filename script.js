@@ -21,12 +21,18 @@
   // line break, like chunks landing over several connections. A hidden copy
   // keeps its space so nothing below moves; screen readers get the full text.
   const title = $("#hero-title");
+  if (title && still) $$(".mark", title).forEach((m) => m.classList.add("drawn"));
   if (title && !still) {
     const lines = title.innerHTML.split(/<br\s*\/?>/i).map((l) => l.trim());
-    const full = lines.join("\n");
+    const plain = (html) => {
+      const d = document.createElement("div");
+      d.innerHTML = html;
+      return d.textContent;
+    };
+    const full = lines.map(plain).join("\n");
     const spoken = document.createElement("span");
     spoken.className = "sr-only";
-    spoken.textContent = lines.join(" ");
+    spoken.textContent = lines.map(plain).join(" ");
     const ghost = document.createElement("span");
     ghost.className = "type-ghost";
     ghost.setAttribute("aria-hidden", "true");
@@ -55,6 +61,12 @@
         const last = full[shown - 1];
         setTimeout(tick, last === "," || last === "\n" ? 280 : 38 + Math.random() * 48);
       } else {
+        // Swap in the marked-up text so the underline can draw under "downloads".
+        live.innerHTML = lines.join("<br>");
+        live.append(caret);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => $$(".mark", live).forEach((m) => m.classList.add("drawn"))),
+        );
         caret.classList.add("settle");
         caret.addEventListener("animationend", () => caret.classList.add("gone"), { once: true });
       }
