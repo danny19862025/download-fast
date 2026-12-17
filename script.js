@@ -16,6 +16,53 @@
     }).observe(el);
   }
 
+  // ── 0. Writing headline ──────────────────────────────────
+  // The headline types itself in short bursts, pausing at the comma and the
+  // line break, like chunks landing over several connections. A hidden copy
+  // keeps its space so nothing below moves; screen readers get the full text.
+  const title = $("#hero-title");
+  if (title && !still) {
+    const lines = title.innerHTML.split(/<br\s*\/?>/i).map((l) => l.trim());
+    const full = lines.join("\n");
+    const spoken = document.createElement("span");
+    spoken.className = "sr-only";
+    spoken.textContent = lines.join(" ");
+    const ghost = document.createElement("span");
+    ghost.className = "type-ghost";
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.innerHTML = lines.join("<br>");
+    const live = document.createElement("span");
+    live.className = "type-live";
+    live.setAttribute("aria-hidden", "true");
+    const caret = document.createElement("span");
+    caret.className = "caret";
+    title.replaceChildren(spoken, ghost, live);
+
+    let shown = 0;
+    const render = () => {
+      const parts = full.slice(0, shown).split("\n");
+      const nodes = [];
+      parts.forEach((part, k) => {
+        if (k) nodes.push(document.createElement("br"));
+        nodes.push(document.createTextNode(part));
+      });
+      live.replaceChildren(...nodes, caret);
+    };
+    const tick = () => {
+      shown = Math.min(full.length, shown + 1 + Math.floor(Math.random() * 3));
+      render();
+      if (shown < full.length) {
+        const last = full[shown - 1];
+        setTimeout(tick, last === "," || last === "\n" ? 280 : 38 + Math.random() * 48);
+      } else {
+        caret.classList.add("settle");
+        caret.addEventListener("animationend", () => caret.classList.add("gone"), { once: true });
+      }
+    };
+    render();
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(tick, 320));
+  }
+
   // ── 1. Mobile Navigation ─────────────────────────────────
   const navLinks = $("#nav-links");
   const navToggle = $("#nav-toggle");
