@@ -652,24 +652,40 @@
   renderCli("get");
 })();
 
-// Hero Windows download: the fire button lights, then starts the installer download and goes
-// out again so it can be pressed a second time. Without its script it acts as a plain link.
+// Hero fire buttons: each lights, then goes where its data-href points and goes out again so
+// it can be pressed a second time. A "#section" scrolls the page, data-new-tab opens a new tab,
+// anything else (the installer) loads in place. Without the flame script they act as plain links.
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!window.FireButton) {
-    for (const el of document.querySelectorAll(".fb[data-href]")) {
-      el.addEventListener("click", () => { location.href = el.dataset.href; });
+
+  function follow(el) {
+    const href = el.dataset.href;
+    if (href.startsWith("#")) {
+      const target = document.querySelector(href);
+      if (target) target.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+      history.replaceState(null, "", href);
+    } else if ("newTab" in el.dataset) {
+      // Allowed while the click still counts as recent; if the browser blocks it, open here instead.
+      const tab = window.open(href, "_blank");
+      if (tab) tab.opener = null;
+      else location.href = href;
+    } else {
+      location.href = href;
     }
+  }
+
+  if (!window.FireButton) {
+    for (const el of document.querySelectorAll(".fb[data-href]")) el.addEventListener("click", () => follow(el));
     return;
   }
   for (const b of window.FireButton.upgradeAll()) {
-    const href = b.el.dataset.href;
+    if (!b.el.dataset.href) continue;
     let pending = 0;
     b.el.addEventListener("firebutton:change", (e) => {
-      if (!e.detail.on || !href) return;
+      if (!e.detail.on) return;
       clearTimeout(pending);
       pending = setTimeout(() => {
-        location.href = href;
+        follow(b.el);
         setTimeout(() => b.set(false), 2600);
       }, still ? 0 : 650);
     });

@@ -2633,3 +2633,13 @@ kbd {
   .hero-ctas .fb { width: 100%; }
   .hero-ctas .fb .fb-body { justify-content: center; }
 }
+
+/* The Microsoft Store fire button keeps the primary button's white face until it is lit. */
+.fb-primary { color: var(--bg); }
+.fb-primary:not([aria-pressed="true"]) .fb-body {
+  background-color: var(--text);
+  border-color: var(--text);
+  box-shadow: none;
+}
+.fb-primary:not([aria-pressed="true"]):hover .fb-body { background-color: #ffffff; border-color: #ffffff; }
+.fb-primary .fb-socket { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(11, 14, 21, 0.25); }
