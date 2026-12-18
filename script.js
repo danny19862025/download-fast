@@ -651,3 +651,27 @@
 
   renderCli("get");
 })();
+
+// Hero Windows download: the fire button lights, then starts the installer download and goes
+// out again so it can be pressed a second time. Without its script it acts as a plain link.
+(() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!window.FireButton) {
+    for (const el of document.querySelectorAll(".fb[data-href]")) {
+      el.addEventListener("click", () => { location.href = el.dataset.href; });
+    }
+    return;
+  }
+  for (const b of window.FireButton.upgradeAll()) {
+    const href = b.el.dataset.href;
+    let pending = 0;
+    b.el.addEventListener("firebutton:change", (e) => {
+      if (!e.detail.on || !href) return;
+      clearTimeout(pending);
+      pending = setTimeout(() => {
+        location.href = href;
+        setTimeout(() => b.set(false), 2600);
+      }, still ? 0 : 650);
+    });
+  }
+})();

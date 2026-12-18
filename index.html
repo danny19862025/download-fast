@@ -12,7 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
+<noscript><style>.fb { display: none; }</style></noscript>
 </head>
 <body>
 <header class="site-header" id="site-header">
@@ -82,14 +83,8 @@
             </svg>
             Microsoft Store
           </a>
-          <a class="btn btn-secondary btn-lg" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe" download>
-            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <path d="M12 4v11"/>
-              <path d="m7.5 10.5 4.5 4.5 4.5-4.5"/>
-              <path d="M5 19h14"/>
-            </svg>
-            Download Windows (.exe)
-          </a>
+          <button class="fb" type="button" data-off="Download Windows (.exe)" data-on="Starting download" data-href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe">Download Windows (.exe)</button>
+          <noscript><a class="btn btn-secondary btn-lg" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe" download>Download Windows (.exe)</a></noscript>
           <a class="btn btn-secondary btn-lg" href="#linux-install">
             <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
               <polyline points="4 17 10 11 4 5"/>
@@ -1041,6 +1036,7 @@ sed "s|^Exec=downloadfast|Exec=$HOME/.local/bin/downloadfast|" packaging/downloa
   </div>
 </footer>
 
-<script src="script.js?v=12"></script>
+<script src="fire-button.js?v=1"></script>
+<script src="script.js?v=13"></script>
 </body>
 </html>
