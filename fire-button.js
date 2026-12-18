@@ -5,6 +5,7 @@
   sound and decorative glow were removed.
 
   Markup: <button class="fb" type="button" data-off="..." data-on="..."></button>
+  An optional child marked data-fb-icon (for example an <svg>) is shown between the flame and the label.
   Events: "firebutton:change" (detail.on), "firebutton:supercharge".
   Tap toggles; holding past 250 ms charges a ring, and a full 900 ms charge supercharges.
   The flame colours come from --flame-1..4 on :root and must be 6-digit hex.
@@ -274,6 +275,8 @@
     constructor(el) {
       this.el = el;
       this.seed = ++seedN;
+      // An element marked data-fb-icon in the markup is kept and shown before the label.
+      const icon = el.querySelector("[data-fb-icon]");
       el.innerHTML = `
         <span class="fb-wave" aria-hidden="true"></span>
         <span class="fb-body">
@@ -291,6 +294,7 @@
       new ResizeObserver(([e]) => { this.socketW = e.contentRect.width; }).observe(this.socket);
       this.canvas = $(".fb-flame", el);
       this.ctx = this.canvas.getContext("2d");
+      if (icon) $(".fb-label", el).before(icon);
       this.lblOff = $(".fb-label-off", el);
       this.lblOn = $(".fb-label-on", el);
       this.lblOff.textContent = el.dataset.off || "Start";
