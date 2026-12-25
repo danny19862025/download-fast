@@ -260,3 +260,4 @@
 260 | 8 streams finished · 1 stream at 24%
 261 | Copied
 262 | Select and copy
+= | Gentoo

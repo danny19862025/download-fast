@@ -685,6 +685,7 @@
           <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="fedora">Fedora / Nobara / RHEL</button>
           <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="arch">Arch / EndeavourOS / CachyOS / Manjaro</button>
           <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="opensuse">openSUSE</button>
+          <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="gentoo">Gentoo</button>
           <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="alpine">Alpine Linux</button>
           <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="void">Void Linux</button>
           <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="source">توسعه‌دهندگان</button>
@@ -721,6 +722,14 @@ sudo apt install -y build-essential pkg-config git curl libfontconfig1-dev libxk
               <div class="code-bar"><span>openSUSE Tumbleweed و Leap</span><button type="button" class="copy-btn" data-copy>کپی</button></div>
               <pre><code>sudo zypper install -y gcc pkg-config git curl fontconfig-devel libxkbcommon-devel \
   libXcursor-devel libXrandr-devel libXi-devel Mesa-libGL-devel</code></pre>
+            </div>
+          </div>
+
+          <div class="distro-panel" role="tabpanel" data-distro-panel="gentoo">
+            <div class="code-block">
+              <div class="code-bar"><span>Gentoo</span><button type="button" class="copy-btn" data-copy>کپی</button></div>
+              <pre><code>sudo emerge --ask --noreplace virtual/pkgconfig dev-vcs/git net-misc/curl media-libs/fontconfig x11-libs/libxkbcommon \
+  x11-libs/libXcursor x11-libs/libXrandr x11-libs/libXi media-libs/mesa</code></pre>
             </div>
           </div>
 
