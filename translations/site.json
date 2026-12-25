@@ -1,0 +1,14 @@
+{
+  "url": "https://danny19862025.github.io/download-fast/",
+  "root": ".",
+  "pages": [
+    "index.html"
+  ],
+  "scripts": [
+    "script.js"
+  ],
+  "attributes": [
+    "data-on",
+    "data-off"
+  ]
+}

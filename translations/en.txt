@@ -1,0 +1,262 @@
+1 | Download Fast — Multi-Stream Download Manager for Windows & Linux
+2 | Download Fast is a native Rust and Slint download manager for Windows and Linux. Splits files across up to 32 parallel connections with crash-proof SQLite resume, mirror failover, SHA-256 verification, full CLI, and browser extensions for Firefox, Edge, and Chrome.
+3 | Download Fast — Multi-Stream Download Manager
+4 | Native Rust and Slint download manager with up to 32 parallel connections, SQLite resume, mirror failover, SHA-256 checks, CLI, and Firefox, Edge, and Chrome extensions.
+= | Download Fast
+6 | Download Fast home
+7 | Features
+8 | Extensions
+= | CLI
+= | Windows
+= | Linux
+12 | More apps
+13 | Primary navigation
+= | GitHub
+15 | Download
+16 | Toggle menu
+17 | Multi-stream <1>downloads<2/></1>,<3/>resumed to the byte
+18 | A native Rust and Slint download manager for Windows and Linux. Splits files across up to 32 parallel connections, saves state every second to SQLite, verifies SHA-256 digests, and connects to Firefox, Edge, and Chrome.
+= | <1/>Microsoft Store
+= | Microsoft Store
+21 | Opening the Store
+22 | Download Windows (.exe)
+23 | Starting download
+24 | Linux install guide
+25 | Going to Linux
+26 | Portable (.zip)
+27 | Browser extensions
+28 | MIT license, zero telemetry
+29 | Live engine
+30 | Downloads view
+31 | Add & mirrors
+32 | Product preview views
+= | v0.1.4 · Rust + Slint
+34 | Download Fast desktop window showing active multi-connection downloads, Library sidebar, live speed stats, and bottom dock
+35 | Download Fast Add downloads dialog with mirror failover toggle, connections count, automatic folder sorting, and SHA-256 verification
+36 | <1>Ctrl+N</1> Add links
+37 | <1>Space</1> Pause or resume
+38 | <1>Del</1> Remove
+39 | <1>Double-click</1> Open finished file
+40 | Max parallel streams per file with dynamic segment stealing
+41 | SQLite and <1>.part</1> checkpoint interval for resume
+42 | Per-host connection cap with HTTP 429 and 503 backoff
+43 | Telemetry, analytics, ads, or cookies collected
+44 | Key capabilities
+45 | Core engine
+46 | Built in Rust for predictable transfers
+47 | Native Slint desktop interface with no Electron runtime, no adware, and local SQLite state you can inspect.
+48 | Dynamic segment stealing
+49 | Splits one file across up to 32 parallel streams
+50 | Replay
+51 | When any connection finishes its byte range, it splits the largest remaining range in half so no stream sits idle while one slow thread drags out the tail.
+52 | Single stream
+53 | 1 connection
+54 | 8 connections
+55 | Running comparison
+56 | Servers without range headers fall back to 1 connection
+57 | SQLite and .part persistence
+58 | Pause, quit, or reboot without losing progress
+59 | Every active segment flushes its byte offset every second to <1>downloadfast.db</1> alongside <2><name>.part</2>.
+60 | Checkpoint written · 842.6 MiB
+61 | Reboot or network drop
+62 | 0 B lost
+63 | Resumed across 8 streams
+64 | Active
+65 | Mirrors and integrity
+66 | Automatic mirror failover and SHA-256 checks
+67 | Attach multiple mirror links to the same file. Stalled or mismatched-size mirrors are rejected automatically, and completed files verify against your SHA-256 digest.
+= | mirror-eu.example.org
+69 | Stalled, skipped
+= | mirror-us.example.org
+= | SHA-256
+= | e3b0c442...98fc1c14
+73 | Verified
+74 | Queue, limits, and sorting
+75 | Typed folders and scheduled transfer windows
+76 | Files sort cleanly into seven typed folders without overwriting existing files. Set a global speed cap or limit transfers to a daily window such as <1>23:00–07:00</1>.
+77 | Video
+78 | Music
+79 | Archives
+80 | Documents
+81 | Programs
+82 | Images
+83 | Other
+84 | Auto-sorted folder categories
+85 | Active window 23:00–07:00
+86 | Cap 2 MiB/s
+87 | Queue 2 concurrent
+88 | Never overwrites
+89 | Native appearance
+90 | Six built-in themes with Windows 11 frame match
+91 | Adjust the app background, dock surface, dark or light mode, and Windows 11 title bar frame inside Download Fast. Select a swatch to preview the desktop palette.
+= | <1/>Space
+= | <1/>Midnight
+= | <1/>Ocean
+= | <1/>Plum
+= | <1/>Ember
+= | <1/>Forest
+98 | Preview native app themes
+99 | Server etiquette and privacy
+100 | Polite to hosts and local by default
+101 | Honors HTTP <1>429</1> and <2>503</2> <3>Retry-After</3> headers, caps at 8 connections per host, and keeps all IPC on <4>127.0.0.1</4> with a per-user token in <5>ipc.json</5>. Plain HTTP and HTTPS only.
+102 | Local IPC binding
+= | 127.0.0.1 + token
+104 | Accounts, analytics, and telemetry
+105 | None
+106 | Policy documentation
+107 | Read privacy policy
+108 | Browser integration
+109 | Extensions for Firefox, Edge, and Chrome
+110 | Send downloads from your browser to Download Fast over local-only Native Messaging, or copy any file link on Windows to catch it automatically.
+= | Mozilla Firefox
+112 | Firefox Add-ons (AMO) · Firefox 128+
+113 | Add to Firefox
+= | Microsoft Edge
+115 | Microsoft Edge Add-ons Store
+116 | Get for Edge
+117 | Chrome and Brave
+118 | Chrome Web Store · Chrome, Brave, and Chromium
+119 | Add to Chrome
+120 | Set up in Mozilla Firefox
+121 | Install Download Fast on Windows or Linux. On the portable ZIP or Linux, run <1>downloadfast setup-browser</1> once. From the Microsoft Store, there is nothing to configure — keep Download Fast open.
+122 | Open the <1>Firefox Add-ons page</1> and choose <2>Add to Firefox</2>, then <3>Add</3>.
+123 | Start any download, or right-click a link, video, or audio item and choose <1>Save with Download Fast</1>.
+124 | Set up in Microsoft Edge
+125 | Install Download Fast, then close and reopen Edge. Choose <1>Turn on extension</1> when prompted.
+126 | Or install directly from <1>Microsoft Edge Add-ons</1> via <2>Get</2>, then <3>Add extension</3>.
+127 | Set up in Chrome or Brave
+128 | Install Download Fast, then close and reopen Chrome or Brave. On Windows, choose <1>Enable extension</1> when Chrome shows New extension added.
+129 | Or install directly from the <1>Chrome Web Store</1> via <2>Add to Chrome</2>. Brave and other Chromium browsers use the same page.
+130 | All three store pages are also available from the <1>Extensions</1> button inside Download Fast.
+131 | Without an extension on Windows, right-click any file link and choose <1>Copy link</1> — Download Fast catches it automatically.
+132 | Troubleshooting and privacy notes
+133 | Click the Download Fast toolbar button to focus or launch the desktop window.
+134 | Private windows, files below your minimum size, and skipped sites stay in the browser. Download Fast never reads browser cookies, so add login-gated sites to the skip list.
+135 | Run <1>downloadfast setup-browser</1> (or reinstall on Windows) to repair native messaging.
+136 | Microsoft Store version: make sure Download Fast is open, then choose <1>Check again</1> in the extension settings.
+= | downloads.example.org/releases/
+= | Local IPC
+= | photo-editor-3.2-setup.exe
+= | 248 MiB
+= | Open link in new tab
+= | Copy link address
+= | Save with Download Fast
+= | Handed to Download Fast
+= | photo-editor-3.2-setup.exe · 8 streams
+= | Queued
+147 | Browser right-click handoff preview
+148 | Command line
+149 | Scriptable CLI sharing live GUI state
+150 | Start downloads, attach mirrors and SHA-256 digests, schedule overnight limits, or run headless as a daemon over the same database.
+151 | Quick get
+152 | Mirrors + SHA-256
+153 | Queue & schedule
+154 | Daemon & bridge
+155 | CLI examples
+156 | Copy command
+157 | Installation
+158 | Install on Windows or build on Linux
+159 | Download the Windows installer or Microsoft Store package right away, or build from source on Linux in five steps.
+160 | Windows 10 and 11 (x64)
+161 | Installs per-user with no admin rights (or for all users if selected), adds <1>downloadfast</1> to PATH, and registers Firefox, Edge, Chrome, and Brave automatically.
+= | <1/> Microsoft Store
+163 | <1/> Download installer (.exe)
+164 | Portable ZIP — connect browser extensions and launch GUI (PowerShell)
+165 | Copy
+166 | Windows SmartScreen note: the standalone installer is not code-signed yet — choose <1>More info</1>, then <2>Run anyway</2>.
+167 | <1>Microsoft Store:</1> <2>get Download Fast from the Microsoft Store</2> for a signed install kept up to date by the Store. Browser extensions work with no extra setup while Download Fast is open (Store version 0.1.2 or later, extension 0.1.1 or later).
+168 | Linux (build from source)
+169 | Prebuilt packages planned
+170 | GitHub Releases currently ship Windows binaries only, so there is no <1>.AppImage</1>, <2>.deb</2>, or <3>.rpm</3> yet. Building from source takes about five minutes across five steps on any distribution.
+171 | Step 1 — install build tools and GUI libraries for your distribution
+= | Debian / Ubuntu / Mint / Pop!_OS
+= | Fedora / Nobara / RHEL
+= | Arch / EndeavourOS / CachyOS / Manjaro
+= | openSUSE
+= | Alpine Linux
+= | Void Linux
+178 | Developers
+179 | Linux distribution
+= | Debian, Ubuntu, Linux Mint, Pop!_OS, and elementary OS
+181 | Fedora, Nobara, RHEL, Rocky, and AlmaLinux
+= | Arch Linux, EndeavourOS, CachyOS, Manjaro, and Garuda
+183 | openSUSE Tumbleweed and Leap
+184 | After steps 1–3, with <1>Node.js 18+</1> installed, you can also run workspace tests and build local <2>.deb</2>, <3>.rpm</3>, and <4>.AppImage</4> packages.
+185 | Linux — test workspace, build extensions, and packages
+186 | Windows — Rust MSVC + VS C++ Build Tools + Node 18+ + Inno Setup 6
+187 | Step 2 — install Rust (stable), then reopen your terminal
+188 | Step 3 — clone and compile (about 5 minutes)
+189 | Step 4 — install binary, launcher entry, and icons
+190 | Step 5 — register browsers and launch Download Fast
+191 | Download Fast also appears in your app launcher (log out and back in if it does not show up right away). Then add the extension from your browser store. Commands work in bash, zsh, and fish. <1>To update:</1> run <2>git pull</2> inside <3>download-fast</3>, then repeat step 3 and the first line of step 4.
+192 | Linux dependencies
+193 | Component
+194 | Libraries and tools
+195 | When needed
+196 | GUI runtime (Slint / OpenGL / X11)
+197 | Running <1>downloadfast</1> (preinstalled on most desktops)
+198 | Build from source
+199 | <1>Rust (stable)</1> via rustup, C compiler, <2>pkg-config</2>, <3>git</3>, <4>-dev</4> / <5>-devel</5> GUI headers
+200 | Steps 1–3 above
+201 | Extension packaging
+= | Node.js 18+
+203 | Only for developers building and testing Manifest V3 zips
+204 | Data: <1>~/.local/share/downloadfast</1> · Uninstall: run <2>downloadfast setup-browser --remove</2>, then delete <3>~/.local/bin/downloadfast</3> and <4>~/.local/share/applications/downloadfast.desktop</4>
+205 | Full README on GitHub
+206 | More software
+207 | Other open-source desktop apps by Danny Rudd
+208 | Free Windows and Linux utilities, all published on GitHub.
+209 | All repositories on GitHub
+= | Still
+211 | A quiet, customizable desktop clock widget with 16 presets and 8 layouts
+212 | Windows 11 · Linux
+213 | Website
+= | Orbit File Manager
+215 | Fast desktop file manager built with WPF and Avalonia
+= | Windows · Linux
+= | Easy Notch
+218 | Dynamic Island-style notch with clock, weather, music, timer, notes, and clipboard
+= | SideStage
+220 | Favourite apps and minimized windows in one edge sidebar
+= | Prism Monitor
+222 | Always-on-top widget for fan speed, game FPS, and Bluetooth battery
+= | Lumen Cursor FX
+224 | System-wide cursor effects with click bursts, trails, particles, and spotlight
+= | Pulse
+226 | Desktop music player for YouTube Music, Spotify, Apple Music, and SoundCloud with a 10-band EQ
+= | FileWheel
+228 | Radial drag-and-drop file converter and tool wheel in Rust and GTK 4
+= | Linux · Windows
+= | ArchEasy
+231 | Software browser for Arch Linux covering Pacman, AUR, Flatpak, presets, and backups
+= | Arch Linux
+= | Spotlight
+234 | Rust and GTK 4 launcher for apps, files, clipboard, and local AI
+= | Easy File
+236 | Rust and Tauri file manager with split panes, themes, and cloud sync
+= | Hyprland Studio
+238 | One-click Hyprland setup and customization studio across a dozen distros
+= | Fastfetch Studio
+240 | Fastfetch configuration studio with live preview, collections, and custom logos
+241 | v0.1.4 · MIT license
+242 | Install Download Fast
+243 | Native Rust transfers with zero telemetry. Download the Windows installer or jump to the Linux build guide.
+244 | Windows SmartScreen may warn because the standalone installer is not code-signed yet: choose <1>More info</1>, then <2>Run anyway</2>.
+245 | <1/> Download Windows (.exe)
+246 | Portable ZIP & Releases
+247 | Firefox Add-on
+248 | Edge Add-on
+249 | Chrome Web Store
+250 | Linux guide
+251 | © 2026 Download Fast · MIT Licence
+= | Firefox
+= | Edge
+= | Chrome
+255 | Privacy
+256 | Issues
+257 | Footer links
+258 | 8 streams finished · 1 stream at {percent}%
+259 | Complete
+260 | 8 streams finished · 1 stream at 24%
+261 | Copied
+262 | Select and copy

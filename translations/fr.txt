@@ -1,0 +1,202 @@
+1 | Download Fast — Gestionnaire de téléchargements multiflux pour Windows et Linux
+2 | Download Fast est un gestionnaire de téléchargements natif en Rust et Slint pour Windows et Linux. Il répartit les fichiers sur jusqu’à 32 connexions parallèles, avec reprise fiable par SQLite, bascule de miroir, vérification SHA-256, ligne de commande complète et extensions Firefox, Edge et Chrome.
+3 | Download Fast — Gestionnaire de téléchargements multiflux
+4 | Gestionnaire de téléchargements natif en Rust et Slint : jusqu’à 32 connexions parallèles, reprise SQLite, bascule de miroir, contrôle SHA-256, ligne de commande et extensions Firefox, Edge et Chrome.
+6 | Accueil de Download Fast
+7 | Fonctions
+8 | Extensions
+12 | Autres applis
+13 | Navigation principale
+15 | Télécharger
+16 | Ouvrir ou fermer le menu
+17 | <1>Téléchargements<2/></1> multiflux,<3/>repris à l’octet près
+18 | Un gestionnaire de téléchargements natif en Rust et Slint pour Windows et Linux. Il répartit les fichiers sur jusqu’à 32 connexions parallèles, enregistre l’état chaque seconde dans SQLite, vérifie les SHA-256 et se connecte à Firefox, Edge et Chrome.
+21 | Ouverture du Store
+22 | Télécharger Windows (.exe)
+23 | Téléchargement lancé
+24 | Guide Linux
+25 | Vers Linux
+26 | Portable (.zip)
+27 | Extensions de navigateur
+28 | Licence MIT, zéro télémétrie
+29 | Moteur en direct
+30 | Vue des téléchargements
+31 | Ajout et miroirs
+32 | Vues d’aperçu du produit
+34 | Fenêtre de Download Fast : téléchargements multiconnexions, barre Library, débit en direct et panneau inférieur
+35 | Boîte d’ajout de Download Fast : bascule de miroir, nombre de connexions, tri automatique et vérification SHA-256
+36 | <1>Ctrl+N</1> Ajouter des liens
+37 | <1>Space</1> Pause ou reprise
+38 | <1>Del</1> Retirer
+39 | <1>Double-click</1> Ouvrir le fichier terminé
+40 | Flux parallèles maximum par fichier, avec partage dynamique
+41 | Intervalle d’enregistrement SQLite et <1>.part</1> pour la reprise
+42 | Connexions maximum par serveur, avec attente sur HTTP 429 et 503
+43 | Télémétrie, statistiques, publicités ou cookies collectés
+44 | Capacités principales
+45 | Moteur
+46 | Écrit en Rust pour des transferts prévisibles
+47 | Interface native Slint, sans Electron ni logiciel publicitaire, avec un état SQLite local que vous pouvez inspecter.
+48 | Partage dynamique des segments
+49 | Répartit un fichier sur jusqu’à 32 flux parallèles
+50 | Rejouer
+51 | Quand une connexion termine sa plage, elle coupe en deux la plus grande restante : aucun flux n’attend pendant qu’un autre, trop lent, retarde la fin.
+52 | Un seul flux
+53 | 1 connexion
+54 | 8 connexions
+55 | Comparaison en cours
+56 | Les serveurs sans gestion des plages utilisent 1 connexion
+57 | Persistance SQLite et .part
+58 | Pause, fermeture ou redémarrage sans rien perdre
+59 | Chaque segment actif enregistre sa position chaque seconde dans <1>downloadfast.db</1>, à côté de <2><name>.part</2>.
+60 | Point enregistré · 842.6 MiB
+61 | Redémarrage ou coupure réseau
+62 | 0 octet perdu
+63 | Repris sur 8 flux
+64 | Actif
+65 | Miroirs et intégrité
+66 | Bascule automatique de miroir et contrôle SHA-256
+67 | Associez plusieurs miroirs au même fichier. Ceux qui sont bloqués ou de taille différente sont écartés, et le fichier terminé est comparé à votre SHA-256.
+69 | Bloqué, ignoré
+73 | Vérifié
+74 | File, limites et tri
+75 | Dossiers par type et plages horaires
+76 | Les fichiers se rangent dans sept dossiers sans rien écraser. Fixez une limite globale de débit ou une plage quotidienne comme <1>23:00–07:00</1>.
+77 | Vidéo
+78 | Musique
+79 | Archives
+80 | Documents
+81 | Programmes
+82 | Images
+83 | Autres
+84 | Catégories de dossiers automatiques
+85 | Plage active 23:00–07:00
+86 | Limite 2 MiB/s
+87 | File : 2 à la fois
+88 | N’écrase jamais
+89 | Apparence native
+90 | Six thèmes intégrés, assortis au cadre de Windows 11
+91 | Réglez le fond, le panneau, le mode sombre ou clair et la barre de titre Windows 11 dans Download Fast. Choisissez une pastille pour voir la palette.
+98 | Aperçu des thèmes de l’application
+99 | Respect des serveurs et vie privée
+100 | Poli avec les serveurs, local par défaut
+101 | Respecte HTTP <1>429</1> et <2>503</2> et l’en-tête <3>Retry-After</3>, se limite à 8 connexions par serveur et garde ses échanges internes sur <4>127.0.0.1</4> avec un jeton par utilisateur dans <5>ipc.json</5>. HTTP et HTTPS uniquement.
+102 | Échanges internes locaux
+104 | Comptes, statistiques et télémétrie
+105 | Aucun
+106 | Document de politique
+107 | Lire la politique de confidentialité
+108 | Intégration au navigateur
+109 | Extensions pour Firefox, Edge et Chrome
+110 | Envoyez vos téléchargements du navigateur à Download Fast, uniquement en local par Native Messaging, ou copiez un lien sous Windows pour le capturer.
+112 | Firefox Add-ons (AMO) · Firefox 128+
+113 | Ajouter à Firefox
+115 | Boutique Microsoft Edge Add-ons
+116 | Obtenir pour Edge
+117 | Chrome et Brave
+118 | Chrome Web Store · Chrome, Brave et Chromium
+119 | Ajouter à Chrome
+120 | Configurer Mozilla Firefox
+121 | Installez Download Fast sous Windows ou Linux. Avec le ZIP portable ou Linux, lancez <1>downloadfast setup-browser</1> une fois. Avec le Microsoft Store, rien à configurer : laissez Download Fast ouvert.
+122 | Ouvrez la <1>page Firefox Add-ons</1>, choisissez <2>Add to Firefox</2>, puis <3>Add</3>.
+123 | Lancez un téléchargement, ou faites un clic droit sur un lien, une vidéo ou un son et choisissez <1>Save with Download Fast</1>.
+124 | Configurer Microsoft Edge
+125 | Installez Download Fast, puis fermez et rouvrez Edge. Choisissez <1>Turn on extension</1> quand il le propose.
+126 | Ou installez depuis <1>Microsoft Edge Add-ons</1> avec <2>Get</2>, puis <3>Add extension</3>.
+127 | Configurer Chrome ou Brave
+128 | Installez Download Fast, puis fermez et rouvrez Chrome ou Brave. Sous Windows, choisissez <1>Enable extension</1> quand Chrome affiche New extension added.
+129 | Ou installez depuis le <1>Chrome Web Store</1> avec <2>Add to Chrome</2>. Brave et les autres navigateurs Chromium utilisent la même page.
+130 | Les trois pages sont aussi accessibles depuis le bouton <1>Extensions</1> de Download Fast.
+131 | Sans extension sous Windows, faites un clic droit sur un lien et choisissez <1>Copy link</1> : Download Fast le capture.
+132 | Dépannage et vie privée
+133 | Cliquez sur le bouton Download Fast de la barre d’outils pour ouvrir ou afficher la fenêtre.
+134 | Fenêtres privées, fichiers sous votre taille minimale et sites ignorés restent dans le navigateur. Download Fast ne lit jamais les cookies ; ajoutez donc à la liste les sites à connexion.
+135 | Lancez <1>downloadfast setup-browser</1> (ou réinstallez sous Windows) pour réparer la liaison.
+136 | Version Microsoft Store : vérifiez que Download Fast est ouvert, puis choisissez <1>Check again</1> dans les réglages de l’extension.
+147 | Aperçu du clic droit dans le navigateur
+148 | Ligne de commande
+149 | Une ligne de commande qui partage l’état de l’interface
+150 | Lancez des téléchargements, ajoutez miroirs et SHA-256, programmez des limites nocturnes ou tournez sans interface en service sur la même base.
+151 | Téléchargement rapide
+152 | Miroirs + SHA-256
+153 | File et horaires
+154 | Service et passerelle
+155 | Exemples en ligne de commande
+156 | Copier la commande
+157 | Installation
+158 | Installer sous Windows ou compiler sous Linux
+159 | Téléchargez l’installateur Windows ou le paquet Microsoft Store, ou compilez sous Linux en cinq étapes.
+160 | Windows 10 et 11 (x64)
+161 | S’installe par utilisateur sans droits administrateur (ou pour tous si vous le choisissez), ajoute <1>downloadfast</1> au PATH et enregistre Firefox, Edge, Chrome et Brave.
+163 | <1/> Télécharger l’installateur (.exe)
+164 | ZIP portable — relier les extensions et lancer l’interface (PowerShell)
+165 | Copier
+166 | Windows SmartScreen : l’installateur autonome n’est pas encore signé ; choisissez <1>Informations complémentaires</1>, puis <2>Exécuter quand même</2>.
+167 | <1>Microsoft Store :</1> <2>obtenez Download Fast sur le Microsoft Store</2>, signé et tenu à jour. Les extensions marchent sans réglage tant que Download Fast est ouvert (version Store 0.1.2 ou plus, extension 0.1.1 ou plus).
+168 | Linux (compilation)
+169 | Paquets prévus
+170 | Les versions GitHub ne contiennent pour l’instant que des binaires Windows : pas encore de <1>.AppImage</1>, <2>.deb</2> ni <3>.rpm</3>. La compilation prend environ cinq minutes en cinq étapes sur toute distribution.
+171 | Étape 1 — installer outils et bibliothèques graphiques pour votre distribution
+178 | Développeurs
+179 | Distribution Linux
+181 | Fedora, Nobara, RHEL, Rocky et AlmaLinux
+183 | openSUSE Tumbleweed et Leap
+184 | Après les étapes 1 à 3 et avec <1>Node.js 18+</1>, vous pouvez aussi lancer les tests et créer des paquets <2>.deb</2>, <3>.rpm</3> et <4>.AppImage</4>.
+185 | Linux — tests, extensions et paquets
+186 | Windows — Rust MSVC + VS C++ Build Tools + Node 18+ + Inno Setup 6
+187 | Étape 2 — installer Rust (stable), puis rouvrir le terminal
+188 | Étape 3 — cloner et compiler (environ 5 minutes)
+189 | Étape 4 — installer binaire, lanceur et icônes
+190 | Étape 5 — enregistrer les navigateurs et lancer Download Fast
+191 | Download Fast apparaît aussi dans votre lanceur (reconnectez-vous s’il tarde). Ajoutez ensuite l’extension depuis la boutique. Les commandes marchent dans bash, zsh et fish. <1>Pour mettre à jour :</1> lancez <2>git pull</2> dans <3>download-fast</3>, puis refaites l’étape 3 et la première ligne de l’étape 4.
+192 | Dépendances Linux
+193 | Composant
+194 | Bibliothèques et outils
+195 | Quand
+196 | Interface (Slint / OpenGL / X11)
+197 | Pour lancer <1>downloadfast</1> (déjà présent sur la plupart des bureaux)
+198 | Compiler depuis les sources
+199 | <1>Rust (stable)</1> via rustup, compilateur C, <2>pkg-config</2>, <3>git</3>, en-têtes <4>-dev</4> / <5>-devel</5>
+200 | Étapes 1 à 3 ci-dessus
+201 | Création des extensions
+203 | Seulement pour compiler et tester les ZIP Manifest V3
+204 | Données : <1>~/.local/share/downloadfast</1> · Désinstaller : lancez <2>downloadfast setup-browser --remove</2>, puis supprimez <3>~/.local/bin/downloadfast</3> et <4>~/.local/share/applications/downloadfast.desktop</4>
+205 | README complet sur GitHub
+206 | Autres logiciels
+207 | Autres applications open source de Danny Rudd
+208 | Utilitaires gratuits pour Windows et Linux, tous publiés sur GitHub.
+209 | Tous les dépôts sur GitHub
+211 | Un widget d’horloge discret, 16 modèles et 8 dispositions
+212 | Windows 11 · Linux
+213 | Site
+215 | Gestionnaire de fichiers rapide en WPF et Avalonia
+218 | Encoche façon Dynamic Island : horloge, météo, musique, minuteur, notes, presse-papiers
+220 | Applis favorites et fenêtres réduites dans une barre latérale
+222 | Widget toujours visible : ventilateurs, FPS et batterie Bluetooth
+224 | Effets de curseur pour tout le système : clics, traînées, particules et projecteur
+226 | Lecteur pour YouTube Music, Spotify, Apple Music et SoundCloud avec égaliseur 10 bandes
+228 | Convertisseur radial et roue d’outils en Rust et GTK 4
+231 | Navigateur de logiciels pour Arch Linux : Pacman, AUR, Flatpak, configurations et sauvegardes
+234 | Lanceur Rust et GTK 4 pour applis, fichiers, presse-papiers et IA locale
+236 | Gestionnaire de fichiers Rust et Tauri avec volets divisés, thèmes et cloud
+238 | Installation de Hyprland en un clic sur une douzaine de distributions
+240 | Studio Fastfetch avec aperçu en direct, collections et logos personnels
+241 | v0.1.4 · Licence MIT
+242 | Installer Download Fast
+243 | Transferts natifs en Rust, zéro télémétrie. Téléchargez l’installateur Windows ou passez au guide Linux.
+244 | Windows SmartScreen peut avertir car l’installateur n’est pas encore signé : choisissez <1>Informations complémentaires</1>, puis <2>Exécuter quand même</2>.
+245 | <1/> Télécharger Windows (.exe)
+246 | ZIP portable et versions
+247 | Extension Firefox
+248 | Extension Edge
+249 | Chrome Web Store
+250 | Guide Linux
+251 | © 2026 Download Fast · Licence MIT
+255 | Confidentialité
+256 | Tickets
+257 | Liens de pied de page
+258 | 8 flux terminés · 1 flux à {percent} %
+259 | Terminé
+260 | 8 flux terminés · 1 flux à 24 %
+261 | Copié
+262 | Sélectionnez et copiez

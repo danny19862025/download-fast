@@ -59,7 +59,7 @@
       render();
       if (shown < full.length) {
         const last = full[shown - 1];
-        setTimeout(tick, last === "," || last === "\n" ? 280 : 38 + Math.random() * 48);
+        setTimeout(tick, ",،，".includes(last) || last === "\n" ? 280 : 38 + Math.random() * 48);
       } else {
         // Swap in the marked-up text so the underline can draw under "downloads".
         live.innerHTML = lines.join("<br>");
@@ -417,7 +417,7 @@
   function startRace() {
     raceStart = 0;
     partRates = parts.map(() => (1 / (SLOW_S / 4.2)) * (0.82 + Math.random() * 0.36));
-    if (raceStatus) raceStatus.textContent = "Running comparison";
+    if (raceStatus) raceStatus.textContent = tr("Running comparison");
   }
 
   function stepRace(time) {
@@ -442,9 +442,9 @@
     fastT.classList.toggle("won", multiPct >= 1);
 
     if (multiPct >= 1 && singlePct < 1) {
-      raceStatus.textContent = `8 streams finished · 1 stream at ${Math.floor(singlePct * 100)}%`;
+      raceStatus.textContent = tr("8 streams finished · 1 stream at {percent}%").replace("{percent}", Math.floor(singlePct * 100));
     } else if (singlePct >= 1) {
-      raceStatus.textContent = "Complete";
+      raceStatus.textContent = tr("Complete");
       if (elapsed > SLOW_S + 2.4) startRace();
     }
     raceRaf = requestAnimationFrame(stepRace);
@@ -466,7 +466,7 @@
       slowT.textContent = "24%";
       fastT.textContent = "100%";
       fastT.classList.add("won");
-      raceStatus.textContent = "8 streams finished · 1 stream at 24%";
+      raceStatus.textContent = tr("8 streams finished · 1 stream at 24%");
     } else {
       whenVisible(
         $("#race"),
@@ -547,14 +547,14 @@
       const code = btn.closest(".code-block")?.querySelector("pre code")?.textContent || "";
       try {
         await copyText(code.trim());
-        btn.textContent = "Copied";
+        btn.textContent = tr("Copied");
         btn.classList.add("copied");
         setTimeout(() => {
-          btn.textContent = "Copy";
+          btn.textContent = tr("Copy");
           btn.classList.remove("copied");
         }, 1600);
       } catch {
-        btn.textContent = "Select and copy";
+        btn.textContent = tr("Select and copy");
       }
     });
   });
@@ -639,10 +639,10 @@
       const cmd = (CLI_SCENARIOS[activeCliKey] || CLI_SCENARIOS.get).cmd;
       try {
         await copyText(cmd);
-        cliCopy.textContent = "Copied";
+        cliCopy.textContent = tr("Copied");
         cliCopy.classList.add("copied");
         setTimeout(() => {
-          cliCopy.textContent = "Copy command";
+          cliCopy.textContent = tr("Copy command");
           cliCopy.classList.remove("copied");
         }, 1600);
       } catch {}

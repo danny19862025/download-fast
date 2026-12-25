@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download Fast — 适用于 Windows 和 Linux 的多线程下载管理器</title>
+<meta name="description" content="Download Fast 是用 Rust 和 Slint 打造的原生下载管理器，支持 Windows 和 Linux。最多把文件拆分为 32 个并行连接，SQLite 断点续传不怕崩溃，支持镜像切换、SHA-256 校验、完整命令行，以及 Firefox、Edge 和 Chrome 扩展。">
+<link rel="icon" href="../assets/favicon.png">
+<meta property="og:title" content="Download Fast — 多线程下载管理器">
+<meta property="og:description" content="用 Rust 和 Slint 打造的原生下载管理器：最多 32 个并行连接、SQLite 续传、镜像切换、SHA-256 校验、命令行，以及 Firefox、Edge 和 Chrome 扩展。">
+<meta property="og:image" content="assets/screenshot-downloads.png">
+<link rel="canonical" href="https://danny19862025.github.io/download-fast/zh/">
+<!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/download-fast/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/download-fast/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/download-fast/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/download-fast/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/download-fast/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/download-fast/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/download-fast/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/download-fast/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/download-fast/">
+  <!-- /hreflang -->
+<link rel="stylesheet" href="../style.css?v=16">
+<link rel="stylesheet" href="../lang.css">
+<noscript><style>.fb { display: none; }</style></noscript>
+</head>
+<body>
+<header class="site-header" id="site-header">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label="Download Fast 首页">
+      <svg class="brand-mark" viewBox="0 0 64 64" width="22" height="22" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 16 C 24 16, 26 32, 37 32"/>
+          <path d="M11 48 C 24 48, 26 32, 37 32"/>
+          <path d="M37 32 H 53"/>
+          <path d="M46 24 L 54 32 L 46 40"/>
+        </g>
+      </svg>
+      <span>Download Fast</span>
+    </a>
+
+    <nav class="nav-links" id="nav-links" aria-label="主导航">
+      <a href="#bento">功能</a>
+      <a href="#browser">扩展</a>
+      <a href="#cli">CLI</a>
+      <a href="#install">Windows</a>
+      <a href="#linux-install">Linux</a>
+      <a href="#projects">更多应用</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a class="nav-text-link" href="https://github.com/danny19862025/download-fast" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary btn-nav" href="#download">下载</a>
+      <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: 简体中文"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">简体中文</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans" aria-current="true">简体中文</a></li></ul></details><!-- /languages -->
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="切换菜单" aria-expanded="false" aria-controls="nav-links">
+        <svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="17" x2="20" y2="17"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Scene Hero + Rising Product Stage -->
+  <section class="hero">
+    <div class="hero-scene" aria-hidden="true">
+      <img
+        src="../assets/hero-tracks.webp"
+        width="1344"
+        height="756"
+        alt=""
+        fetchpriority="high"
+        decoding="async"
+      >
+      <div class="hero-scene-fade"></div>
+    </div>
+
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <h1 class="hero-title" id="hero-title">多线程<span class="mark">下载<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 5 C 22 8, 48 3, 70 5.5 S 92 6, 98 4"/></svg></span>，<br>续传精确到字节</h1>
+        <p class="hero-lead">用 Rust 和 Slint 打造的原生下载管理器，支持 Windows 和 Linux。最多把文件拆分为 32 个并行连接，每秒把状态保存到 SQLite，校验 SHA-256，并可连接 Firefox、Edge 和 Chrome。</p>
+
+        <div class="hero-ctas">
+          <button class="fb fb-primary" type="button" data-off="Microsoft Store" data-on="正在打开商店" data-href="https://apps.microsoft.com/detail/9N9SD5556HLB" data-new-tab><svg class="icon-ms" data-fb-icon viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1" y="1" width="6.2" height="6.2" rx="0.5"/><rect x="8.8" y="1" width="6.2" height="6.2" rx="0.5"/><rect x="1" y="8.8" width="6.2" height="6.2" rx="0.5"/><rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.5"/></svg>Microsoft Store</button>
+          <noscript><a class="btn btn-primary btn-lg" href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">Microsoft Store</a></noscript>
+          <button class="fb" type="button" data-off="下载 Windows 版 (.exe)" data-on="开始下载" data-href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe">下载 Windows 版 (.exe)</button>
+          <noscript><a class="btn btn-secondary btn-lg" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe" download>Download Windows (.exe)</a></noscript>
+          <button class="fb" type="button" data-off="Linux 安装指南" data-on="前往 Linux" data-href="#linux-install">Linux 安装指南</button>
+          <noscript><a class="btn btn-secondary btn-lg" href="#linux-install">Linux install guide</a></noscript>
+        </div>
+
+        <div class="hero-meta">
+          <span class="mono">v0.1.4</span>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <a href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-windows-x64-portable.zip" download>便携版 (.zip)</a>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <a href="#browser">浏览器扩展</a>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <span>MIT 许可，零遥测</span>
+        </div>
+      </div>
+
+      <!-- Product Preview Stage -->
+      <div class="stage-wrap">
+        <div class="stage-frame" id="stage">
+          <div class="stage-chrome">
+            <div class="chrome-left">
+              <img src="../assets/logo.svg" alt="" width="16" height="16">
+              <span class="chrome-title">Download Fast</span>
+            </div>
+            <div class="stage-tabs" role="tablist" aria-label="产品预览视图">
+              <button type="button" class="stage-tab active" role="tab" aria-selected="true" data-stage="sim">实时引擎</button>
+              <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="downloads">下载视图</button>
+              <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="add">添加与镜像</button>
+            </div>
+            <div class="chrome-meta mono">v0.1.4 · Rust + Slint</div>
+          </div>
+
+          <!-- Panel 1: Interactive Multi-Stream Engine Simulator -->
+          <div class="stage-panel active" role="tabpanel" data-stage-panel="sim">
+            <div class="sim-app" translate="no">
+              <aside class="sim-sidebar" aria-hidden="true">
+                <div class="sim-section-label">Library</div>
+                <div class="sim-nav-item active">
+                  <svg class="icon" viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                  <span>All downloads</span>
+                  <span class="sim-count mono">4</span>
+                </div>
+                <div class="sim-nav-item">
+                  <svg class="icon" viewBox="0 0 24 24" width="16" height="16"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>
+                  <span>Active</span>
+                  <span class="sim-count mono accent">1</span>
+                </div>
+                <div class="sim-nav-item">
+                  <svg class="icon" viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                  <span>Queued</span>
+                  <span class="sim-count mono">1</span>
+                </div>
+                <div class="sim-nav-item">
+                  <svg class="icon" viewBox="0 0 24 24" width="16" height="16"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Completed</span>
+                  <span class="sim-count mono">2</span>
+                </div>
+
+                <div class="sim-section-label sim-section-gap">Types</div>
+                <div class="sim-nav-item muted">
+                  <svg class="icon" viewBox="0 0 24 24" width="16" height="16"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6"/><path d="M9 13h6"/></svg>
+                  <span>Programs</span>
+                  <span class="sim-count mono">2</span>
+                </div>
+                <div class="sim-nav-item muted">
+                  <svg class="icon" viewBox="0 0 24 24" width="16" height="16"><rect x="2" y="6" width="14" height="12" rx="2"/><polygon points="22 8 16 12 22 16 22 8"/></svg>
+                  <span>Video</span>
+                  <span class="sim-count mono">1</span>
+                </div>
+                <div class="sim-nav-item muted">
+                  <svg class="icon" viewBox="0 0 24 24" width="16" height="16"><path d="M21 8v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8"/><rect x="1" y="3" width="22" height="5" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+                  <span>Archives</span>
+                  <span class="sim-count mono">1</span>
+                </div>
+              </aside>
+
+              <div class="sim-main">
+                <div class="sim-top-metrics">
+                  <div class="sim-file-info">
+                    <div class="sim-eyebrow">
+                      <span class="live-indicator" id="demo-pulse" aria-hidden="true"></span>
+                      <span>Active transfer</span>
+                      <span class="meta-sep" aria-hidden="true">/</span>
+                      <span id="demo-mirror" class="mirror-tag">Mirror 1 healthy</span>
+                    </div>
+                    <div class="sim-filename mono">ubuntu-24.04.1-desktop-amd64.iso</div>
+                    <div class="sim-subline mono">
+                      <span id="demo-done">0 MB</span> / 1,434 MB
+                      <span class="meta-sep" aria-hidden="true">&middot;</span>
+                      <span id="demo-pct">0%</span>
+                      <span class="meta-sep" aria-hidden="true">&middot;</span>
+                      <span id="demo-conns">8</span> active streams
+                    </div>
+                  </div>
+                  <div class="sim-speed-box">
+                    <div class="sim-speed mono"><span id="demo-speed">0.0</span><small> MB/s</small></div>
+                    <div class="sim-speed-caption">Aggregate throughput</div>
+                  </div>
+                </div>
+
+                <!-- Signature: Segmented byte-map bar -->
+                <div class="segbar-block">
+                  <div class="segbar-head">
+                    <span>Byte segments</span>
+                    <span class="mono muted">Active ranges steal from largest remaining chunk</span>
+                  </div>
+                  <div class="segbar" id="segbar"></div>
+                </div>
+
+                <div class="chart-wrap">
+                  <canvas class="sparkline" id="sparkline" width="760" height="88" aria-hidden="true"></canvas>
+                </div>
+
+                <div class="sim-toolbar">
+                  <label class="slider-wrap" for="conn-slider">
+                    <span>Connections</span>
+                    <input type="range" id="conn-slider" min="1" max="32" value="8" step="1">
+                    <span class="mono slider-val" id="conn-label">8</span>
+                  </label>
+                  <div class="sim-actions">
+                    <button type="button" class="mini-btn" id="demo-pause">Pause</button>
+                    <button type="button" class="mini-btn" id="demo-failover">Simulate failover</button>
+                    <button type="button" class="mini-btn" id="demo-reset">Restart</button>
+                  </div>
+                </div>
+
+                <div class="sim-queue-strip">
+                  <div class="q-row">
+                    <span class="q-name mono">annual-report-2026.pdf</span>
+                    <span class="q-size mono">13.9 MiB</span>
+                    <span class="q-state ok mono">SHA-256 verified</span>
+                  </div>
+                  <div class="q-row">
+                    <span class="q-name mono">blender-4.2-linux-x64.tar.xz</span>
+                    <span class="q-size mono">348.2 MiB</span>
+                    <span class="q-state mono">Queued</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Real Downloads Screenshot -->
+          <div class="stage-panel stage-screenshot" role="tabpanel" data-stage-panel="downloads">
+            <img src="../assets/screenshot-downloads.png" width="1280" height="800" loading="lazy" alt="Download Fast 桌面窗口：多连接下载、Library 侧边栏、实时速度和底部栏">
+          </div>
+
+          <!-- Panel 3: Real Add Downloads Screenshot -->
+          <div class="stage-panel stage-screenshot" role="tabpanel" data-stage-panel="add">
+            <img src="../assets/screenshot-add.png" width="1280" height="800" loading="lazy" alt="Download Fast 添加下载对话框：镜像切换开关、连接数、自动文件夹分类和 SHA-256 校验">
+          </div>
+        </div>
+
+        <div class="stage-dock-hint">
+          <span><kbd>Ctrl+N</kbd> 添加链接</span>
+          <span><kbd>Space</kbd> 暂停或继续</span>
+          <span><kbd>Del</kbd> 移除</span>
+          <span><kbd>Double-click</kbd> 打开已完成的文件</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Proof Metrics Strip -->
+  <section class="metrics-band" aria-label="主要能力">
+    <div class="container">
+      <div class="metrics-strip">
+        <div class="metric-item">
+          <div class="metric-value mono">32</div>
+          <div class="metric-label">每个文件的最大并行连接数，动态拆分分段</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value mono">1 s</div>
+          <div class="metric-label">SQLite 和 <code>.part</code> 的续传保存间隔</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value mono">8</div>
+          <div class="metric-label">每台主机的连接上限，遇到 HTTP 429 和 503 会退避</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value mono">0 B</div>
+          <div class="metric-label">收集的遥测、分析、广告或 Cookie</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Engine Features -->
+  <section id="bento" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-label">核心引擎</p>
+        <h2>用 Rust 打造，传输稳定可预期</h2>
+        <p class="section-lead">原生 Slint 桌面界面，没有 Electron，没有广告软件，本地 SQLite 状态可自行查看。</p>
+      </div>
+
+      <div class="feature-grid">
+        <!-- Feature 1 (7 cols): Dynamic Segment Stealing -->
+        <article class="card span-7" id="race">
+          <div class="card-top">
+            <div>
+              <p class="card-label">动态拆分分段</p>
+              <h3>把一个文件拆成最多 32 个并行连接</h3>
+            </div>
+            <button type="button" class="mini-btn" id="race-replay">重播</button>
+          </div>
+          <p class="card-desc">任一连接完成自己的字节范围后，会把剩余最大的范围一分为二，不会出现一个慢连接拖尾而其他连接闲置的情况。</p>
+
+          <div class="race-box">
+            <div class="lane">
+              <div class="lane-label">
+                <span>单个连接</span>
+                <span class="mono muted">1 个连接</span>
+              </div>
+              <div class="track"><div class="fill fill-slow" id="race-slow"></div></div>
+              <div class="lane-time mono" id="race-slow-t">0%</div>
+            </div>
+            <div class="lane">
+              <div class="lane-label">
+                <span>Download Fast</span>
+                <span class="mono accent">8 个连接</span>
+              </div>
+              <div class="track multi" id="race-fast"></div>
+              <div class="lane-time mono" id="race-fast-t">0%</div>
+            </div>
+            <div class="race-foot">
+              <span class="mono race-status" id="race-status">正在比较</span>
+              <span class="muted">不支持范围请求的服务器会退回 1 个连接</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Feature 2 (5 cols): Crash-Proof Resume -->
+        <article class="card span-5">
+          <p class="card-label">SQLite 与 .part 持久保存</p>
+          <h3>暂停、退出或重启，进度都不丢</h3>
+          <p class="card-desc">每个活动分段每秒都会把字节位置写入 <code>downloadfast.db</code>，并与 <code>&lt;name&gt;.part</code> 一起保存。</p>
+
+          <div class="micro-list">
+            <div class="micro-row">
+              <span class="status-dot ok" aria-hidden="true"></span>
+              <span class="micro-text">已写入检查点 · 842.6 MiB</span>
+              <span class="micro-meta mono">1.0 s</span>
+            </div>
+            <div class="micro-row">
+              <span class="status-dot warn" aria-hidden="true"></span>
+              <span class="micro-text">重启或断网</span>
+              <span class="micro-meta mono">丢失 0 B</span>
+            </div>
+            <div class="micro-row">
+              <span class="status-dot accent" aria-hidden="true"></span>
+              <span class="micro-text">用 8 个连接续传</span>
+              <span class="micro-meta mono accent">活动</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Feature 3 (5 cols): Mirrors & SHA-256 -->
+        <article class="card span-5">
+          <p class="card-label">镜像与完整性</p>
+          <h3>自动切换镜像并校验 SHA-256</h3>
+          <p class="card-desc">为同一文件添加多个镜像链接。停滞或大小不符的镜像会自动剔除，完成的文件会与你的 SHA-256 比对。</p>
+
+          <div class="micro-list">
+            <div class="micro-row">
+              <span class="status-dot err" aria-hidden="true"></span>
+              <span class="micro-text mono">mirror-eu.example.org</span>
+              <span class="micro-meta mono">已停滞，跳过</span>
+            </div>
+            <div class="micro-row">
+              <span class="status-dot ok" aria-hidden="true"></span>
+              <span class="micro-text mono">mirror-us.example.org</span>
+              <span class="micro-meta mono">活动</span>
+            </div>
+            <div class="micro-row micro-row-hash">
+              <span class="micro-meta mono">SHA-256</span>
+              <span class="micro-text mono muted">e3b0c442...98fc1c14</span>
+              <span class="micro-meta mono ok">已验证</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Feature 4 (7 cols): Tidy Folders & Night Schedule -->
+        <article class="card span-7">
+          <p class="card-label">队列、限速与分类</p>
+          <h3>按类型分文件夹，定时传输</h3>
+          <p class="card-desc">文件会整齐归入七类文件夹，不覆盖已有文件。可设置全局限速，或只在每天的时段内传输，例如 <code>23:00–07:00</code>。</p>
+
+          <div class="folder-list" aria-label="自动分类的文件夹">
+            <span class="tag">视频</span>
+            <span class="tag">音乐</span>
+            <span class="tag">压缩包</span>
+            <span class="tag">文档</span>
+            <span class="tag">程序</span>
+            <span class="tag">图片</span>
+            <span class="tag">其他</span>
+          </div>
+
+          <div class="schedule-block">
+            <div class="sched-ruler mono" aria-hidden="true">
+              <span>00:00</span>
+              <span>06:00</span>
+              <span>12:00</span>
+              <span>18:00</span>
+              <span>24:00</span>
+            </div>
+            <div class="sched-track">
+              <div class="sched-seg sched-early"></div>
+              <div class="sched-seg sched-late"></div>
+              <span class="sched-label mono">活动时段 23:00–07:00</span>
+            </div>
+            <div class="sched-meta mono">
+              <span>限速 2 MiB/s</span>
+              <span>队列同时 2 个</span>
+              <span>绝不覆盖</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Feature 5 (6 cols): Interactive 6 Native Themes (scoped preview inside card) -->
+        <article class="card span-6">
+          <p class="card-label">原生外观</p>
+          <h3>六款内置主题，匹配 Windows 11 窗框</h3>
+          <p class="card-desc">可在 Download Fast 中调整背景、底栏、深色或浅色模式以及 Windows 11 标题栏。选择一个色块预览配色。</p>
+
+          <div class="theme-preview-window" translate="no" id="theme-preview" data-preview-theme="space" aria-live="polite">
+            <div class="tp-bar">
+              <span class="tp-title mono" id="tp-title">Space &middot; dark</span>
+              <span class="tp-speed mono">41.8 MiB/s</span>
+            </div>
+            <div class="tp-body">
+              <div class="tp-row">
+                <span class="mono">debian-12.7-amd64.iso</span>
+                <span class="mono tp-pct">68%</span>
+              </div>
+              <div class="tp-track">
+                <span class="tp-fill"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="theme-cards" role="group" aria-label="预览应用主题">
+            <button type="button" class="theme-chip active" data-preview-set="space" aria-pressed="true"><i class="sw sw-space"></i>Space</button>
+            <button type="button" class="theme-chip" data-preview-set="midnight" aria-pressed="false"><i class="sw sw-midnight"></i>Midnight</button>
+            <button type="button" class="theme-chip" data-preview-set="ocean" aria-pressed="false"><i class="sw sw-ocean"></i>Ocean</button>
+            <button type="button" class="theme-chip" data-preview-set="plum" aria-pressed="false"><i class="sw sw-plum"></i>Plum</button>
+            <button type="button" class="theme-chip" data-preview-set="ember" aria-pressed="false"><i class="sw sw-ember"></i>Ember</button>
+            <button type="button" class="theme-chip" data-preview-set="forest" aria-pressed="false"><i class="sw sw-forest"></i>Forest</button>
+          </div>
+        </article>
+
+        <!-- Feature 6 (6 cols): Polite & Private by Design -->
+        <article class="card span-6">
+          <p class="card-label">服务器礼仪与隐私</p>
+          <h3>善待服务器，默认本地</h3>
+          <p class="card-desc">遵守 HTTP <code>429</code>、<code>503</code> 和 <code>Retry-After</code> 标头，每台主机最多 8 个连接，内部通信只在 <code>127.0.0.1</code> 上进行，并使用 <code>ipc.json</code> 中的用户令牌。仅支持普通 HTTP 和 HTTPS。</p>
+
+          <div class="micro-list">
+            <div class="micro-row">
+              <span class="micro-text">本地内部通信</span>
+              <span class="micro-meta mono">127.0.0.1 + token</span>
+            </div>
+            <div class="micro-row">
+              <span class="micro-text">账号、分析和遥测</span>
+              <span class="micro-meta mono">无</span>
+            </div>
+            <div class="micro-row">
+              <span class="micro-text">政策文档</span>
+              <a class="inline-link" href="https://github.com/danny19862025/download-fast/blob/main/PRIVACY.md" target="_blank" rel="noopener">阅读隐私政策</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Browser Extensions -->
+  <section id="browser" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-label">浏览器集成</p>
+        <h2>Firefox、Edge 和 Chrome 扩展</h2>
+        <p class="section-lead">通过仅限本地的 Native Messaging 把浏览器下载发送到 Download Fast，或在 Windows 上复制任意文件链接即可自动捕获。</p>
+      </div>
+
+      <div class="ext-layout">
+        <div class="ext-left">
+          <div class="store-list" id="extension">
+            <a class="store-row" href="https://addons.mozilla.org/en-US/firefox/addon/download-fast/" target="_blank" rel="noopener">
+              <div class="store-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9"/><path d="M7.5 8.5c2-1.5 5.5-1.5 7.5.8 2.2 2.4 1.6 6-1.2 7.4-2.2 1.1-5 .2-5.8-2.2-.5-1.5.2-3 1.5-3.6"/></svg>
+              </div>
+              <div class="store-info">
+                <span class="store-name">Mozilla Firefox</span>
+                <span class="store-sub">Firefox Add-ons (AMO) · Firefox 128+</span>
+              </div>
+              <span class="store-action">添加到 Firefox</span>
+            </a>
+
+            <a class="store-row" href="https://microsoftedge.microsoft.com/addons/detail/iaonjdfdcghggijldhoilheddddbannh" target="_blank" rel="noopener">
+              <div class="store-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" width="18" height="18"><path d="M12 3a9 9 0 1 0 9 9c0-3-2.5-5-5.5-5S10 9 10 11.5 12 15 14 15"/><path d="M3.5 14.5C5 11 9 9.5 12 11"/></svg>
+              </div>
+              <div class="store-info">
+                <span class="store-name">Microsoft Edge</span>
+                <span class="store-sub">Microsoft Edge Add-ons 商店</span>
+              </div>
+              <span class="store-action">获取 Edge 版</span>
+            </a>
+
+            <a class="store-row" href="https://chromewebstore.google.com/detail/download-fast/kimnhmehlpgdocpbdjpplgphbicfmbfo" target="_blank" rel="noopener">
+              <div class="store-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5h8.2"/><path d="M9 13.8 4.9 6.7"/><path d="m15 13.8-4.1 7.1"/></svg>
+              </div>
+              <div class="store-info">
+                <span class="store-name">Chrome 和 Brave</span>
+                <span class="store-sub">Chrome Web Store · Chrome、Brave 和 Chromium</span>
+              </div>
+              <span class="store-action">添加到 Chrome</span>
+            </a>
+          </div>
+
+          <div class="howto">
+            <details open>
+              <summary>在 Mozilla Firefox 中设置</summary>
+              <ol>
+                <li>在 Windows 或 Linux 上安装 Download Fast。便携 ZIP 或 Linux 版需运行一次 <code>downloadfast setup-browser</code>。Microsoft Store 版无需配置，保持 Download Fast 打开即可。</li>
+                <li>打开 <a href="https://addons.mozilla.org/en-US/firefox/addon/download-fast/" target="_blank" rel="noopener">Firefox Add-ons 页面</a>，选择 <strong>Add to Firefox</strong>，然后选择 <strong>Add</strong>。</li>
+                <li>开始任意下载，或右键点击链接、视频或音频，选择 <strong>Save with Download Fast</strong>。</li>
+              </ol>
+            </details>
+            <details>
+              <summary>在 Microsoft Edge 中设置</summary>
+              <ol>
+                <li>安装 Download Fast，然后关闭并重新打开 Edge。出现提示时选择 <strong>Turn on extension</strong>。</li>
+                <li>或直接从 <a href="https://microsoftedge.microsoft.com/addons/detail/iaonjdfdcghggijldhoilheddddbannh" target="_blank" rel="noopener">Microsoft Edge Add-ons</a> 安装：选择 <strong>Get</strong>，再选择 <strong>Add extension</strong>。</li>
+              </ol>
+            </details>
+            <details id="chrome-howto">
+              <summary>在 Chrome 或 Brave 中设置</summary>
+              <ol>
+                <li>安装 Download Fast，然后关闭并重新打开 Chrome 或 Brave。在 Windows 上，当 Chrome 显示 New extension added 时选择 <strong>Enable extension</strong>。</li>
+                <li>或直接从 <a href="https://chromewebstore.google.com/detail/download-fast/kimnhmehlpgdocpbdjpplgphbicfmbfo" target="_blank" rel="noopener">Chrome Web Store</a> 通过 <strong>Add to Chrome</strong> 安装。Brave 和其他 Chromium 浏览器使用同一页面。</li>
+                <li>三个商店页面也可从 Download Fast 内的 <strong>Extensions</strong> 按钮打开。</li>
+                <li>在 Windows 上不装扩展时，右键点击任意文件链接并选择 <strong>Copy link</strong>，Download Fast 会自动捕获。</li>
+              </ol>
+            </details>
+            <details>
+              <summary>疑难解答与隐私说明</summary>
+              <ol>
+                <li>点击工具栏中的 Download Fast 按钮，可打开窗口或将其切到前台。</li>
+                <li>隐私窗口、小于你设定大小的文件和已跳过的网站都留在浏览器中。Download Fast 从不读取浏览器 Cookie，因此请把需要登录的网站加入跳过列表。</li>
+                <li>运行 <code>downloadfast setup-browser</code>（或在 Windows 上重新安装）可修复连接。</li>
+                <li>Microsoft Store 版：确保 Download Fast 已打开，然后在扩展设置中选择 <strong>Check again</strong>。</li>
+              </ol>
+            </details>
+          </div>
+        </div>
+
+        <div class="ext-right">
+          <div class="handoff-card" aria-label="浏览器右键发送预览">
+            <div class="handoff-bar">
+              <span class="handoff-addr mono">downloads.example.org/releases/</span>
+              <span class="handoff-badge mono">Local IPC</span>
+            </div>
+            <div class="handoff-canvas">
+              <div class="handoff-file-line">
+                <span class="mono">photo-editor-3.2-setup.exe</span>
+                <span class="mono muted">248 MiB</span>
+              </div>
+
+              <div class="ctx-menu" role="presentation">
+                <div class="ctx-item">Open link in new tab</div>
+                <div class="ctx-item">Copy link address</div>
+                <div class="ctx-item active">
+                  <img src="../assets/logo.svg" alt="" width="14" height="14">
+                  <span>Save with Download Fast</span>
+                </div>
+              </div>
+
+              <div class="handoff-toast">
+                <img src="../assets/logo.svg" alt="" width="20" height="20">
+                <div class="handoff-toast-text">
+                  <span class="handoff-toast-title">Handed to Download Fast</span>
+                  <span class="handoff-toast-sub mono">photo-editor-3.2-setup.exe · 8 streams</span>
+                </div>
+                <span class="handoff-toast-state mono ok">Queued</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLI Playground -->
+  <section id="cli" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-label">命令行</p>
+        <h2>可编写脚本的命令行，与界面共享实时状态</h2>
+        <p class="section-lead">开始下载，附加镜像和 SHA-256，设置夜间限速，或基于同一数据库以无界面守护进程运行。</p>
+      </div>
+
+      <div class="cli-card">
+        <div class="cli-bar">
+          <div class="cli-tabs" role="tablist" aria-label="命令行示例">
+            <button type="button" class="cli-tab active" role="tab" aria-selected="true" data-cli="get">快速获取</button>
+            <button type="button" class="cli-tab" role="tab" aria-selected="false" data-cli="mirrors">镜像 + SHA-256</button>
+            <button type="button" class="cli-tab" role="tab" aria-selected="false" data-cli="schedule">队列与定时</button>
+            <button type="button" class="cli-tab" role="tab" aria-selected="false" data-cli="daemon">守护进程与桥接</button>
+          </div>
+          <button type="button" class="copy-btn" id="cli-copy">复制命令</button>
+        </div>
+        <div class="cli-body">
+          <pre id="cli-screen" aria-live="polite"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Windows & Linux Installation -->
+  <section id="install" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-label">安装</p>
+        <h2>在 Windows 上安装，或在 Linux 上构建</h2>
+        <p class="section-lead">立即下载 Windows 安装程序或 Microsoft Store 版本，或在 Linux 上分五步从源码构建。</p>
+      </div>
+
+      <!-- Windows Panel -->
+      <div class="install-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title-row">
+              <h3>Windows 10 和 11 (x64)</h3>
+              <span class="mono version-tag">v0.1.4</span>
+            </div>
+            <p class="panel-desc">按用户安装，无需管理员权限（也可选择为所有用户安装），把 <code>downloadfast</code> 加入 PATH，并自动注册 Firefox、Edge、Chrome 和 Brave。</p>
+          </div>
+          <div class="panel-ctas">
+            <a class="btn btn-primary btn-sm" href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">
+              <svg class="icon-ms" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                <rect x="1" y="1" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="8.8" y="1" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="1" y="8.8" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.5"/>
+              </svg> Microsoft Store
+            </a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe" download>
+              <svg class="icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                <path d="M12 4v11"/>
+                <path d="m7.5 10.5 4.5 4.5 4.5-4.5"/>
+                <path d="M5 19h14"/>
+              </svg> 下载安装程序 (.exe)
+            </a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-windows-x64-portable.zip" download>便携版 (.zip)</a>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>便携 ZIP — 连接浏览器扩展并启动界面 (PowerShell)</span>
+            <button type="button" class="copy-btn" data-copy>复制</button>
+          </div>
+          <pre><code># 1. Extract DownloadFast-0.1.4-windows-x64-portable.zip anywhere
+# 2. Connect Firefox, Edge, Chrome &amp; Brave native messaging (once)
+.\downloadfast.exe setup-browser
+
+# 3. Launch the window (no console)
+.\downloadfastw.exe</code></pre>
+        </div>
+
+        <div class="panel-notes">
+          <p class="panel-note">Windows SmartScreen 说明：独立安装程序尚未签名，请选择<strong>更多信息</strong>，再选择<strong>仍要运行</strong>。</p>
+          <p class="panel-note"><strong>Microsoft Store：</strong><a href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">从 Microsoft Store 获取 Download Fast</a>，已签名并由商店保持更新。只要 Download Fast 处于打开状态，浏览器扩展无需额外设置（商店版 0.1.2 或更高，扩展 0.1.1 或更高）。</p>
+        </div>
+      </div>
+
+      <!-- Linux Guide Panel -->
+      <div id="linux-install" class="install-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title-row">
+              <h3>Linux（从源码构建）</h3>
+              <span class="mono muted-tag">计划提供预编译包</span>
+            </div>
+            <p class="panel-desc">GitHub 目前只发布 Windows 程序，因此还没有 <code>.AppImage</code>、<code>.deb</code> 或 <code>.rpm</code>。在任意发行版上从源码构建约需五分钟，共五步。</p>
+          </div>
+        </div>
+
+        <div class="step-label">第 1 步 — 为你的发行版安装构建工具和图形库</div>
+        <div class="distro-tabs" role="tablist" aria-label="Linux 发行版">
+          <button type="button" class="distro-tab active" role="tab" aria-selected="true" data-distro="debian">Debian / Ubuntu / Mint / Pop!_OS</button>
+          <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="fedora">Fedora / Nobara / RHEL</button>
+          <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="arch">Arch / EndeavourOS / CachyOS / Manjaro</button>
+          <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="opensuse">openSUSE</button>
+          <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="alpine">Alpine Linux</button>
+          <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="void">Void Linux</button>
+          <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="source">开发者</button>
+        </div>
+
+        <div class="distro-panels">
+          <div class="distro-panel active" role="tabpanel" data-distro-panel="debian">
+            <div class="code-block">
+              <div class="code-bar"><span>Debian, Ubuntu, Linux Mint, Pop!_OS, and elementary OS</span><button type="button" class="copy-btn" data-copy>复制</button></div>
+              <pre><code>sudo apt update
+sudo apt install -y build-essential pkg-config git curl libfontconfig1-dev libxkbcommon-dev \
+  libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev</code></pre>
+            </div>
+          </div>
+
+          <div class="distro-panel" role="tabpanel" data-distro-panel="fedora">
+            <div class="code-block">
+              <div class="code-bar"><span>Fedora、Nobara、RHEL、Rocky 和 AlmaLinux</span><button type="button" class="copy-btn" data-copy>复制</button></div>
+              <pre><code>sudo dnf install -y gcc pkgconf-pkg-config git curl fontconfig-devel libxkbcommon-devel \
+  libXcursor-devel libXrandr-devel libXi-devel mesa-libGL-devel</code></pre>
+            </div>
+          </div>
+
+          <div class="distro-panel" role="tabpanel" data-distro-panel="arch">
+            <div class="code-block">
+              <div class="code-bar"><span>Arch Linux, EndeavourOS, CachyOS, Manjaro, and Garuda</span><button type="button" class="copy-btn" data-copy>复制</button></div>
+              <pre><code>sudo pacman -S --needed base-devel pkgconf git fontconfig libxkbcommon \
+  libxcursor libxrandr libxi mesa rustup</code></pre>
+            </div>
+          </div>
+
+          <div class="distro-panel" role="tabpanel" data-distro-panel="opensuse">
+            <div class="code-block">
+              <div class="code-bar"><span>openSUSE Tumbleweed 和 Leap</span><button type="button" class="copy-btn" data-copy>复制</button></div>
+              <pre><code>sudo zypper install -y gcc pkg-config git curl fontconfig-devel libxkbcommon-devel \
+  libXcursor-devel libXrandr-devel libXi-devel Mesa-libGL-devel</code></pre>
+            </div>
+          </div>
+
+          <div class="distro-panel" role="tabpanel" data-distro-panel="alpine">
+            <div class="code-block">
+              <div class="code-bar"><span>Alpine Linux</span><button type="button" class="copy-btn" data-copy>复制</button></div>
+              <pre><code>sudo apk add build-base pkgconf git curl fontconfig-dev libxkbcommon-dev \
+  libxcursor-dev libxrandr-dev libxi-dev mesa-dev</code></pre>
+            </div>
+          </div>
+
+          <div class="distro-panel" role="tabpanel" data-distro-panel="void">
+            <div class="code-block">
+              <div class="code-bar"><span>Void Linux</span><button type="button" class="copy-btn" data-copy>复制</button></div>
+              <pre><code>sudo xbps-install -Sy base-devel pkg-config git curl fontconfig-devel libxkbcommon-devel \
+  libXcursor-devel libXrandr-devel libXi-devel MesaLib-devel</code></pre>
+            </div>
+          </div>
+
+          <div class="distro-panel" role="tabpanel" data-distro-panel="source">
+            <p class="panel-note">完成第 1–3 步并安装 <strong>Node.js 18+</strong> 后，还可以运行测试，并构建本地 <code>.deb</code>、<code>.rpm</code> 和 <code>.AppImage</code> 软件包。</p>
+            <div class="code-stack">
+              <div class="code-block">
+                <div class="code-bar"><span>Linux — 测试、构建扩展和软件包</span><button type="button" class="copy-btn" data-copy>复制</button></div>
+                <pre><code>cargo test --workspace           # engine, CLI, bridge &amp; window tests
+node --test extension/test       # WebExtension logic tests
+node extension/build.js          # extension/dist/{firefox,chrome} + zips
+bash packaging/build-packages.sh # your own dist/*.deb, *.rpm, *.AppImage
+bash packaging/smoke-test.sh     # install &amp; verify .deb on Debian/Ubuntu</code></pre>
+              </div>
+              <div class="code-block">
+                <div class="code-bar"><span>Windows — Rust MSVC + VS C++ Build Tools + Node 18+ + Inno Setup 6</span><button type="button" class="copy-btn" data-copy>复制</button></div>
+                <pre><code>powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1
+# Outputs dist\DownloadFast-&lt;version&gt;-setup.exe and portable zip</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-stack">
+          <div class="code-block">
+            <div class="code-bar"><span>第 2 步 — 安装 Rust (stable)，然后重新打开终端</span><button type="button" class="copy-btn" data-copy>复制</button></div>
+            <pre><code># Arch-based (rustup was installed in step 1):
+rustup default stable
+
+# Every other distro:
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-bar"><span>第 3 步 — 克隆并编译（约 5 分钟）</span><button type="button" class="copy-btn" data-copy>复制</button></div>
+            <pre><code>git clone https://github.com/danny19862025/download-fast.git
+cd download-fast
+cargo build --release --locked -p downloadfast</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-bar"><span>第 4 步 — 安装程序、启动项和图标</span><button type="button" class="copy-btn" data-copy>复制</button></div>
+            <pre><code>install -Dm755 target/release/downloadfast ~/.local/bin/downloadfast
+install -Dm644 packaging/downloadfast.svg ~/.local/share/icons/hicolor/scalable/apps/downloadfast.svg
+install -Dm644 packaging/downloadfast.png ~/.local/share/icons/hicolor/256x256/apps/downloadfast.png
+mkdir -p ~/.local/share/applications
+sed "s|^Exec=downloadfast|Exec=$HOME/.local/bin/downloadfast|" packaging/downloadfast.desktop \
+  &gt; ~/.local/share/applications/downloadfast.desktop</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-bar"><span>第 5 步 — 注册浏览器并启动 Download Fast</span><button type="button" class="copy-btn" data-copy>复制</button></div>
+            <pre><code>~/.local/bin/downloadfast setup-browser   # Firefox, Chrome, Chromium, Brave, Edge &amp; Vivaldi
+~/.local/bin/downloadfast                 # opens the window</code></pre>
+          </div>
+        </div>
+
+        <p class="panel-note">Download Fast 也会出现在应用启动器中（如未立即出现，请注销后重新登录）。然后从浏览器商店添加扩展。命令适用于 bash、zsh 和 fish。<strong>更新方法：</strong>在 <code>download-fast</code> 中运行 <code>git pull</code>，然后重复第 3 步和第 4 步的第一行。</p>
+
+        <div class="deps-wrap">
+          <h4>Linux 依赖</h4>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>组件</th>
+                  <th>库与工具</th>
+                  <th>何时需要</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>图形界面运行库 (Slint / OpenGL / X11)</strong></td>
+                  <td><code>fontconfig</code>, <code>libxkbcommon</code>, <code>libXcursor</code>, <code>libXrandr</code>, <code>libXi</code>, <code>Mesa / libGL</code></td>
+                  <td>运行 <code>downloadfast</code>（多数桌面已预装）</td>
+                </tr>
+                <tr>
+                  <td><strong>从源代码构建</strong></td>
+                  <td>通过 rustup 安装的 <strong>Rust (stable)</strong>、C 编译器、<code>pkg-config</code>、<code>git</code>，以及 <code>-dev</code> / <code>-devel</code> 图形头文件</td>
+                  <td>上面的第 1–3 步</td>
+                </tr>
+                <tr>
+                  <td><strong>扩展打包</strong></td>
+                  <td><strong>Node.js 18+</strong></td>
+                  <td>仅供构建和测试 Manifest V3 ZIP 的开发者使用</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="install-footer">
+          <span>数据：<code>~/.local/share/downloadfast</code> · 卸载：运行 <code>downloadfast setup-browser --remove</code>，然后删除 <code>~/.local/bin/downloadfast</code> 和 <code>~/.local/share/applications/downloadfast.desktop</code></span>
+          <a class="inline-link" href="https://github.com/danny19862025/download-fast#linux-installation--dependencies" target="_blank" rel="noopener">GitHub 上的完整 README</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- More Free Apps Directory -->
+  <section id="projects" class="section">
+    <div class="container">
+      <div class="section-head section-head-row">
+        <div>
+          <p class="section-label">更多软件</p>
+          <h2>Danny Rudd 的其他开源桌面应用</h2>
+          <p class="section-lead">免费的 Windows 和 Linux 实用工具，全部发布在 GitHub。</p>
+        </div>
+        <a class="inline-link" href="https://github.com/danny19862025?tab=repositories" target="_blank" rel="noopener">GitHub 上的所有仓库</a>
+      </div>
+
+      <div class="app-directory" role="list">
+        <div class="app-row" role="listitem">
+          <div class="app-name">Still</div>
+          <div class="app-desc">安静可定制的桌面时钟小组件，16 款预设和 8 种布局</div>
+          <div class="app-plat mono">Windows 11 · Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/still-clock/" target="_blank" rel="noopener">网站</a>
+            <a href="https://github.com/danny19862025/still-clock" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Orbit File Manager</div>
+          <div class="app-desc">用 WPF 和 Avalonia 打造的快速文件管理器</div>
+          <div class="app-plat mono">Windows · Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/orbit-file-manager/" target="_blank" rel="noopener">网站</a>
+            <a href="https://github.com/danny19862025/orbit-file-manager" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Easy Notch</div>
+          <div class="app-desc">Dynamic Island 风格刘海：时钟、天气、音乐、计时、笔记和剪贴板</div>
+          <div class="app-plat mono">Windows · Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/easy-notch/" target="_blank" rel="noopener">网站</a>
+            <a href="https://github.com/danny19862025/easy-notch" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">SideStage</div>
+          <div class="app-desc">常用应用和最小化窗口收在一个边缘侧边栏</div>
+          <div class="app-plat mono">Windows 11 · Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/sidestage/" target="_blank" rel="noopener">网站</a>
+            <a href="https://github.com/danny19862025/sidestage" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Prism Monitor</div>
+          <div class="app-desc">始终置顶的小组件，显示风扇转速、游戏 FPS 和蓝牙电量</div>
+          <div class="app-plat mono">Windows · Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/prism-monitor/" target="_blank" rel="noopener">网站</a>
+            <a href="https://github.com/danny19862025/prism-monitor" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Lumen Cursor FX</div>
+          <div class="app-desc">全系统光标特效：点击特效、拖尾、粒子和聚光灯</div>
+          <div class="app-plat mono">Windows · Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/lumen-cursor-fx/" target="_blank" rel="noopener">网站</a>
+            <a href="https://github.com/danny19862025/lumen-cursor-fx" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Pulse</div>
+          <div class="app-desc">支持 YouTube Music、Spotify、Apple Music 和 SoundCloud 的桌面播放器，带 10 段均衡器</div>
+          <div class="app-plat mono">Windows</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/Pulse/" target="_blank" rel="noopener">网站</a>
+            <a href="https://github.com/danny19862025/Pulse" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">FileWheel</div>
+          <div class="app-desc">用 Rust 和 GTK 4 打造的环形拖放文件转换器与工具轮盘</div>
+          <div class="app-plat mono">Linux · Windows</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/FileWheel/" target="_blank" rel="noopener">网站</a>
+            <a href="https://github.com/danny19862025/FileWheel" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">ArchEasy</div>
+          <div class="app-desc">Arch Linux 软件浏览器，涵盖 Pacman、AUR、Flatpak、预设和备份</div>
+          <div class="app-plat mono">Arch Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/ArchEasy/" target="_blank" rel="noopener">网站</a>
+            <a href="https://github.com/danny19862025/ArchEasy" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Spotlight</div>
+          <div class="app-desc">用 Rust 和 GTK 4 打造的启动器：应用、文件、剪贴板和本地 AI</div>
+          <div class="app-plat mono">Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/spotlight/" target="_blank" rel="noopener">网站</a>
+            <a href="https://github.com/danny19862025/spotlight" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Easy File</div>
+          <div class="app-desc">用 Rust 和 Tauri 打造的文件管理器，带拆分窗格、主题和云同步</div>
+          <div class="app-plat mono">Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/easy-file/" target="_blank" rel="noopener">网站</a>
+            <a href="https://github.com/danny19862025/easy-file" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Hyprland Studio</div>
+          <div class="app-desc">在十多个发行版上一键安装并定制 Hyprland</div>
+          <div class="app-plat mono">Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/hyprland-studio/" target="_blank" rel="noopener">网站</a>
+            <a href="https://github.com/danny19862025/hyprland-studio" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Fastfetch Studio</div>
+          <div class="app-desc">Fastfetch 配置工作室，带实时预览、合集和自定义徽标</div>
+          <div class="app-plat mono">Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/fastfetch-studio/" target="_blank" rel="noopener">网站</a>
+            <a href="https://github.com/danny19862025/fastfetch-studio" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final Download CTA -->
+  <section id="download" class="section section-final">
+    <div class="container">
+      <div class="final-card">
+        <div class="final-copy">
+          <div class="final-brand-row">
+            <img src="../assets/logo.svg" alt="" width="24" height="24">
+            <span class="mono muted">v0.1.4 · MIT 许可</span>
+          </div>
+          <h2>安装 Download Fast</h2>
+          <p class="section-lead">原生 Rust 传输，零遥测。下载 Windows 安装程序，或前往 Linux 构建指南。</p>
+          <p class="final-note">独立安装程序尚未签名，Windows SmartScreen 可能会提示：请选择<strong>更多信息</strong>，再选择<strong>仍要运行</strong>。</p>
+        </div>
+
+        <div class="final-actions-col">
+          <div class="final-ctas">
+            <a class="btn btn-primary btn-lg" href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">
+              <svg class="icon-ms" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <rect x="1" y="1" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="8.8" y="1" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="1" y="8.8" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.5"/>
+              </svg> Microsoft Store
+            </a>
+            <a class="btn btn-secondary btn-lg" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe" download>
+              <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="M12 4v11"/>
+                <path d="m7.5 10.5 4.5 4.5 4.5-4.5"/>
+                <path d="M5 19h14"/>
+              </svg> 下载 Windows 版 (.exe)
+            </a>
+          </div>
+          <div class="final-links">
+            <a href="https://github.com/danny19862025/download-fast/releases/latest" target="_blank" rel="noopener">便携 ZIP 与版本</a>
+            <a href="https://addons.mozilla.org/en-US/firefox/addon/download-fast/" target="_blank" rel="noopener">Firefox 扩展</a>
+            <a href="https://microsoftedge.microsoft.com/addons/detail/iaonjdfdcghggijldhoilheddddbannh" target="_blank" rel="noopener">Edge 扩展</a>
+            <a href="https://chromewebstore.google.com/detail/download-fast/kimnhmehlpgdocpbdjpplgphbicfmbfo" target="_blank" rel="noopener">Chrome Web Store</a>
+            <a href="#linux-install">Linux 指南</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>© 2026 Download Fast · MIT 许可</span>
+    <nav class="footer-links" aria-label="页脚链接">
+      <a href="https://github.com/danny19862025/download-fast" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">Microsoft Store</a>
+      <a href="https://addons.mozilla.org/en-US/firefox/addon/download-fast/" target="_blank" rel="noopener">Firefox</a>
+      <a href="https://microsoftedge.microsoft.com/addons/detail/iaonjdfdcghggijldhoilheddddbannh" target="_blank" rel="noopener">Edge</a>
+      <a href="https://chromewebstore.google.com/detail/download-fast/kimnhmehlpgdocpbdjpplgphbicfmbfo" target="_blank" rel="noopener">Chrome</a>
+      <a href="https://github.com/danny19862025/download-fast/blob/main/PRIVACY.md" target="_blank" rel="noopener">隐私</a>
+      <a href="https://github.com/danny19862025/download-fast/issues" target="_blank" rel="noopener">问题反馈</a>
+      <a href="#projects">更多应用</a>
+    </nav>
+  </div>
+</footer>
+
+<script type="application/json" id="js-text">{
+ "Running comparison": "正在比较",
+ "8 streams finished · 1 stream at {percent}%": "8 个连接已完成 · 1 个连接 {percent}%",
+ "Complete": "完成",
+ "8 streams finished · 1 stream at 24%": "8 个连接已完成 · 1 个连接 24%",
+ "Copied": "已复制",
+ "Copy": "复制",
+ "Select and copy": "请选中并复制",
+ "Copy command": "复制命令"
+}</script>
+<script src="../i18n.js"></script>
+<script src="../fire-button.js?v=2"></script>
+<script src="../script.js?v=15"></script>
+</body>
+</html>

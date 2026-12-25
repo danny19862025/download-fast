@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download Fast — Gerenciador de downloads multiconexão para Windows e Linux</title>
+<meta name="description" content="O Download Fast é um gerenciador de downloads nativo em Rust e Slint para Windows e Linux. Divide arquivos em até 32 conexões paralelas, com retomada segura em SQLite, troca de espelho, verificação SHA-256, linha de comando completa e extensões para Firefox, Edge e Chrome.">
+<link rel="icon" href="../assets/favicon.png">
+<meta property="og:title" content="Download Fast — Gerenciador de downloads multiconexão">
+<meta property="og:description" content="Gerenciador de downloads nativo em Rust e Slint com até 32 conexões paralelas, retomada em SQLite, troca de espelho, verificação SHA-256, linha de comando e extensões para Firefox, Edge e Chrome.">
+<meta property="og:image" content="assets/screenshot-downloads.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<link rel="canonical" href="https://danny19862025.github.io/download-fast/pt/">
+<!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/download-fast/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/download-fast/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/download-fast/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/download-fast/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/download-fast/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/download-fast/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/download-fast/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/download-fast/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/download-fast/">
+  <!-- /hreflang -->
+<link rel="stylesheet" href="../style.css?v=16">
+<link rel="stylesheet" href="../lang.css">
+<noscript><style>.fb { display: none; }</style></noscript>
+</head>
+<body>
+<header class="site-header" id="site-header">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label="Página inicial do Download Fast">
+      <svg class="brand-mark" viewBox="0 0 64 64" width="22" height="22" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 16 C 24 16, 26 32, 37 32"/>
+          <path d="M11 48 C 24 48, 26 32, 37 32"/>
+          <path d="M37 32 H 53"/>
+          <path d="M46 24 L 54 32 L 46 40"/>
+        </g>
+      </svg>
+      <span>Download Fast</span>
+    </a>
+
+    <nav class="nav-links" id="nav-links" aria-label="Navegação principal">
+      <a href="#bento">Recursos</a>
+      <a href="#browser">Extensões</a>
+      <a href="#cli">CLI</a>
+      <a href="#install">Windows</a>
+      <a href="#linux-install">Linux</a>
+      <a href="#projects">Mais apps</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a class="nav-text-link" href="https://github.com/danny19862025/download-fast" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary btn-nav" href="#download">Baixar</a>
+      <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: Português (Brasil)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">Português (Brasil)</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR" aria-current="true">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Abrir ou fechar o menu" aria-expanded="false" aria-controls="nav-links">
+        <svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="17" x2="20" y2="17"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Scene Hero + Rising Product Stage -->
+  <section class="hero">
+    <div class="hero-scene" aria-hidden="true">
+      <img
+        src="../assets/hero-tracks.webp"
+        width="1344"
+        height="756"
+        alt=""
+        fetchpriority="high"
+        decoding="async"
+      >
+      <div class="hero-scene-fade"></div>
+    </div>
+
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <h1 class="hero-title" id="hero-title"><span class="mark">Downloads<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 5 C 22 8, 48 3, 70 5.5 S 92 6, 98 4"/></svg></span> em paralelo,<br>retomados no byte</h1>
+        <p class="hero-lead">Um gerenciador de downloads nativo em Rust e Slint para Windows e Linux. Divide arquivos em até 32 conexões paralelas, salva o estado a cada segundo em SQLite, verifica SHA-256 e se conecta ao Firefox, Edge e Chrome.</p>
+
+        <div class="hero-ctas">
+          <button class="fb fb-primary" type="button" data-off="Microsoft Store" data-on="Abrindo a loja" data-href="https://apps.microsoft.com/detail/9N9SD5556HLB" data-new-tab><svg class="icon-ms" data-fb-icon viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1" y="1" width="6.2" height="6.2" rx="0.5"/><rect x="8.8" y="1" width="6.2" height="6.2" rx="0.5"/><rect x="1" y="8.8" width="6.2" height="6.2" rx="0.5"/><rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.5"/></svg>Microsoft Store</button>
+          <noscript><a class="btn btn-primary btn-lg" href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">Microsoft Store</a></noscript>
+          <button class="fb" type="button" data-off="Baixar Windows (.exe)" data-on="Iniciando download" data-href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe">Baixar Windows (.exe)</button>
+          <noscript><a class="btn btn-secondary btn-lg" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe" download>Download Windows (.exe)</a></noscript>
+          <button class="fb" type="button" data-off="Guia para Linux" data-on="Indo para Linux" data-href="#linux-install">Guia para Linux</button>
+          <noscript><a class="btn btn-secondary btn-lg" href="#linux-install">Linux install guide</a></noscript>
+        </div>
+
+        <div class="hero-meta">
+          <span class="mono">v0.1.4</span>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <a href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-windows-x64-portable.zip" download>Portátil (.zip)</a>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <a href="#browser">Extensões do navegador</a>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <span>Licença MIT, zero telemetria</span>
+        </div>
+      </div>
+
+      <!-- Product Preview Stage -->
+      <div class="stage-wrap">
+        <div class="stage-frame" id="stage">
+          <div class="stage-chrome">
+            <div class="chrome-left">
+              <img src="../assets/logo.svg" alt="" width="16" height="16">
+              <span class="chrome-title">Download Fast</span>
+            </div>
+            <div class="stage-tabs" role="tablist" aria-label="Prévias do produto">
+              <button type="button" class="stage-tab active" role="tab" aria-selected="true" data-stage="sim">Motor ao vivo</button>
+              <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="downloads">Tela de downloads</button>
+              <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="add">Adicionar e espelhos</button>
+            </div>
+            <div class="chrome-meta mono">v0.1.4 · Rust + Slint</div>
+          </div>
+
+          <!-- Panel 1: Interactive Multi-Stream Engine Simulator -->
+          <div class="stage-panel active" role="tabpanel" data-stage-panel="sim">
+            <div class="sim-app" translate="no">
+              <aside class="sim-sidebar" aria-hidden="true">
+                <div class="sim-section-label">Library</div>
+                <div class="sim-nav-item active">
+                  <svg class="icon" viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                  <span>All downloads</span>
+                  <span class="sim-count mono">4</span>
+                </div>
+                <div class="sim-nav-item">
+                  <svg class="icon" viewBox="0 0 24 24" width="16" height="16"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>
+                  <span>Active</span>
+                  <span class="sim-count mono accent">1</span>
+                </div>
+                <div class="sim-nav-item">
+                  <svg class="icon" viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                  <span>Queued</span>
+                  <span class="sim-count mono">1</span>
+                </div>
+                <div class="sim-nav-item">
+                  <svg class="icon" viewBox="0 0 24 24" width="16" height="16"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Completed</span>
+                  <span class="sim-count mono">2</span>
+                </div>
+
+                <div class="sim-section-label sim-section-gap">Types</div>
+                <div class="sim-nav-item muted">
+                  <svg class="icon" viewBox="0 0 24 24" width="16" height="16"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6"/><path d="M9 13h6"/></svg>
+                  <span>Programs</span>
+                  <span class="sim-count mono">2</span>
+                </div>
+                <div class="sim-nav-item muted">
+                  <svg class="icon" viewBox="0 0 24 24" width="16" height="16"><rect x="2" y="6" width="14" height="12" rx="2"/><polygon points="22 8 16 12 22 16 22 8"/></svg>
+                  <span>Video</span>
+                  <span class="sim-count mono">1</span>
+                </div>
+                <div class="sim-nav-item muted">
+                  <svg class="icon" viewBox="0 0 24 24" width="16" height="16"><path d="M21 8v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8"/><rect x="1" y="3" width="22" height="5" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+                  <span>Archives</span>
+                  <span class="sim-count mono">1</span>
+                </div>
+              </aside>
+
+              <div class="sim-main">
+                <div class="sim-top-metrics">
+                  <div class="sim-file-info">
+                    <div class="sim-eyebrow">
+                      <span class="live-indicator" id="demo-pulse" aria-hidden="true"></span>
+                      <span>Active transfer</span>
+                      <span class="meta-sep" aria-hidden="true">/</span>
+                      <span id="demo-mirror" class="mirror-tag">Mirror 1 healthy</span>
+                    </div>
+                    <div class="sim-filename mono">ubuntu-24.04.1-desktop-amd64.iso</div>
+                    <div class="sim-subline mono">
+                      <span id="demo-done">0 MB</span> / 1,434 MB
+                      <span class="meta-sep" aria-hidden="true">&middot;</span>
+                      <span id="demo-pct">0%</span>
+                      <span class="meta-sep" aria-hidden="true">&middot;</span>
+                      <span id="demo-conns">8</span> active streams
+                    </div>
+                  </div>
+                  <div class="sim-speed-box">
+                    <div class="sim-speed mono"><span id="demo-speed">0.0</span><small> MB/s</small></div>
+                    <div class="sim-speed-caption">Aggregate throughput</div>
+                  </div>
+                </div>
+
+                <!-- Signature: Segmented byte-map bar -->
+                <div class="segbar-block">
+                  <div class="segbar-head">
+                    <span>Byte segments</span>
+                    <span class="mono muted">Active ranges steal from largest remaining chunk</span>
+                  </div>
+                  <div class="segbar" id="segbar"></div>
+                </div>
+
+                <div class="chart-wrap">
+                  <canvas class="sparkline" id="sparkline" width="760" height="88" aria-hidden="true"></canvas>
+                </div>
+
+                <div class="sim-toolbar">
+                  <label class="slider-wrap" for="conn-slider">
+                    <span>Connections</span>
+                    <input type="range" id="conn-slider" min="1" max="32" value="8" step="1">
+                    <span class="mono slider-val" id="conn-label">8</span>
+                  </label>
+                  <div class="sim-actions">
+                    <button type="button" class="mini-btn" id="demo-pause">Pause</button>
+                    <button type="button" class="mini-btn" id="demo-failover">Simulate failover</button>
+                    <button type="button" class="mini-btn" id="demo-reset">Restart</button>
+                  </div>
+                </div>
+
+                <div class="sim-queue-strip">
+                  <div class="q-row">
+                    <span class="q-name mono">annual-report-2026.pdf</span>
+                    <span class="q-size mono">13.9 MiB</span>
+                    <span class="q-state ok mono">SHA-256 verified</span>
+                  </div>
+                  <div class="q-row">
+                    <span class="q-name mono">blender-4.2-linux-x64.tar.xz</span>
+                    <span class="q-size mono">348.2 MiB</span>
+                    <span class="q-state mono">Queued</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Real Downloads Screenshot -->
+          <div class="stage-panel stage-screenshot" role="tabpanel" data-stage-panel="downloads">
+            <img src="../assets/screenshot-downloads.png" width="1280" height="800" loading="lazy" alt="Janela do Download Fast com downloads ativos em várias conexões, barra Library, velocidade ao vivo e painel inferior">
+          </div>
+
+          <!-- Panel 3: Real Add Downloads Screenshot -->
+          <div class="stage-panel stage-screenshot" role="tabpanel" data-stage-panel="add">
+            <img src="../assets/screenshot-add.png" width="1280" height="800" loading="lazy" alt="Janela de adição com troca de espelho, número de conexões, organização automática por pasta e verificação SHA-256">
+          </div>
+        </div>
+
+        <div class="stage-dock-hint">
+          <span><kbd>Ctrl+N</kbd> Adicionar links</span>
+          <span><kbd>Space</kbd> Pausar ou retomar</span>
+          <span><kbd>Del</kbd> Remover</span>
+          <span><kbd>Double-click</kbd> Abrir arquivo concluído</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Proof Metrics Strip -->
+  <section class="metrics-band" aria-label="Principais recursos">
+    <div class="container">
+      <div class="metrics-strip">
+        <div class="metric-item">
+          <div class="metric-value mono">32</div>
+          <div class="metric-label">Conexões paralelas por arquivo, com divisão dinâmica</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value mono">1 s</div>
+          <div class="metric-label">Intervalo de gravação em SQLite e <code>.part</code> para retomar</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value mono">8</div>
+          <div class="metric-label">Limite de conexões por servidor, com espera em HTTP 429 e 503</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value mono">0 B</div>
+          <div class="metric-label">Telemetria, análises, anúncios ou cookies coletados</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Engine Features -->
+  <section id="bento" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-label">Motor principal</p>
+        <h2>Feito em Rust para transferências previsíveis</h2>
+        <p class="section-lead">Interface nativa Slint, sem Electron nem adware, com estado local em SQLite que você pode inspecionar.</p>
+      </div>
+
+      <div class="feature-grid">
+        <!-- Feature 1 (7 cols): Dynamic Segment Stealing -->
+        <article class="card span-7" id="race">
+          <div class="card-top">
+            <div>
+              <p class="card-label">Divisão dinâmica de segmentos</p>
+              <h3>Divide um arquivo em até 32 conexões paralelas</h3>
+            </div>
+            <button type="button" class="mini-btn" id="race-replay">Repetir</button>
+          </div>
+          <p class="card-desc">Quando uma conexão termina seu trecho, ela divide ao meio o maior que resta. Assim nenhuma fica parada enquanto uma lenta atrasa o final.</p>
+
+          <div class="race-box">
+            <div class="lane">
+              <div class="lane-label">
+                <span>Uma conexão</span>
+                <span class="mono muted">1 conexão</span>
+              </div>
+              <div class="track"><div class="fill fill-slow" id="race-slow"></div></div>
+              <div class="lane-time mono" id="race-slow-t">0%</div>
+            </div>
+            <div class="lane">
+              <div class="lane-label">
+                <span>Download Fast</span>
+                <span class="mono accent">8 conexões</span>
+              </div>
+              <div class="track multi" id="race-fast"></div>
+              <div class="lane-time mono" id="race-fast-t">0%</div>
+            </div>
+            <div class="race-foot">
+              <span class="mono race-status" id="race-status">Comparando</span>
+              <span class="muted">Servidores sem suporte a intervalos usam 1 conexão</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Feature 2 (5 cols): Crash-Proof Resume -->
+        <article class="card span-5">
+          <p class="card-label">Gravação em SQLite e .part</p>
+          <h3>Pause, feche ou reinicie sem perder o progresso</h3>
+          <p class="card-desc">Cada segmento ativo grava sua posição a cada segundo em <code>downloadfast.db</code>, ao lado de <code>&lt;name&gt;.part</code>.</p>
+
+          <div class="micro-list">
+            <div class="micro-row">
+              <span class="status-dot ok" aria-hidden="true"></span>
+              <span class="micro-text">Ponto gravado · 842.6 MiB</span>
+              <span class="micro-meta mono">1.0 s</span>
+            </div>
+            <div class="micro-row">
+              <span class="status-dot warn" aria-hidden="true"></span>
+              <span class="micro-text">Reinício ou queda de rede</span>
+              <span class="micro-meta mono">0 B perdidos</span>
+            </div>
+            <div class="micro-row">
+              <span class="status-dot accent" aria-hidden="true"></span>
+              <span class="micro-text">Retomado com 8 conexões</span>
+              <span class="micro-meta mono accent">Ativo</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Feature 3 (5 cols): Mirrors & SHA-256 -->
+        <article class="card span-5">
+          <p class="card-label">Espelhos e integridade</p>
+          <h3>Troca automática de espelho e verificação SHA-256</h3>
+          <p class="card-desc">Associe vários espelhos ao mesmo arquivo. Os parados ou de tamanho diferente são descartados, e o arquivo pronto é comparado com seu SHA-256.</p>
+
+          <div class="micro-list">
+            <div class="micro-row">
+              <span class="status-dot err" aria-hidden="true"></span>
+              <span class="micro-text mono">mirror-eu.example.org</span>
+              <span class="micro-meta mono">Parado, ignorado</span>
+            </div>
+            <div class="micro-row">
+              <span class="status-dot ok" aria-hidden="true"></span>
+              <span class="micro-text mono">mirror-us.example.org</span>
+              <span class="micro-meta mono">Ativo</span>
+            </div>
+            <div class="micro-row micro-row-hash">
+              <span class="micro-meta mono">SHA-256</span>
+              <span class="micro-text mono muted">e3b0c442...98fc1c14</span>
+              <span class="micro-meta mono ok">Verificado</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Feature 4 (7 cols): Tidy Folders & Night Schedule -->
+        <article class="card span-7">
+          <p class="card-label">Fila, limites e organização</p>
+          <h3>Pastas por tipo e horários de download</h3>
+          <p class="card-desc">Os arquivos vão para sete pastas sem sobrescrever nada. Defina um limite geral de velocidade ou um horário diário como <code>23:00–07:00</code>.</p>
+
+          <div class="folder-list" aria-label="Categorias de pastas automáticas">
+            <span class="tag">Vídeo</span>
+            <span class="tag">Música</span>
+            <span class="tag">Compactados</span>
+            <span class="tag">Documentos</span>
+            <span class="tag">Programas</span>
+            <span class="tag">Imagens</span>
+            <span class="tag">Outros</span>
+          </div>
+
+          <div class="schedule-block">
+            <div class="sched-ruler mono" aria-hidden="true">
+              <span>00:00</span>
+              <span>06:00</span>
+              <span>12:00</span>
+              <span>18:00</span>
+              <span>24:00</span>
+            </div>
+            <div class="sched-track">
+              <div class="sched-seg sched-early"></div>
+              <div class="sched-seg sched-late"></div>
+              <span class="sched-label mono">Horário ativo 23:00–07:00</span>
+            </div>
+            <div class="sched-meta mono">
+              <span>Limite 2 MiB/s</span>
+              <span>Fila: 2 por vez</span>
+              <span>Nunca sobrescreve</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Feature 5 (6 cols): Interactive 6 Native Themes (scoped preview inside card) -->
+        <article class="card span-6">
+          <p class="card-label">Aparência nativa</p>
+          <h3>Seis temas combinando com o Windows 11</h3>
+          <p class="card-desc">Ajuste o fundo, o painel, o modo escuro ou claro e a barra de título do Windows 11 no Download Fast. Escolha uma cor para ver a paleta.</p>
+
+          <div class="theme-preview-window" translate="no" id="theme-preview" data-preview-theme="space" aria-live="polite">
+            <div class="tp-bar">
+              <span class="tp-title mono" id="tp-title">Space &middot; dark</span>
+              <span class="tp-speed mono">41.8 MiB/s</span>
+            </div>
+            <div class="tp-body">
+              <div class="tp-row">
+                <span class="mono">debian-12.7-amd64.iso</span>
+                <span class="mono tp-pct">68%</span>
+              </div>
+              <div class="tp-track">
+                <span class="tp-fill"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="theme-cards" role="group" aria-label="Prévia dos temas do app">
+            <button type="button" class="theme-chip active" data-preview-set="space" aria-pressed="true"><i class="sw sw-space"></i>Space</button>
+            <button type="button" class="theme-chip" data-preview-set="midnight" aria-pressed="false"><i class="sw sw-midnight"></i>Midnight</button>
+            <button type="button" class="theme-chip" data-preview-set="ocean" aria-pressed="false"><i class="sw sw-ocean"></i>Ocean</button>
+            <button type="button" class="theme-chip" data-preview-set="plum" aria-pressed="false"><i class="sw sw-plum"></i>Plum</button>
+            <button type="button" class="theme-chip" data-preview-set="ember" aria-pressed="false"><i class="sw sw-ember"></i>Ember</button>
+            <button type="button" class="theme-chip" data-preview-set="forest" aria-pressed="false"><i class="sw sw-forest"></i>Forest</button>
+          </div>
+        </article>
+
+        <!-- Feature 6 (6 cols): Polite & Private by Design -->
+        <article class="card span-6">
+          <p class="card-label">Respeito aos servidores e privacidade</p>
+          <h3>Educado com os servidores, local por padrão</h3>
+          <p class="card-desc">Respeita HTTP <code>429</code> e <code>503</code> e o cabeçalho <code>Retry-After</code>, usa no máximo 8 conexões por servidor e mantém a comunicação interna em <code>127.0.0.1</code> com um token por usuário em <code>ipc.json</code>. Só HTTP e HTTPS.</p>
+
+          <div class="micro-list">
+            <div class="micro-row">
+              <span class="micro-text">Comunicação interna local</span>
+              <span class="micro-meta mono">127.0.0.1 + token</span>
+            </div>
+            <div class="micro-row">
+              <span class="micro-text">Contas, análises e telemetria</span>
+              <span class="micro-meta mono">Nenhuma</span>
+            </div>
+            <div class="micro-row">
+              <span class="micro-text">Documento de política</span>
+              <a class="inline-link" href="https://github.com/danny19862025/download-fast/blob/main/PRIVACY.md" target="_blank" rel="noopener">Ler a política de privacidade</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Browser Extensions -->
+  <section id="browser" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-label">Integração com o navegador</p>
+        <h2>Extensões para Firefox, Edge e Chrome</h2>
+        <p class="section-lead">Envie downloads do navegador para o Download Fast só localmente via Native Messaging, ou copie um link no Windows para capturá-lo.</p>
+      </div>
+
+      <div class="ext-layout">
+        <div class="ext-left">
+          <div class="store-list" id="extension">
+            <a class="store-row" href="https://addons.mozilla.org/en-US/firefox/addon/download-fast/" target="_blank" rel="noopener">
+              <div class="store-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9"/><path d="M7.5 8.5c2-1.5 5.5-1.5 7.5.8 2.2 2.4 1.6 6-1.2 7.4-2.2 1.1-5 .2-5.8-2.2-.5-1.5.2-3 1.5-3.6"/></svg>
+              </div>
+              <div class="store-info">
+                <span class="store-name">Mozilla Firefox</span>
+                <span class="store-sub">Firefox Add-ons (AMO) · Firefox 128+</span>
+              </div>
+              <span class="store-action">Adicionar ao Firefox</span>
+            </a>
+
+            <a class="store-row" href="https://microsoftedge.microsoft.com/addons/detail/iaonjdfdcghggijldhoilheddddbannh" target="_blank" rel="noopener">
+              <div class="store-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" width="18" height="18"><path d="M12 3a9 9 0 1 0 9 9c0-3-2.5-5-5.5-5S10 9 10 11.5 12 15 14 15"/><path d="M3.5 14.5C5 11 9 9.5 12 11"/></svg>
+              </div>
+              <div class="store-info">
+                <span class="store-name">Microsoft Edge</span>
+                <span class="store-sub">Loja Microsoft Edge Add-ons</span>
+              </div>
+              <span class="store-action">Obter para Edge</span>
+            </a>
+
+            <a class="store-row" href="https://chromewebstore.google.com/detail/download-fast/kimnhmehlpgdocpbdjpplgphbicfmbfo" target="_blank" rel="noopener">
+              <div class="store-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5h8.2"/><path d="M9 13.8 4.9 6.7"/><path d="m15 13.8-4.1 7.1"/></svg>
+              </div>
+              <div class="store-info">
+                <span class="store-name">Chrome e Brave</span>
+                <span class="store-sub">Chrome Web Store · Chrome, Brave e Chromium</span>
+              </div>
+              <span class="store-action">Adicionar ao Chrome</span>
+            </a>
+          </div>
+
+          <div class="howto">
+            <details open>
+              <summary>Configurar no Mozilla Firefox</summary>
+              <ol>
+                <li>Instale o Download Fast no Windows ou Linux. Com o ZIP portátil ou no Linux, rode <code>downloadfast setup-browser</code> uma vez. Pela Microsoft Store não há nada a configurar: deixe o Download Fast aberto.</li>
+                <li>Abra a <a href="https://addons.mozilla.org/en-US/firefox/addon/download-fast/" target="_blank" rel="noopener">página do Firefox Add-ons</a>, escolha <strong>Add to Firefox</strong> e depois <strong>Add</strong>.</li>
+                <li>Inicie um download, ou clique com o botão direito em um link, vídeo ou áudio e escolha <strong>Save with Download Fast</strong>.</li>
+              </ol>
+            </details>
+            <details>
+              <summary>Configurar no Microsoft Edge</summary>
+              <ol>
+                <li>Instale o Download Fast, feche e abra o Edge. Escolha <strong>Turn on extension</strong> quando aparecer.</li>
+                <li>Ou instale pelo <a href="https://microsoftedge.microsoft.com/addons/detail/iaonjdfdcghggijldhoilheddddbannh" target="_blank" rel="noopener">Microsoft Edge Add-ons</a> com <strong>Get</strong> e depois <strong>Add extension</strong>.</li>
+              </ol>
+            </details>
+            <details id="chrome-howto">
+              <summary>Configurar no Chrome ou Brave</summary>
+              <ol>
+                <li>Instale o Download Fast, feche e abra o Chrome ou Brave. No Windows, escolha <strong>Enable extension</strong> quando o Chrome mostrar New extension added.</li>
+                <li>Ou instale pela <a href="https://chromewebstore.google.com/detail/download-fast/kimnhmehlpgdocpbdjpplgphbicfmbfo" target="_blank" rel="noopener">Chrome Web Store</a> com <strong>Add to Chrome</strong>. O Brave e outros navegadores Chromium usam a mesma página.</li>
+                <li>As três páginas também estão no botão <strong>Extensions</strong> do Download Fast.</li>
+                <li>Sem extensão no Windows, clique com o botão direito em um link e escolha <strong>Copy link</strong>: o Download Fast captura sozinho.</li>
+              </ol>
+            </details>
+            <details>
+              <summary>Solução de problemas e privacidade</summary>
+              <ol>
+                <li>Clique no botão do Download Fast na barra para abrir ou focar a janela.</li>
+                <li>Janelas privadas, arquivos abaixo do seu tamanho mínimo e sites ignorados ficam no navegador. O Download Fast nunca lê cookies; coloque na lista os sites que exigem login.</li>
+                <li>Rode <code>downloadfast setup-browser</code> (ou reinstale no Windows) para reparar a conexão.</li>
+                <li>Versão da Microsoft Store: confira se o Download Fast está aberto e escolha <strong>Check again</strong> nos ajustes da extensão.</li>
+              </ol>
+            </details>
+          </div>
+        </div>
+
+        <div class="ext-right">
+          <div class="handoff-card" aria-label="Prévia do envio pelo botão direito">
+            <div class="handoff-bar">
+              <span class="handoff-addr mono">downloads.example.org/releases/</span>
+              <span class="handoff-badge mono">Local IPC</span>
+            </div>
+            <div class="handoff-canvas">
+              <div class="handoff-file-line">
+                <span class="mono">photo-editor-3.2-setup.exe</span>
+                <span class="mono muted">248 MiB</span>
+              </div>
+
+              <div class="ctx-menu" role="presentation">
+                <div class="ctx-item">Open link in new tab</div>
+                <div class="ctx-item">Copy link address</div>
+                <div class="ctx-item active">
+                  <img src="../assets/logo.svg" alt="" width="14" height="14">
+                  <span>Save with Download Fast</span>
+                </div>
+              </div>
+
+              <div class="handoff-toast">
+                <img src="../assets/logo.svg" alt="" width="20" height="20">
+                <div class="handoff-toast-text">
+                  <span class="handoff-toast-title">Handed to Download Fast</span>
+                  <span class="handoff-toast-sub mono">photo-editor-3.2-setup.exe · 8 streams</span>
+                </div>
+                <span class="handoff-toast-state mono ok">Queued</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLI Playground -->
+  <section id="cli" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-label">Linha de comando</p>
+        <h2>Linha de comando que compartilha o estado do app</h2>
+        <p class="section-lead">Inicie downloads, associe espelhos e SHA-256, programe limites noturnos ou rode sem interface como serviço no mesmo banco de dados.</p>
+      </div>
+
+      <div class="cli-card">
+        <div class="cli-bar">
+          <div class="cli-tabs" role="tablist" aria-label="Exemplos de linha de comando">
+            <button type="button" class="cli-tab active" role="tab" aria-selected="true" data-cli="get">Download rápido</button>
+            <button type="button" class="cli-tab" role="tab" aria-selected="false" data-cli="mirrors">Espelhos + SHA-256</button>
+            <button type="button" class="cli-tab" role="tab" aria-selected="false" data-cli="schedule">Fila e horário</button>
+            <button type="button" class="cli-tab" role="tab" aria-selected="false" data-cli="daemon">Serviço e ponte</button>
+          </div>
+          <button type="button" class="copy-btn" id="cli-copy">Copiar comando</button>
+        </div>
+        <div class="cli-body">
+          <pre id="cli-screen" aria-live="polite"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Windows & Linux Installation -->
+  <section id="install" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-label">Instalação</p>
+        <h2>Instale no Windows ou compile no Linux</h2>
+        <p class="section-lead">Baixe já o instalador do Windows ou o pacote da Microsoft Store, ou compile no Linux em cinco passos.</p>
+      </div>
+
+      <!-- Windows Panel -->
+      <div class="install-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title-row">
+              <h3>Windows 10 e 11 (x64)</h3>
+              <span class="mono version-tag">v0.1.4</span>
+            </div>
+            <p class="panel-desc">Instala por usuário sem administrador (ou para todos, se escolher), adiciona <code>downloadfast</code> ao PATH e registra Firefox, Edge, Chrome e Brave.</p>
+          </div>
+          <div class="panel-ctas">
+            <a class="btn btn-primary btn-sm" href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">
+              <svg class="icon-ms" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                <rect x="1" y="1" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="8.8" y="1" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="1" y="8.8" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.5"/>
+              </svg> Microsoft Store
+            </a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe" download>
+              <svg class="icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                <path d="M12 4v11"/>
+                <path d="m7.5 10.5 4.5 4.5 4.5-4.5"/>
+                <path d="M5 19h14"/>
+              </svg> Baixar instalador (.exe)
+            </a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-windows-x64-portable.zip" download>Portátil (.zip)</a>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-bar">
+            <span>ZIP portátil — conectar as extensões e abrir o app (PowerShell)</span>
+            <button type="button" class="copy-btn" data-copy>Copiar</button>
+          </div>
+          <pre><code># 1. Extract DownloadFast-0.1.4-windows-x64-portable.zip anywhere
+# 2. Connect Firefox, Edge, Chrome &amp; Brave native messaging (once)
+.\downloadfast.exe setup-browser
+
+# 3. Launch the window (no console)
+.\downloadfastw.exe</code></pre>
+        </div>
+
+        <div class="panel-notes">
+          <p class="panel-note">Sobre o Windows SmartScreen: o instalador independente ainda não é assinado; escolha <strong>Mais informações</strong> e depois <strong>Executar assim mesmo</strong>.</p>
+          <p class="panel-note"><strong>Microsoft Store:</strong> <a href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">baixe o Download Fast na Microsoft Store</a>, assinado e sempre atualizado. As extensões funcionam sem configurar nada enquanto o Download Fast estiver aberto (versão da loja 0.1.2 ou posterior, extensão 0.1.1 ou posterior).</p>
+        </div>
+      </div>
+
+      <!-- Linux Guide Panel -->
+      <div id="linux-install" class="install-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title-row">
+              <h3>Linux (compilar)</h3>
+              <span class="mono muted-tag">Pacotes planejados</span>
+            </div>
+            <p class="panel-desc">As versões no GitHub só trazem binários do Windows, então ainda não há <code>.AppImage</code>, <code>.deb</code> ou <code>.rpm</code>. Compilar leva uns cinco minutos, em cinco passos, em qualquer distribuição.</p>
+          </div>
+        </div>
+
+        <div class="step-label">Passo 1 — instale as ferramentas e bibliotecas de interface da sua distribuição</div>
+        <div class="distro-tabs" role="tablist" aria-label="Distribuição Linux">
+          <button type="button" class="distro-tab active" role="tab" aria-selected="true" data-distro="debian">Debian / Ubuntu / Mint / Pop!_OS</button>
+          <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="fedora">Fedora / Nobara / RHEL</button>
+          <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="arch">Arch / EndeavourOS / CachyOS / Manjaro</button>
+          <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="opensuse">openSUSE</button>
+          <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="alpine">Alpine Linux</button>
+          <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="void">Void Linux</button>
+          <button type="button" class="distro-tab" role="tab" aria-selected="false" data-distro="source">Desenvolvedores</button>
+        </div>
+
+        <div class="distro-panels">
+          <div class="distro-panel active" role="tabpanel" data-distro-panel="debian">
+            <div class="code-block">
+              <div class="code-bar"><span>Debian, Ubuntu, Linux Mint, Pop!_OS, and elementary OS</span><button type="button" class="copy-btn" data-copy>Copiar</button></div>
+              <pre><code>sudo apt update
+sudo apt install -y build-essential pkg-config git curl libfontconfig1-dev libxkbcommon-dev \
+  libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev</code></pre>
+            </div>
+          </div>
+
+          <div class="distro-panel" role="tabpanel" data-distro-panel="fedora">
+            <div class="code-block">
+              <div class="code-bar"><span>Fedora, Nobara, RHEL, Rocky e AlmaLinux</span><button type="button" class="copy-btn" data-copy>Copiar</button></div>
+              <pre><code>sudo dnf install -y gcc pkgconf-pkg-config git curl fontconfig-devel libxkbcommon-devel \
+  libXcursor-devel libXrandr-devel libXi-devel mesa-libGL-devel</code></pre>
+            </div>
+          </div>
+
+          <div class="distro-panel" role="tabpanel" data-distro-panel="arch">
+            <div class="code-block">
+              <div class="code-bar"><span>Arch Linux, EndeavourOS, CachyOS, Manjaro, and Garuda</span><button type="button" class="copy-btn" data-copy>Copiar</button></div>
+              <pre><code>sudo pacman -S --needed base-devel pkgconf git fontconfig libxkbcommon \
+  libxcursor libxrandr libxi mesa rustup</code></pre>
+            </div>
+          </div>
+
+          <div class="distro-panel" role="tabpanel" data-distro-panel="opensuse">
+            <div class="code-block">
+              <div class="code-bar"><span>openSUSE Tumbleweed e Leap</span><button type="button" class="copy-btn" data-copy>Copiar</button></div>
+              <pre><code>sudo zypper install -y gcc pkg-config git curl fontconfig-devel libxkbcommon-devel \
+  libXcursor-devel libXrandr-devel libXi-devel Mesa-libGL-devel</code></pre>
+            </div>
+          </div>
+
+          <div class="distro-panel" role="tabpanel" data-distro-panel="alpine">
+            <div class="code-block">
+              <div class="code-bar"><span>Alpine Linux</span><button type="button" class="copy-btn" data-copy>Copiar</button></div>
+              <pre><code>sudo apk add build-base pkgconf git curl fontconfig-dev libxkbcommon-dev \
+  libxcursor-dev libxrandr-dev libxi-dev mesa-dev</code></pre>
+            </div>
+          </div>
+
+          <div class="distro-panel" role="tabpanel" data-distro-panel="void">
+            <div class="code-block">
+              <div class="code-bar"><span>Void Linux</span><button type="button" class="copy-btn" data-copy>Copiar</button></div>
+              <pre><code>sudo xbps-install -Sy base-devel pkg-config git curl fontconfig-devel libxkbcommon-devel \
+  libXcursor-devel libXrandr-devel libXi-devel MesaLib-devel</code></pre>
+            </div>
+          </div>
+
+          <div class="distro-panel" role="tabpanel" data-distro-panel="source">
+            <p class="panel-note">Depois dos passos 1–3 e com o <strong>Node.js 18+</strong>, você também pode rodar os testes e criar pacotes <code>.deb</code>, <code>.rpm</code> e <code>.AppImage</code>.</p>
+            <div class="code-stack">
+              <div class="code-block">
+                <div class="code-bar"><span>Linux — testar, compilar extensões e pacotes</span><button type="button" class="copy-btn" data-copy>Copiar</button></div>
+                <pre><code>cargo test --workspace           # engine, CLI, bridge &amp; window tests
+node --test extension/test       # WebExtension logic tests
+node extension/build.js          # extension/dist/{firefox,chrome} + zips
+bash packaging/build-packages.sh # your own dist/*.deb, *.rpm, *.AppImage
+bash packaging/smoke-test.sh     # install &amp; verify .deb on Debian/Ubuntu</code></pre>
+              </div>
+              <div class="code-block">
+                <div class="code-bar"><span>Windows — Rust MSVC + VS C++ Build Tools + Node 18+ + Inno Setup 6</span><button type="button" class="copy-btn" data-copy>Copiar</button></div>
+                <pre><code>powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1
+# Outputs dist\DownloadFast-&lt;version&gt;-setup.exe and portable zip</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-stack">
+          <div class="code-block">
+            <div class="code-bar"><span>Passo 2 — instale o Rust (stable) e reabra o terminal</span><button type="button" class="copy-btn" data-copy>Copiar</button></div>
+            <pre><code># Arch-based (rustup was installed in step 1):
+rustup default stable
+
+# Every other distro:
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-bar"><span>Passo 3 — clone e compile (cerca de 5 minutos)</span><button type="button" class="copy-btn" data-copy>Copiar</button></div>
+            <pre><code>git clone https://github.com/danny19862025/download-fast.git
+cd download-fast
+cargo build --release --locked -p downloadfast</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-bar"><span>Passo 4 — instale o binário, o item de menu e os ícones</span><button type="button" class="copy-btn" data-copy>Copiar</button></div>
+            <pre><code>install -Dm755 target/release/downloadfast ~/.local/bin/downloadfast
+install -Dm644 packaging/downloadfast.svg ~/.local/share/icons/hicolor/scalable/apps/downloadfast.svg
+install -Dm644 packaging/downloadfast.png ~/.local/share/icons/hicolor/256x256/apps/downloadfast.png
+mkdir -p ~/.local/share/applications
+sed "s|^Exec=downloadfast|Exec=$HOME/.local/bin/downloadfast|" packaging/downloadfast.desktop \
+  &gt; ~/.local/share/applications/downloadfast.desktop</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-bar"><span>Passo 5 — registre os navegadores e abra o Download Fast</span><button type="button" class="copy-btn" data-copy>Copiar</button></div>
+            <pre><code>~/.local/bin/downloadfast setup-browser   # Firefox, Chrome, Chromium, Brave, Edge &amp; Vivaldi
+~/.local/bin/downloadfast                 # opens the window</code></pre>
+          </div>
+        </div>
+
+        <p class="panel-note">O Download Fast também aparece no menu de apps (saia e entre de novo se demorar). Depois adicione a extensão pela loja do navegador. Os comandos funcionam em bash, zsh e fish. <strong>Para atualizar:</strong> rode <code>git pull</code> em <code>download-fast</code> e repita o passo 3 e a primeira linha do passo 4.</p>
+
+        <div class="deps-wrap">
+          <h4>Dependências no Linux</h4>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Componente</th>
+                  <th>Bibliotecas e ferramentas</th>
+                  <th>Quando é preciso</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Interface (Slint / OpenGL / X11)</strong></td>
+                  <td><code>fontconfig</code>, <code>libxkbcommon</code>, <code>libXcursor</code>, <code>libXrandr</code>, <code>libXi</code>, <code>Mesa / libGL</code></td>
+                  <td>Para rodar o <code>downloadfast</code> (já vem na maioria dos desktops)</td>
+                </tr>
+                <tr>
+                  <td><strong>Compilar do código</strong></td>
+                  <td><strong>Rust (stable)</strong> via rustup, compilador C, <code>pkg-config</code>, <code>git</code> e headers <code>-dev</code> / <code>-devel</code></td>
+                  <td>Passos 1–3 acima</td>
+                </tr>
+                <tr>
+                  <td><strong>Empacotar extensões</strong></td>
+                  <td><strong>Node.js 18+</strong></td>
+                  <td>Só para quem compila e testa os ZIPs Manifest V3</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="install-footer">
+          <span>Dados: <code>~/.local/share/downloadfast</code> · Desinstalar: rode <code>downloadfast setup-browser --remove</code> e apague <code>~/.local/bin/downloadfast</code> e <code>~/.local/share/applications/downloadfast.desktop</code></span>
+          <a class="inline-link" href="https://github.com/danny19862025/download-fast#linux-installation--dependencies" target="_blank" rel="noopener">README completo no GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- More Free Apps Directory -->
+  <section id="projects" class="section">
+    <div class="container">
+      <div class="section-head section-head-row">
+        <div>
+          <p class="section-label">Mais software</p>
+          <h2>Outros apps de código aberto de Danny Rudd</h2>
+          <p class="section-lead">Utilitários gratuitos para Windows e Linux, todos no GitHub.</p>
+        </div>
+        <a class="inline-link" href="https://github.com/danny19862025?tab=repositories" target="_blank" rel="noopener">Todos os repositórios no GitHub</a>
+      </div>
+
+      <div class="app-directory" role="list">
+        <div class="app-row" role="listitem">
+          <div class="app-name">Still</div>
+          <div class="app-desc">Widget de relógio discreto e personalizável com 16 modelos e 8 layouts</div>
+          <div class="app-plat mono">Windows 11 · Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/still-clock/" target="_blank" rel="noopener">Site</a>
+            <a href="https://github.com/danny19862025/still-clock" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Orbit File Manager</div>
+          <div class="app-desc">Gerenciador de arquivos rápido em WPF e Avalonia</div>
+          <div class="app-plat mono">Windows · Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/orbit-file-manager/" target="_blank" rel="noopener">Site</a>
+            <a href="https://github.com/danny19862025/orbit-file-manager" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Easy Notch</div>
+          <div class="app-desc">Notch no estilo Dynamic Island com relógio, clima, música, timer, notas e área de transferência</div>
+          <div class="app-plat mono">Windows · Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/easy-notch/" target="_blank" rel="noopener">Site</a>
+            <a href="https://github.com/danny19862025/easy-notch" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">SideStage</div>
+          <div class="app-desc">Apps favoritos e janelas minimizadas em uma barra lateral</div>
+          <div class="app-plat mono">Windows 11 · Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/sidestage/" target="_blank" rel="noopener">Site</a>
+            <a href="https://github.com/danny19862025/sidestage" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Prism Monitor</div>
+          <div class="app-desc">Widget sempre visível com ventoinhas, FPS e bateria Bluetooth</div>
+          <div class="app-plat mono">Windows · Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/prism-monitor/" target="_blank" rel="noopener">Site</a>
+            <a href="https://github.com/danny19862025/prism-monitor" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Lumen Cursor FX</div>
+          <div class="app-desc">Efeitos de cursor em todo o sistema: cliques, rastros, partículas e holofote</div>
+          <div class="app-plat mono">Windows · Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/lumen-cursor-fx/" target="_blank" rel="noopener">Site</a>
+            <a href="https://github.com/danny19862025/lumen-cursor-fx" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Pulse</div>
+          <div class="app-desc">Player para YouTube Music, Spotify, Apple Music e SoundCloud com equalizador de 10 bandas</div>
+          <div class="app-plat mono">Windows</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/Pulse/" target="_blank" rel="noopener">Site</a>
+            <a href="https://github.com/danny19862025/Pulse" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">FileWheel</div>
+          <div class="app-desc">Conversor radial e roda de ferramentas em Rust e GTK 4</div>
+          <div class="app-plat mono">Linux · Windows</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/FileWheel/" target="_blank" rel="noopener">Site</a>
+            <a href="https://github.com/danny19862025/FileWheel" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">ArchEasy</div>
+          <div class="app-desc">Navegador de software para Arch Linux: Pacman, AUR, Flatpak, configurações e backups</div>
+          <div class="app-plat mono">Arch Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/ArchEasy/" target="_blank" rel="noopener">Site</a>
+            <a href="https://github.com/danny19862025/ArchEasy" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Spotlight</div>
+          <div class="app-desc">Lançador em Rust e GTK 4 para apps, arquivos, área de transferência e IA local</div>
+          <div class="app-plat mono">Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/spotlight/" target="_blank" rel="noopener">Site</a>
+            <a href="https://github.com/danny19862025/spotlight" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Easy File</div>
+          <div class="app-desc">Gerenciador de arquivos em Rust e Tauri com painéis divididos, temas e nuvem</div>
+          <div class="app-plat mono">Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/easy-file/" target="_blank" rel="noopener">Site</a>
+            <a href="https://github.com/danny19862025/easy-file" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Hyprland Studio</div>
+          <div class="app-desc">Configuração do Hyprland com um clique em uma dúzia de distros</div>
+          <div class="app-plat mono">Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/hyprland-studio/" target="_blank" rel="noopener">Site</a>
+            <a href="https://github.com/danny19862025/hyprland-studio" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="app-row" role="listitem">
+          <div class="app-name">Fastfetch Studio</div>
+          <div class="app-desc">Estúdio de Fastfetch com prévia ao vivo, coleções e logos próprios</div>
+          <div class="app-plat mono">Linux</div>
+          <div class="app-links">
+            <a href="https://danny19862025.github.io/fastfetch-studio/" target="_blank" rel="noopener">Site</a>
+            <a href="https://github.com/danny19862025/fastfetch-studio" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final Download CTA -->
+  <section id="download" class="section section-final">
+    <div class="container">
+      <div class="final-card">
+        <div class="final-copy">
+          <div class="final-brand-row">
+            <img src="../assets/logo.svg" alt="" width="24" height="24">
+            <span class="mono muted">v0.1.4 · Licença MIT</span>
+          </div>
+          <h2>Instale o Download Fast</h2>
+          <p class="section-lead">Transferências nativas em Rust, zero telemetria. Baixe o instalador do Windows ou vá para o guia do Linux.</p>
+          <p class="final-note">O Windows SmartScreen pode avisar porque o instalador ainda não é assinado: escolha <strong>Mais informações</strong> e depois <strong>Executar assim mesmo</strong>.</p>
+        </div>
+
+        <div class="final-actions-col">
+          <div class="final-ctas">
+            <a class="btn btn-primary btn-lg" href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">
+              <svg class="icon-ms" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <rect x="1" y="1" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="8.8" y="1" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="1" y="8.8" width="6.2" height="6.2" rx="0.5"/>
+                <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.5"/>
+              </svg> Microsoft Store
+            </a>
+            <a class="btn btn-secondary btn-lg" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.4/DownloadFast-0.1.4-setup.exe" download>
+              <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="M12 4v11"/>
+                <path d="m7.5 10.5 4.5 4.5 4.5-4.5"/>
+                <path d="M5 19h14"/>
+              </svg> Baixar Windows (.exe)
+            </a>
+          </div>
+          <div class="final-links">
+            <a href="https://github.com/danny19862025/download-fast/releases/latest" target="_blank" rel="noopener">ZIP portátil e versões</a>
+            <a href="https://addons.mozilla.org/en-US/firefox/addon/download-fast/" target="_blank" rel="noopener">Extensão do Firefox</a>
+            <a href="https://microsoftedge.microsoft.com/addons/detail/iaonjdfdcghggijldhoilheddddbannh" target="_blank" rel="noopener">Extensão do Edge</a>
+            <a href="https://chromewebstore.google.com/detail/download-fast/kimnhmehlpgdocpbdjpplgphbicfmbfo" target="_blank" rel="noopener">Chrome Web Store</a>
+            <a href="#linux-install">Guia do Linux</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>© 2026 Download Fast · Licença MIT</span>
+    <nav class="footer-links" aria-label="Links do rodapé">
+      <a href="https://github.com/danny19862025/download-fast" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">Microsoft Store</a>
+      <a href="https://addons.mozilla.org/en-US/firefox/addon/download-fast/" target="_blank" rel="noopener">Firefox</a>
+      <a href="https://microsoftedge.microsoft.com/addons/detail/iaonjdfdcghggijldhoilheddddbannh" target="_blank" rel="noopener">Edge</a>
+      <a href="https://chromewebstore.google.com/detail/download-fast/kimnhmehlpgdocpbdjpplgphbicfmbfo" target="_blank" rel="noopener">Chrome</a>
+      <a href="https://github.com/danny19862025/download-fast/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacidade</a>
+      <a href="https://github.com/danny19862025/download-fast/issues" target="_blank" rel="noopener">Issues</a>
+      <a href="#projects">Mais apps</a>
+    </nav>
+  </div>
+</footer>
+
+<script type="application/json" id="js-text">{
+ "Running comparison": "Comparando",
+ "8 streams finished · 1 stream at {percent}%": "8 conexões concluídas · 1 conexão em {percent}%",
+ "Complete": "Concluído",
+ "8 streams finished · 1 stream at 24%": "8 conexões concluídas · 1 conexão em 24%",
+ "Copied": "Copiado",
+ "Copy": "Copiar",
+ "Select and copy": "Selecione e copie",
+ "Copy command": "Copiar comando"
+}</script>
+<script src="../i18n.js"></script>
+<script src="../fire-button.js?v=2"></script>
+<script src="../script.js?v=15"></script>
+</body>
+</html>
