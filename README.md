@@ -216,6 +216,13 @@ sudo zypper install -y gcc pkg-config git curl fontconfig-devel libxkbcommon-dev
   libXcursor-devel libXrandr-devel libXi-devel Mesa-libGL-devel
 ```
 
+**Gentoo**
+
+```bash
+sudo emerge --ask --noreplace virtual/pkgconfig dev-vcs/git net-misc/curl media-libs/fontconfig x11-libs/libxkbcommon \
+  x11-libs/libXcursor x11-libs/libXrandr x11-libs/libXi media-libs/mesa
+```
+
 **Alpine Linux**
 
 ```bash
