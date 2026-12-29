@@ -13,6 +13,7 @@ export struct Row {
     category: string,
     error: string,
     folder: string,
+    checked: bool,
 }
 
 export struct NavItem {
@@ -244,14 +245,77 @@ component Pill inherits Rectangle {
     }
 }
 
+component CheckBox inherits Rectangle {
+    in property <bool> switch;
+    in property <bool> checked;
+    in property <bool> hovered;
+    width: root.switch ? 36px : 18px;
+    height: 18px;
+    border-radius: root.switch ? 9px : 5px;
+    background: root.checked ? Theme.accent : transparent;
+    border-width: root.checked ? 0px : 1.5px;
+    border-color: root.hovered ? Theme.text : Theme.muted;
+    animate background { duration: 160ms; }
+    if root.switch: Rectangle {
+        width: 12px;
+        height: 12px;
+        y: 3px;
+        x: root.checked ? parent.width - 15px : 3px;
+        border-radius: 6px;
+        background: root.checked ? Theme.on-accent : Theme.muted;
+        animate x { duration: 180ms; easing: ease-out; }
+    }
+    if !root.switch && root.checked: Text {
+        width: parent.width;
+        height: parent.height;
+        text: "✓";
+        color: Theme.on-accent;
+        font-size: 13px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// A checkbox in the download list. The list decides what is ticked, so a click only reports.
+component ListTick inherits Rectangle {
+    in property <bool> checked;
+    in property <string> label;
+    callback clicked;
+    width: 18px;
+    accessible-role: checkbox;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-action-default => { root.clicked(); }
+    CheckBox { checked: root.checked; hovered: ta.has-hover; }
+    ta := TouchArea {
+        // Reaches into the padding either side, so a near miss doesn't select the row instead.
+        x: -10px;
+        width: parent.width + 17px;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
 component DownloadRow inherits Rectangle {
     in property <Row> dl;
     in property <bool> selected;
     callback clicked;
+    callback tick-clicked;
     callback double-clicked;
     // Right mouse button pressed; the point is in window coordinates.
     callback right-clicked(length, length);
     height: 60px;
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+        double-clicked => { root.double-clicked(); }
+        pointer-event(e) => {
+            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                root.right-clicked(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+    }
     Rectangle {
         y: 2px;
         width: parent.width;
@@ -265,6 +329,11 @@ component DownloadRow inherits Rectangle {
             padding-left: 10px;
             padding-right: 12px;
             spacing: 14px;
+            ListTick {
+                label: "Select " + root.dl.name;
+                checked: root.dl.checked;
+                clicked => { root.tick-clicked(); }
+            }
             VerticalLayout {
                 alignment: center;
                 Tile {
@@ -334,15 +403,6 @@ component DownloadRow inherits Rectangle {
                     alignment: center;
                     Pill { text: dl.status; kind: dl.kind; }
                 }
-            }
-        }
-    }
-    ta := TouchArea {
-        clicked => { root.clicked(); }
-        double-clicked => { root.double-clicked(); }
-        pointer-event(e) => {
-            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
-                root.right-clicked(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
             }
         }
     }
@@ -590,34 +650,7 @@ component Check inherits Rectangle {
         alignment: start;
         VerticalLayout {
             alignment: center;
-            Rectangle {
-                width: root.switch ? 36px : 18px;
-                height: 18px;
-                border-radius: root.switch ? 9px : 5px;
-                background: root.checked ? Theme.accent : transparent;
-                border-width: root.checked ? 0px : 1.5px;
-                border-color: ta.has-hover ? Theme.text : Theme.muted;
-                animate background { duration: 160ms; }
-                if root.switch: Rectangle {
-                    width: 12px;
-                    height: 12px;
-                    y: 3px;
-                    x: root.checked ? parent.width - 15px : 3px;
-                    border-radius: 6px;
-                    background: root.checked ? Theme.on-accent : Theme.muted;
-                    animate x { duration: 180ms; easing: ease-out; }
-                }
-                if !root.switch && root.checked: Text {
-                    width: parent.width;
-                    height: parent.height;
-                    text: "✓";
-                    color: Theme.on-accent;
-                    font-size: 13px;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-            }
+            CheckBox { switch: root.switch; checked: root.checked; hovered: ta.has-hover; }
         }
         Text {
             text: root.text;
@@ -839,12 +872,15 @@ export component AppWindow inherits Window {
     in property <[Row]> rows;
     in-out property <int> selected-id: -1;
     in property <int> selected-kind: -1;
+    in property <int> checked-count;
     in property <string> status-text;
     in property <string> notice;
     in property <string> empty-text: "No downloads yet.";
     callback filter-chosen(string);
     callback row-chosen(int);
     callback row-opened(int);
+    callback check-toggled(int);
+    callback check-all-toggled();
     callback act(string);
 
     // Header
@@ -906,10 +942,12 @@ export component AppWindow inherits Window {
 
     // Remove dialog
     in-out property <bool> remove-open;
-    in property <string> remove-name;
+    in property <string> remove-text;
+    in property <int> remove-count;
     in property <bool> remove-finished;
     in-out property <bool> remove-delete-file;
-    callback remove-requested();
+    // True for every ticked download, false for the selected one.
+    callback remove-requested(bool);
     callback remove-submit();
 
     // About dialog
@@ -993,8 +1031,12 @@ export component AppWindow inherits Window {
                 }
                 return reject;
             }
-            if (event.text == Key.Delete && root.has-selection) {
-                root.remove-requested();
+            if (event.text == Key.Delete && (root.checked-count > 0 || root.has-selection)) {
+                root.remove-requested(root.checked-count > 0);
+                return accept;
+            }
+            if (event.modifiers.control && (event.text == "a" || event.text == "A")) {
+                root.check-all-toggled();
                 return accept;
             }
             if (event.modifiers.control && (event.text == "n" || event.text == "N")) {
@@ -1139,6 +1181,11 @@ export component AppWindow inherits Window {
                                 padding-left: 10px;
                                 padding-right: 12px;
                                 spacing: 14px;
+                                ListTick {
+                                    label: "Select all";
+                                    checked: root.checked-count > 0 && root.checked-count == root.rows.length;
+                                    clicked => { root.check-all-toggled(); keys.focus(); }
+                                }
                                 Rectangle { width: 32px; }
                                 Text { text: "Name"; horizontal-stretch: 1; min-width: 140px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
                                 Text { text: "Size"; width: 140px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
@@ -1159,6 +1206,7 @@ export component AppWindow inherits Window {
                                             root.row-chosen(r.id);
                                             keys.focus();
                                         }
+                                        tick-clicked => { root.check-toggled(r.id); keys.focus(); }
                                         double-clicked => { root.row-opened(r.id); }
                                         right-clicked(x, y) => {
                                             root.selected-id = r.id;
@@ -1241,10 +1289,10 @@ export component AppWindow inherits Window {
                                 }
                                 DockBtn {
                                     icon: "remove";
-                                    tip: "Remove";
+                                    tip: root.checked-count > 0 ? "Remove selected (" + root.checked-count + ")" : "Remove";
                                     danger: true;
-                                    enabled: root.has-selection;
-                                    clicked => { root.remove-requested(); }
+                                    enabled: root.checked-count > 0 || root.has-selection;
+                                    clicked => { root.remove-requested(root.checked-count > 0); }
                                 }
                                 DockSep { }
                                 DockBtn {
@@ -1419,7 +1467,7 @@ export component AppWindow inherits Window {
                     icon: "remove";
                     keys: "Del";
                     danger: true;
-                    clicked => { root.menu-open = false; root.remove-requested(); }
+                    clicked => { root.menu-open = false; root.remove-requested(false); }
                 }
             }
         }
@@ -1969,18 +2017,16 @@ export component AppWindow inherits Window {
         y: 0;
         width: root.width;
         height: root.height;
-        title: "Remove download";
+        title: root.remove-count == 1 ? "Remove download" : "Remove downloads";
         cancel => { root.remove-open = false; keys.focus(); }
         panel-width: 460px;
         Text {
-            text: root.remove-finished
-                ? "Remove “" + root.remove-name + "” from the list?"
-                : "Remove “" + root.remove-name + "”? The partly downloaded data will be deleted.";
+            text: root.remove-text;
             color: Theme.text;
             wrap: word-wrap;
         }
         if root.remove-finished: Check {
-            text: "Also delete the file from disk";
+            text: root.remove-count == 1 ? "Also delete the file from disk" : "Also delete the finished files from disk";
             checked <=> root.remove-delete-file;
         }
         HorizontalLayout {
