@@ -76,12 +76,15 @@ impl Drop for Guard {
 }
 
 fn stream_body(stats: Arc<Stats>, start: u64, end: u64, o: &Opts, fail_after: Option<u64>) -> Body {
-    let n = stats.active.fetch_add(1, SeqCst) + 1;
-    stats.max_active.fetch_max(n, SeqCst);
+    // One-byte probes don't count: the client is done with them before their body is dropped here.
+    let g = (end - start > 1).then(|| {
+        let n = stats.active.fetch_add(1, SeqCst) + 1;
+        stats.max_active.fetch_max(n, SeqCst);
+        Guard(stats.clone())
+    });
     let chunk = o.chunk.unwrap_or(16 * 1024) as u64;
     let delay = o.delay_ms.unwrap_or(0);
-    let g = Guard(stats);
-    let s = futures_util::stream::unfold((start, 0u64, g), move |(pos, sent, g)| async move {
+    let s = futures_util::stream::unfold((start, 0u64, (g, stats)), move |(pos, sent, g)| async move {
         if pos >= end {
             return None;
         }
@@ -93,7 +96,7 @@ fn stream_body(stats: Arc<Stats>, start: u64, end: u64, o: &Opts, fail_after: Op
             tokio::time::sleep(Duration::from_millis(delay)).await;
         }
         let e = (pos + chunk).min(end);
-        g.0.bytes.fetch_add(e - pos, SeqCst);
+        g.1.bytes.fetch_add(e - pos, SeqCst);
         let data: Vec<u8> = (pos..e).map(byte_at).collect();
         Some((Ok::<Bytes, std::io::Error>(Bytes::from(data)), (e, sent + (e - pos), g)))
     });

@@ -195,7 +195,7 @@ async fn downloads_share_one_server_politely() {
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
     assert!(all_moving, "a download to a busy server was starved");
-    // 8 data connections in total, plus a moment's overlap with the short probe requests.
+    // 8 in total, plus the one that each of the two later downloads always gets.
     let max = s.stats.max_active.load(SeqCst);
     assert!(max <= 10, "{max} connections to one server");
 }
