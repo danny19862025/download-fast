@@ -1,0 +1,42 @@
+name: Windows release files
+
+# Builds the installer and portable zip as an artifact. It doesn't publish anything.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests
+        run: cargo test --workspace --locked
+      - name: Inno Setup
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --version=6.4.3 -y --no-progress
+          }
+      - name: Build
+        run: powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1
+      - name: Install and run the result
+        run: |
+          $setup = (Get-Item dist\DownloadFast-*-setup.exe).FullName
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', "/DIR=$env:RUNNER_TEMP\df" -Wait -PassThru
+          if ($p.ExitCode) { throw "setup exited with $($p.ExitCode)" }
+          $installed = & "$env:RUNNER_TEMP\df\downloadfast.exe" --version
+          $built = & target\release\downloadfast.exe --version
+          if ($installed -ne $built) { throw "installed '$installed', built '$built'" }
+          $installed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: downloadfast-windows
+          path: dist/*
+          if-no-files-found: error
