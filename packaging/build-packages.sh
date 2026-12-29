@@ -57,8 +57,8 @@ if has appimage; then
     install -Dm644 packaging/downloadfast.desktop "$app/usr/share/applications/downloadfast.desktop"
     install -Dm644 packaging/downloadfast.svg "$app/usr/share/icons/hicolor/scalable/apps/downloadfast.svg"
     install -Dm644 packaging/downloadfast.png "$app/usr/share/icons/hicolor/256x256/apps/downloadfast.png"
-    install -Dm644 extension/dist/downloadfast-firefox-"$version".zip "$app/usr/share/downloadfast/extension/downloadfast-firefox-$version.zip"
-    install -Dm644 extension/dist/downloadfast-chrome-"$version".zip "$app/usr/share/downloadfast/extension/downloadfast-chrome-$version.zip"
+    # The extension has its own version number, so take whatever build.js just made.
+    install -Dm644 -t "$app/usr/share/downloadfast/extension" extension/dist/downloadfast-*.zip
     cp packaging/downloadfast.desktop packaging/downloadfast.png "$app/"
     cp packaging/downloadfast.svg "$app/.DirIcon"
     cat > "$app/AppRun" <<'EOF'
