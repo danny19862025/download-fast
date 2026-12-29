@@ -253,6 +253,21 @@ pub fn empty_text(filter: &str, list_is_empty: bool) -> String {
     }
 }
 
+/// The question in the Remove dialog.
+pub fn remove_text(items: &[&DownloadInfo]) -> String {
+    let unfinished = items.iter().any(|i| i.download.status != Status::Done);
+    match items {
+        [one] if unfinished => {
+            format!("Remove “{}”? The partly downloaded data will be deleted.", one.download.file_name)
+        }
+        [one] => format!("Remove “{}” from the list?", one.download.file_name),
+        _ if unfinished => {
+            format!("Remove {} downloads? Partly downloaded data will be deleted.", items.len())
+        }
+        _ => format!("Remove {} downloads from the list?", items.len()),
+    }
+}
+
 /// One line for the bottom of the window.
 pub fn status_line(list: &[DownloadInfo], cfg: &Config) -> String {
     let running: Vec<_> = list.iter().filter(|i| i.download.status == Status::Running).collect();
@@ -539,6 +554,16 @@ mod tests {
         assert_eq!(get("failed"), None, "Failed is hidden when empty");
         assert_eq!(get("cat:video"), Some(4));
         assert!(nav.iter().any(|n| n.heading && n.label == "Types"));
+    }
+
+    #[test]
+    fn remove_dialog_says_what_goes() {
+        let done = info(Status::Done, 10, Some(10), 0);
+        let half = info(Status::Paused, 5, Some(10), 0);
+        assert_eq!(remove_text(&[&done]), "Remove “film.mkv” from the list?");
+        assert_eq!(remove_text(&[&half]), "Remove “film.mkv”? The partly downloaded data will be deleted.");
+        assert_eq!(remove_text(&[&done, &done]), "Remove 2 downloads from the list?");
+        assert_eq!(remove_text(&[&done, &half]), "Remove 2 downloads? Partly downloaded data will be deleted.");
     }
 
     #[test]

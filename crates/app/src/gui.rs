@@ -6,6 +6,7 @@ use crate::{appearance, autostart};
 use anyhow::{Context, Result};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
+use std::collections::HashSet;
 use std::path::Path;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -22,9 +23,12 @@ struct State {
     rows: Rc<VecModel<Row>>,
     nav: Rc<VecModel<NavItem>>,
     list: Vec<DownloadInfo>,
+    checked: HashSet<i64>,
+    /// What the open Remove dialog is about.
+    removing: Vec<i64>,
 }
 
-fn to_row(r: view::RowView) -> Row {
+fn to_row(r: view::RowView, checked: bool) -> Row {
     Row {
         id: r.id as i32,
         name: r.name.into(),
@@ -38,6 +42,7 @@ fn to_row(r: view::RowView) -> Row {
         category: r.category.into(),
         error: r.error.into(),
         folder: r.folder.into(),
+        checked,
     }
 }
 
@@ -87,7 +92,10 @@ fn refresh(app: &AppWindow, m: &Manager, st: &mut State) {
     sync(&st.nav, nav);
 
     let shown: Vec<&DownloadInfo> = list.iter().filter(|i| view::matches(&filter, i)).collect();
-    sync(&st.rows, shown.iter().map(|i| to_row(view::row_view(i))).collect());
+    // Forget ticks on rows the filter hides, so nothing out of sight gets removed.
+    st.checked = shown.iter().map(|i| i.download.id).filter(|id| st.checked.contains(id)).collect();
+    app.set_checked_count(st.checked.len() as i32);
+    sync(&st.rows, shown.iter().map(|i| to_row(view::row_view(i), st.checked.contains(&i.download.id))).collect());
 
     let sel = app.get_selected_id() as i64;
     match shown.iter().find(|i| i.download.id == sel) {
@@ -465,6 +473,8 @@ pub fn run(minimized: bool) -> Result<i32> {
         rows: Rc::new(VecModel::default()),
         nav: Rc::new(VecModel::default()),
         list: Vec::new(),
+        checked: HashSet::new(),
+        removing: Vec::new(),
     }));
     app.set_rows(ModelRc::from(st.borrow().rows.clone()));
     app.set_nav(ModelRc::from(st.borrow().nav.clone()));
@@ -488,6 +498,27 @@ pub fn run(minimized: bool) -> Result<i32> {
         app.on_row_chosen(move |id| {
             let app = weak.unwrap();
             app.set_selected_kind(find(id).map(|i| view::kind(i.download.status)).unwrap_or(-1));
+        });
+    }
+    {
+        let (weak, m, st) = (app.as_weak(), m.clone(), st.clone());
+        app.on_check_toggled(move |id| {
+            let app = weak.unwrap();
+            let mut st = st.borrow_mut();
+            if !st.checked.remove(&(id as i64)) {
+                st.checked.insert(id as i64);
+            }
+            refresh(&app, &m, &mut st);
+        });
+    }
+    {
+        let (weak, m, st) = (app.as_weak(), m.clone(), st.clone());
+        app.on_check_all_toggled(move || {
+            let app = weak.unwrap();
+            let mut st = st.borrow_mut();
+            let shown: HashSet<i64> = st.rows.iter().map(|r| r.id as i64).collect();
+            st.checked = if st.checked == shown { HashSet::new() } else { shown };
+            refresh(&app, &m, &mut st);
         });
     }
     {
@@ -703,28 +734,49 @@ pub fn run(minimized: bool) -> Result<i32> {
 
     // Remove dialog
     {
-        let (weak, find) = (app.as_weak(), find.clone());
-        app.on_remove_requested(move || {
+        let (weak, st) = (app.as_weak(), st.clone());
+        app.on_remove_requested(move |ticked| {
             let app = weak.unwrap();
-            if let Some(i) = find(app.get_selected_id()) {
-                app.set_remove_name(i.download.file_name.clone().into());
-                app.set_remove_finished(i.download.status == Status::Done);
-                app.set_remove_delete_file(false);
-                app.set_remove_open(true);
+            let mut st = st.borrow_mut();
+            let selected = app.get_selected_id() as i64;
+            let mut items: Vec<&DownloadInfo> = st
+                .list
+                .iter()
+                .filter(|i| if ticked { st.checked.contains(&i.download.id) } else { i.download.id == selected })
+                .collect();
+            if items.is_empty() {
+                return;
             }
+            // Running ones go last: removing one frees a slot, which would start a queued one.
+            items.sort_by_key(|i| i.download.status == Status::Running);
+            app.set_remove_text(view::remove_text(&items).into());
+            app.set_remove_count(items.len() as i32);
+            app.set_remove_finished(items.iter().any(|i| i.download.status == Status::Done));
+            app.set_remove_delete_file(false);
+            let ids = items.iter().map(|i| i.download.id).collect();
+            st.removing = ids;
+            app.set_remove_open(true);
         });
     }
     {
-        let (weak, m, dirty) = (app.as_weak(), m.clone(), dirty.clone());
+        let (weak, m, dirty, st) = (app.as_weak(), m.clone(), dirty.clone(), st.clone());
         app.on_remove_submit(move || {
             let app = weak.unwrap();
-            let id = app.get_selected_id() as i64;
+            let ids = std::mem::take(&mut st.borrow_mut().removing);
             let delete = app.get_remove_delete_file();
             let m = m.clone();
             app.set_remove_open(false);
             app.set_selected_id(-1);
             app.set_selected_kind(-1);
-            spawn_action(&app, &dirty, async move { m.remove(id, delete).await });
+            spawn_action(&app, &dirty, async move {
+                let mut result = Ok(());
+                for id in ids {
+                    if let Err(e) = m.remove(id, delete).await {
+                        result = Err(e);
+                    }
+                }
+                result
+            });
         });
     }
 

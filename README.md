@@ -345,6 +345,7 @@ Launch **Download Fast** from your Start Menu / Applications launcher, or run `d
 
 - **Header:** Animated self-drawing logo, active view title, and live summary metrics (*total downloads*, *currently downloading*, *aggregate speed*, *finished*).
 - **Library Sidebar (Left):** Filter by state (*All*, *Active*, *Queued*, *Done*, *Failed*) or by file category (*Video*, *Music*, *Archives*, *Documents*, *Programs*, *Images*, *Other*). Each item includes a proportional share bar.
+- **Removing several at once:** Tick downloads in the list, or tick the box in the list header for all of them, then press **Remove**. Files on disk are kept unless you choose to delete them too.
 - **Floating Bottom Dock:** Hover any icon for its tooltip — **Add (`+`)**, **Resume**, **Pause**, **Remove**, **Move Up**, **Move Down**, **Open Folder**, **Pause All**, **Resume All**, and **Settings**.
 - **Add Dialog (`+` or `Ctrl+N`):**
   - Paste one or multiple URLs (one per line).
@@ -360,7 +361,8 @@ Launch **Download Fast** from your Start Menu / Applications launcher, or run `d
 |---|---|
 | `Ctrl+N` | Open the **Add downloads** dialog |
 | `Space` | Pause or resume the selected download |
-| `Delete` | Remove the selected download |
+| `Ctrl+A` | Tick every download in the list, or untick them all |
+| `Delete` | Remove the ticked downloads, or the selected one if none are ticked |
 | `Double-click` | Open a finished file |
 | `Esc` | Cancel Settings colour changes and revert |
 
