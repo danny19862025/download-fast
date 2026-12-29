@@ -181,7 +181,7 @@
 236 | Gestor de archivos en Rust y Tauri con paneles divididos, temas y nube
 238 | Configuración de Hyprland con un clic para una docena de distribuciones
 240 | Estudio de Fastfetch con vista previa, colecciones y logos propios
-241 | v0.1.4 · Licencia MIT
+241 | v0.1.5 · Licencia MIT
 242 | Instala Download Fast
 243 | Transferencias nativas en Rust sin telemetría. Descarga el instalador de Windows o ve a la guía de Linux.
 244 | Windows SmartScreen puede avisar porque el instalador aún no está firmado: elige <1>Más información</1> y luego <2>Ejecutar de todas formas</2>.
@@ -200,3 +200,4 @@
 260 | 8 conexiones listas · 1 conexión al 24 %
 261 | Copiado
 262 | Selecciona y copia
+263 | <1>Ctrl+A</1> Seleccionar todo

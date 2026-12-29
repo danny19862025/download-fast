@@ -181,7 +181,7 @@
 236 | Dateimanager mit Rust und Tauri: geteilte Bereiche, Themes und Cloud
 238 | Hyprland mit einem Klick einrichten, auf einem Dutzend Distributionen
 240 | Fastfetch-Studio mit Live-Vorschau, Sammlungen und eigenen Logos
-241 | v0.1.4 · MIT-Lizenz
+241 | v0.1.5 · MIT-Lizenz
 242 | Download Fast installieren
 243 | Native Übertragungen mit Rust, ohne Telemetrie. Lade das Windows-Setup oder geh zur Linux-Anleitung.
 244 | Windows SmartScreen warnt eventuell, weil das Setup noch nicht signiert ist: Wähl <1>Weitere Informationen</1>, dann <2>Trotzdem ausführen</2>.
@@ -200,3 +200,4 @@
 260 | 8 Verbindungen fertig · 1 Verbindung bei 24 %
 261 | Kopiert
 262 | Markieren und kopieren
+263 | <1>Ctrl+A</1> Alle auswählen
