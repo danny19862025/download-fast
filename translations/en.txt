@@ -30,7 +30,7 @@
 30 | Downloads view
 31 | Add & mirrors
 32 | Product preview views
-= | v0.1.6 · Rust + Slint
+= | v0.1.7 · Rust + Slint
 34 | Download Fast desktop window showing active multi-connection downloads, Library sidebar, live speed stats, and bottom dock
 35 | Download Fast Add downloads dialog with mirror failover toggle, connections count, save folder, and SHA-256 verification
 36 | <1>Ctrl+N</1> Add links
@@ -238,7 +238,7 @@
 238 | One-click Hyprland setup and customization studio across a dozen distros
 = | Fastfetch Studio
 240 | Fastfetch configuration studio with live preview, collections, and custom logos
-241 | v0.1.6 · MIT license
+241 | v0.1.7 · MIT license
 242 | Install Download Fast
 243 | Native Rust transfers with zero telemetry. Download the Windows installer or jump to the Linux build guide.
 244 | Windows SmartScreen may warn because the standalone installer is not code-signed yet: choose <1>More info</1>, then <2>Run anyway</2>.
