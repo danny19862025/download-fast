@@ -8,6 +8,7 @@ pub mod autostart;
 pub mod cli;
 pub mod gui;
 pub mod host;
+pub mod palette;
 pub mod spawn;
 pub mod updates;
 pub mod view;

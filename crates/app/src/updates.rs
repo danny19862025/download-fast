@@ -1,4 +1,4 @@
-//! "Check for updates" in the About window. Nothing here runs unless the user asks:
+//! "Check for updates" in Settings, About. Nothing here runs unless the user asks:
 //! it reads GitHub's latest stable release, and on Windows it can download the
 //! installer, check it against the release's SHA256SUMS.txt and run it.
 

@@ -103,7 +103,8 @@ fn browser_link_reaches_downloadfast() {
     assert_eq!(r[0]["ok"], false);
     assert!(r[0]["error"].as_str().unwrap().contains("http"), "{}", r[0]);
 
-    let file = dl.join("Programs").join("picked name.bin");
+    // Sorting by type is off unless turned on, so the file is in the download folder itself.
+    let file = dl.join("picked name.bin");
     let deadline = Instant::now() + Duration::from_secs(30);
     while !file.exists() {
         assert!(Instant::now() < deadline, "download did not finish");

@@ -75,8 +75,8 @@ A fast, polite, open-source download manager for **Windows** and **Linux**, writ
 - **Mirrors & Automatic Failover:** Supply multiple URLs for the same file. Broken mirrors are skipped automatically, and any mirror reporting a mismatched file size is rejected.
 - **Built-in SHA-256 Verification:** Paste an optional SHA-256 checksum (in the GUI or via `--sha256` in the CLI) and Download Fast verifies the finished file automatically.
 - **Queue, Speed Limit & Daily Schedule:** Cap concurrent downloads, set a global bandwidth limit, or restrict transfers to a daily time window (for example `23:00–07:00`).
-- **Tidy Auto-Sorted Folders:** Automatically organizes downloads into `Video`, `Music`, `Archives`, `Documents`, `Programs`, `Images`, and `Other`. Existing files are never overwritten.
-- **Modern Native UI + Full CLI:** Native Rust + Slint desktop window with dark & light modes, **6 backgrounds** (*Space, Midnight, Ocean, Plum, Ember, Forest*), customizable dock & Windows 11 window frame colours, plus a full command-line tool that talks to the same running instance.
+- **Optional Sorting by Type:** Turn on **Settings → General → Sort downloads into folders by type** to put music into `Music`, videos into `Video`, and so on for `Archives`, `Documents`, `Programs`, `Images`, and `Other`. It is off by default. Existing files are never overwritten.
+- **Modern Native UI + Full CLI:** Native Rust + Slint desktop window with dark & light modes, **7 dark backgrounds** (*Black, Ink, Midnight, Ocean, Plum, Ember, Forest*), a theme builder for your own colours, customizable dock & Windows 11 window frame colours, plus a full command-line tool that talks to the same running instance.
 - **Polite to Servers:**
   - Respects HTTP `429` / `503` `Retry-After` responses.
   - Backs off and uses fewer connections when a server refuses or stalls.
@@ -120,7 +120,7 @@ The Download Fast WebExtension (Manifest V3) hands downloads from your browser t
 3. Otherwise open the **[Download Fast Chrome Web Store page](https://chromewebstore.google.com/detail/download-fast/kimnhmehlpgdocpbdjpplgphbicfmbfo)** and click **Add to Chrome**. Brave, Opera and other Chromium browsers install it from the same page.
 4. Done! Downloads now hand off automatically to Download Fast.
 
-You can also open all three store pages from the **Extensions** button at the bottom right of the Download Fast window.
+You can also open all three store pages from the gear at the bottom right of the Download Fast window: **Settings → Browser extension**.
 
 - **Offline / testing:** the unpacked extension is still bundled (`extension\chrome` in the Windows install folder, `extension/dist/chrome` on Linux after running `node extension/build.js`) and can be loaded from `chrome://extensions` with **Developer mode** → **Load unpacked**.
 - **No extension needed on Windows:** With *Copied links* enabled (on by default), right-clicking any file download link and choosing **Copy link** automatically opens Download Fast's Add dialog pre-filled with the URL.
@@ -339,14 +339,16 @@ Launch **Download Fast** from your Start Menu / Applications launcher, or run `d
 - **Header:** Animated self-drawing logo, active view title, and live summary metrics (*total downloads*, *currently downloading*, *aggregate speed*, *finished*).
 - **Library Sidebar (Left):** Filter by state (*All*, *Active*, *Queued*, *Done*, *Failed*) or by file category (*Video*, *Music*, *Archives*, *Documents*, *Programs*, *Images*, *Other*). Each item includes a proportional share bar.
 - **Removing several at once:** Tick downloads in the list, or tick the box in the list header for all of them, then press **Remove**. Files on disk are kept unless you choose to delete them too.
-- **Floating Bottom Dock:** Hover any icon for its tooltip — **Add (`+`)**, **Resume**, **Pause**, **Remove**, **Move Up**, **Move Down**, **Open Folder**, **Pause All**, **Resume All**, and **Settings**.
+- **Floating Bottom Dock:** Hover any icon for its tooltip — **Add (`+`)**, **Resume**, **Pause**, **Remove**, **Move Up**, **Move Down**, **Open Folder**, **Pause All**, and **Resume All**.
+- **Gear (Bottom Right):** Opens **Settings**, with the *General*, *Theme*, *Browser extension*, and *About* pages.
 - **Add Dialog (`+` or `Ctrl+N`):**
   - Paste one or multiple URLs (one per line).
   - Tick **These links are mirrors of the same file** to enable automatic mirror failover and size checks.
   - Optional custom filename, target folder, connection count (`1–32`), SHA-256 checksum, and *Add paused*.
-- **Settings & 6 Themes:**
-  - Configure download folder, automatic type sorting, concurrent downloads, connections per download, speed limit, daily time window, dark/light mode, and Windows clipboard link-catching.
-  - **Colours:** Choose from **Space**, **Midnight**, **Ocean**, **Plum**, **Ember**, or **Forest** backgrounds, custom dock colour, and Windows 11 window frame colour (*Match* follows the background; *System* keeps the Windows default). Changes preview live — **Save** keeps them; **Cancel** or `Esc` restores the previous palette.
+- **Settings:**
+  - **General:** Download folder, sorting into folders by type (off by default), concurrent downloads, connections per download, speed limit, daily time window, and opening at sign-in.
+  - **Browser extension:** Store links and steps for connecting your browser, plus Windows clipboard link-catching.
+  - **Theme:** Dark, Light, Match Windows, or **My own**, where you pick the window, panel and accent colours and the text adjusts to stay readable. Dark has **Black** (the default), **Ink**, **Midnight**, **Ocean**, **Plum**, **Ember**, and **Forest** backgrounds. Every theme has a dock colour and Windows 11 window frame colour (*Match* follows the background; *System* keeps the Windows default). Changes preview live — **Save** keeps them; **Cancel** or `Esc` restores the previous palette.
 
 ### Keyboard Shortcuts
 
@@ -404,7 +406,7 @@ downloadfast setup-browser [--remove]   # register or remove browser native mess
 
 | Item | Windows | Linux |
 |---|---|---|
-| **Downloaded files** | `%USERPROFILE%\Downloads\<Type>\` | `~/Downloads/<Type>/` |
+| **Downloaded files** | `%USERPROFILE%\Downloads\` (`\<Type>\` when sorting is on) | `~/Downloads/` (`<Type>/` when sorting is on) |
 | **In-progress partial files** | `<filename>.part` next to destination | `<filename>.part` next to destination |
 | **Download list & settings (SQLite)** | `%APPDATA%\downloadfast\downloadfast.db` | `~/.local/share/downloadfast/downloadfast.db` |
 | **Local IPC connection & auth token** | `%APPDATA%\downloadfast\ipc.json` | `~/.local/share/downloadfast/ipc.json` *(user-only permissions)* |
