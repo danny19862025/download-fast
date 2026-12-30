@@ -201,3 +201,5 @@
 261 | Kopiert
 262 | Markieren und kopieren
 263 | <1>Ctrl+A</1> Alle auswählen
+264 | Stern auf GitHub geben
+265 | Spendier mir einen Kaffee

@@ -565,7 +565,7 @@
       cmd: "downloadfast get https://releases.ubuntu.com/24.04/ubuntu-24.04.1-desktop-amd64.iso",
       out: [
         "Probing server... range requests supported (5.7 GiB)",
-        "Opening 8 connections -> ~/Downloads/Programs/ubuntu-24.04.1-desktop-amd64.iso",
+        "Opening 8 connections -> ~/Downloads/ubuntu-24.04.1-desktop-amd64.iso",
         "[==============================------]  82%  41.8 MiB/s  ETA 0:24  (Ctrl+C pauses)",
         "<ok>Saved cleanly. Progress persisted every second via SQLite.</ok>",
       ],
@@ -576,7 +576,7 @@
         "Queued #7 debian.iso (16 connections, 2 mirrors, SHA-256 verification enabled)",
         "<warn>mirror-a.example timed out -> switched to mirror-b.example</warn>",
         "Size check passed across mirrors (632.0 MiB)",
-        "<ok>SHA-256 matched e3b0c44298fc... -> ~/Downloads/Programs/debian.iso</ok>",
+        "<ok>SHA-256 matched e3b0c44298fc... -> ~/Downloads/debian.iso</ok>",
       ],
     },
     schedule: {

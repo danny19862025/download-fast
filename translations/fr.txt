@@ -201,3 +201,5 @@
 261 | Copié
 262 | Sélectionnez et copiez
 263 | <1>Ctrl+A</1> Tout sélectionner
+264 | Ajouter une étoile sur GitHub
+265 | Offrez-moi un café
