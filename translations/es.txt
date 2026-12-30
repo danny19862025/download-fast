@@ -24,7 +24,7 @@
 31 | Añadir y espejos
 32 | Vistas previas del producto
 34 | Ventana de Download Fast con descargas activas de varias conexiones, barra Library, velocidad en vivo y panel inferior
-35 | Diálogo para añadir descargas con cambio de espejo, número de conexiones, orden automático por carpetas y verificación SHA-256
+35 | Diálogo para añadir descargas con cambio de espejo, número de conexiones, carpeta de destino y verificación SHA-256
 36 | <1>Ctrl+N</1> Añadir enlaces
 37 | <1>Space</1> Pausar o reanudar
 38 | <1>Del</1> Quitar

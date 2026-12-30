@@ -24,7 +24,7 @@
 31 | Adicionar e espelhos
 32 | Prévias do produto
 34 | Janela do Download Fast com downloads ativos em várias conexões, barra Library, velocidade ao vivo e painel inferior
-35 | Janela de adição com troca de espelho, número de conexões, organização automática por pasta e verificação SHA-256
+35 | Janela de adição com troca de espelho, número de conexões, pasta de destino e verificação SHA-256
 36 | <1>Ctrl+N</1> Adicionar links
 37 | <1>Space</1> Pausar ou retomar
 38 | <1>Del</1> Remover

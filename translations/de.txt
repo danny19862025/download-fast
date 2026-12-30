@@ -24,7 +24,7 @@
 31 | Hinzufügen und Spiegel
 32 | Produktansichten
 34 | Fenster von Download Fast mit aktiven Downloads über mehrere Verbindungen, Library-Seitenleiste, Live-Tempo und unterer Leiste
-35 | Dialog zum Hinzufügen mit Spiegelwechsel, Verbindungszahl, automatischer Ordnersortierung und SHA-256-Prüfung
+35 | Dialog zum Hinzufügen mit Spiegelwechsel, Verbindungszahl, Zielordner und SHA-256-Prüfung
 36 | <1>Ctrl+N</1> Links hinzufügen
 37 | <1>Space</1> Anhalten oder fortsetzen
 38 | <1>Del</1> Entfernen

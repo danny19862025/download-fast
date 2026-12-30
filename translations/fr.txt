@@ -24,7 +24,7 @@
 31 | Ajout et miroirs
 32 | Vues d’aperçu du produit
 34 | Fenêtre de Download Fast : téléchargements multiconnexions, barre Library, débit en direct et panneau inférieur
-35 | Boîte d’ajout de Download Fast : bascule de miroir, nombre de connexions, tri automatique et vérification SHA-256
+35 | Boîte d’ajout de Download Fast : bascule de miroir, nombre de connexions, dossier de destination et vérification SHA-256
 36 | <1>Ctrl+N</1> Ajouter des liens
 37 | <1>Space</1> Pause ou reprise
 38 | <1>Del</1> Retirer
