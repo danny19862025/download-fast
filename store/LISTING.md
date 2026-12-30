@@ -29,7 +29,7 @@ What it does
 Why use Download Fast
 • Faster: each file is fetched over several connections at once (8 by default, up to 32).
 • Steadier: pause and resume at any time, even after a restart. Broken downloads can be retried, and a broken mirror is skipped.
-• Tidy: files are sorted into Video, Music, Archives, Documents, Programs and Images folders.
+• Tidy: files can be sorted into Video, Music, Archives, Documents, Programs and Images folders.
 • In control: a download queue, a speed limit, and a daily time window (for example, only at night).
 • Polite to servers: it respects "slow down" answers from servers and never opens more than 8 connections to one server.
 

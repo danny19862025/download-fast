@@ -2,7 +2,7 @@
 //! command line and the browser extension talk to it while it is open.
 
 use crate::view::{self, AddForm, SettingsForm};
-use crate::{appearance, autostart};
+use crate::{appearance, autostart, palette};
 use anyhow::{Context, Result};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
@@ -71,7 +71,7 @@ fn refresh(app: &AppWindow, m: &Manager, st: &mut State) {
     let cfg = m.config();
     // While Settings is open it shows a preview; leave that alone.
     if !app.get_settings_open() {
-        apply_colors(app, appearance::config_is_dark(&cfg), &cfg.background, &cfg.dock_color, &cfg.frame_color);
+        apply_colors(app, &cfg);
     }
 
     let filter = app.get_filter().to_string();
@@ -220,24 +220,55 @@ fn rgb(v: u32) -> slint::Color {
     slint::Color::from_rgb_u8((v >> 16) as u8, (v >> 8) as u8, v as u8)
 }
 
-/// Apply the chosen theme: dark or light, background preset, dock colour and window frame.
-fn apply_colors(app: &AppWindow, dark: bool, background: &str, dock: &str, frame: &str) {
+fn rgb_of(c: slint::Color) -> u32 {
+    u32::from_be_bytes([0, c.red(), c.green(), c.blue()])
+}
+
+/// Apply the chosen theme: dark presets, light or the person's own colours, plus dock and window frame.
+fn apply_colors(app: &AppWindow, c: &Config) {
     let t = app.global::<Theme>();
-    let b = view::backdrop(background);
-    t.set_dark(dark);
-    t.set_bg_dark(rgb(b.bg));
-    t.set_panel_dark(rgb(b.panel));
-    t.set_glow_dark(rgb(b.glow));
-    t.set_glow2_dark(rgb(b.glow2));
-    t.set_glows(b.glows);
-    match view::tint(dock) {
-        Some(c) => {
-            t.set_dock_tint(rgb(c));
-            t.set_dock_tinted(true);
-        }
-        None => t.set_dock_tinted(false),
+    let dock = view::tint(&c.dock_color);
+    t.set_dock_tinted(dock.is_some());
+    if let Some(d) = dock {
+        t.set_dock_tint(rgb(d));
     }
-    paint_frame(app.window(), view::frame_rgb(frame, background, dark), dark);
+    if !c.custom_theme && appearance::config_is_dark(c) {
+        let b = view::backdrop(&c.background);
+        t.set_built(false);
+        t.set_dark(true);
+        t.set_bg_dark(rgb(b.bg));
+        t.set_panel_dark(rgb(b.panel));
+        t.set_glow_dark(rgb(b.glow));
+        t.set_glow2_dark(rgb(b.glow2));
+        t.set_glows(b.glows);
+        paint_frame(app.window(), view::frame_rgb(&c.frame_color, b.bg), true);
+        return;
+    }
+    let (bg, panel, accent) =
+        if c.custom_theme { (c.custom_background, c.custom_panel, c.custom_accent) } else { palette::LIGHT };
+    let p = palette::build(bg, panel, accent, dock);
+    t.set_colors(BuiltColors {
+        bg: rgb(p.bg),
+        panel: rgb(p.panel),
+        raised: rgb(p.raised),
+        dock: rgb(p.dock),
+        text: rgb(p.text),
+        muted: rgb(p.muted),
+        faint: rgb(p.faint),
+        accent: rgb(p.accent),
+        accent_hover: rgb(p.accent_hover),
+        on_accent: rgb(p.on_accent),
+        primary_hover: rgb(p.primary_hover),
+        on_primary: rgb(p.on_primary),
+        warn: rgb(p.warn),
+        danger: rgb(p.danger),
+        on_danger: rgb(p.on_danger),
+        ok: rgb(p.ok),
+    });
+    t.set_glows(false);
+    t.set_built(true);
+    t.set_dark(p.dark);
+    paint_frame(app.window(), view::frame_rgb(&c.frame_color, p.bg), p.dark);
 }
 
 /// A number that changes whenever anything is copied (Windows). Cheap to ask, so the
@@ -422,7 +453,12 @@ pub fn run(minimized: bool) -> Result<i32> {
     m.start();
 
     let app = AppWindow::new()?;
-    apply_colors(&app, appearance::config_is_dark(&cfg), &cfg.background, &cfg.dock_color, &cfg.frame_color);
+    apply_colors(&app, &cfg);
+    app.global::<ColorText>().on_to_hex(|c| format!("#{:06x}", rgb_of(c)).into());
+    app.global::<ColorText>().on_parse(|s| match palette::parse_hex(&s) {
+        Some(c) => ParsedColor { ok: true, color: rgb(c) },
+        None => ParsedColor::default(),
+    });
     app.set_can_follow_system(appearance::CAN_FOLLOW_SYSTEM);
     let swatches = |v: Vec<view::SwatchView>| -> ModelRc<Swatch> {
         ModelRc::new(VecModel::from(v.into_iter().map(|s| Swatch { key: s.key.into(), label: s.label.into(), color: rgb(s.rgb) }).collect::<Vec<_>>()))
@@ -643,29 +679,19 @@ pub fn run(minimized: bool) -> Result<i32> {
             let app = weak.unwrap();
             let mut c = m.config();
             c.set_theme(&app.get_s_theme());
-            apply_colors(&app, appearance::config_is_dark(&c), &app.get_s_bg(), &app.get_s_dock(), &app.get_s_frame());
+            c.custom_background = rgb_of(app.get_s_custom_bg());
+            c.custom_panel = rgb_of(app.get_s_custom_panel());
+            c.custom_accent = rgb_of(app.get_s_custom_accent());
+            c.background = app.get_s_bg().into();
+            c.dock_color = app.get_s_dock().into();
+            c.frame_color = app.get_s_frame().into();
+            apply_colors(&app, &c);
         });
     }
     {
         let (weak, m) = (app.as_weak(), m.clone());
         app.on_colors_reset(move || {
-            let app = weak.unwrap();
-            let c = m.config();
-            apply_colors(&app, appearance::config_is_dark(&c), &c.background, &c.dock_color, &c.frame_color);
-        });
-    }
-    // The sun/moon button: switch to the other look and stop following Windows.
-    {
-        let (weak, m, dirty) = (app.as_weak(), m.clone(), dirty.clone());
-        app.on_theme_toggle(move || {
-            let app = weak.unwrap();
-            let mut c = m.config();
-            let target = if appearance::config_is_dark(&c) { "light" } else { "dark" };
-            c.set_theme(target);
-            match m.set_config(c) {
-                Ok(()) => dirty.store(true, Ordering::Relaxed),
-                Err(e) => app.set_notice(format!("Cannot save the theme: {e:#}").into()),
-            }
+            apply_colors(&weak.unwrap(), &m.config());
         });
     }
 
@@ -684,12 +710,16 @@ pub fn run(minimized: bool) -> Result<i32> {
             app.set_s_start(f.start.into());
             app.set_s_stop(f.stop.into());
             app.set_s_theme(f.theme.into());
+            app.set_s_custom_bg(rgb(f.custom_background));
+            app.set_s_custom_panel(rgb(f.custom_panel));
+            app.set_s_custom_accent(rgb(f.custom_accent));
             app.set_s_autostart(autostart::is_enabled());
             app.set_s_bg(f.background.into());
             app.set_s_dock(f.dock.into());
             app.set_s_frame(f.frame.into());
             app.set_s_clipboard(f.clipboard);
             app.set_s_error("".into());
+            app.set_s_tab("general".into());
             app.set_settings_open(true);
         });
     }
@@ -707,6 +737,9 @@ pub fn run(minimized: bool) -> Result<i32> {
                 start: app.get_s_start().into(),
                 stop: app.get_s_stop().into(),
                 theme: app.get_s_theme().into(),
+                custom_background: rgb_of(app.get_s_custom_bg()),
+                custom_panel: rgb_of(app.get_s_custom_panel()),
+                custom_accent: rgb_of(app.get_s_custom_accent()),
                 autostart: app.get_s_autostart(),
                 background: app.get_s_bg().into(),
                 dock: app.get_s_dock().into(),

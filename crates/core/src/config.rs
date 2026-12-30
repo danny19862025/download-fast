@@ -50,6 +50,11 @@ pub struct Config {
     pub dark_mode: bool,
     /// "Match Windows": follow the system's light/dark setting instead of `dark_mode`.
     pub follow_system_theme: bool,
+    /// Use the person's own colours below (0xRRGGBB) instead of dark or light.
+    pub custom_theme: bool,
+    pub custom_background: u32,
+    pub custom_panel: u32,
+    pub custom_accent: u32,
     /// Window colours: background, bottom dock and window frame (preset names).
     pub background: String,
     pub dock_color: String,
@@ -68,11 +73,15 @@ impl Default for Config {
             connections: crate::DEFAULT_CONNECTIONS,
             speed_limit: None,
             base_dir: crate::paths::default_download_dir(),
-            sort_by_category: true,
+            sort_by_category: false,
             schedule: None,
             dark_mode: true,
             follow_system_theme: false,
-            background: "ink".into(),
+            custom_theme: false,
+            custom_background: 0xf3efe6,
+            custom_panel: 0xfffdf8,
+            custom_accent: 0xb4532a,
+            background: "black".into(),
             dock_color: "glass".into(),
             frame_color: "match".into(),
             watch_clipboard: true,
@@ -91,8 +100,11 @@ impl Config {
         self
     }
 
-    /// The theme by name: "dark", "light" or "system".
+    /// The theme by name: "dark", "light", "system" or "custom".
     pub fn theme(&self) -> &'static str {
+        if self.custom_theme {
+            return "custom";
+        }
         match (self.follow_system_theme, self.dark_mode) {
             (true, _) => "system",
             (false, true) => "dark",
@@ -100,14 +112,17 @@ impl Config {
         }
     }
 
-    /// Set the theme by name; false for a name that isn't one of the three.
+    /// Set the theme by name; false for a name that isn't one of the four.
     pub fn set_theme(&mut self, name: &str) -> bool {
-        match name.to_ascii_lowercase().as_str() {
+        let name = name.to_ascii_lowercase();
+        match name.as_str() {
+            "custom" => {}
             "system" => self.follow_system_theme = true,
             "dark" => (self.follow_system_theme, self.dark_mode) = (false, true),
             "light" => (self.follow_system_theme, self.dark_mode) = (false, false),
             _ => return false,
         }
+        self.custom_theme = name == "custom";
         true
     }
 
@@ -132,7 +147,7 @@ mod tests {
         let c = Config::default();
         assert_eq!(c.connections, 8);
         assert_eq!(c.max_parallel, 3);
-        assert!(c.sort_by_category);
+        assert!(!c.sort_by_category);
         let n = Config { connections: 99, speed_limit: Some(0), ..c.clone() }.normalized();
         assert_eq!(n.connections, 32);
         assert_eq!(n.speed_limit, None);
@@ -157,6 +172,10 @@ mod tests {
         assert_eq!((c.theme(), c.dark_mode), ("system", false));
         assert!(!c.set_theme("purple"));
         assert_eq!(c.theme(), "system");
+        assert!(c.set_theme("custom"));
+        assert_eq!(c.theme(), "custom");
+        assert!(c.set_theme("dark"));
+        assert_eq!(c.theme(), "dark");
         // Settings saved before this option existed still load.
         let old: Config = serde_json::from_str(r#"{"dark_mode":false}"#).unwrap();
         assert_eq!(old.theme(), "light");

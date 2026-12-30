@@ -100,7 +100,7 @@ pub struct ConfigArgs {
     /// Sort into Video/Music/Archives/... folders: on or off
     #[arg(long)]
     sort: Option<String>,
-    /// Window theme: dark, light or system (match Windows)
+    /// Window theme: dark, light, system (match Windows) or custom (your own colours)
     #[arg(long)]
     theme: Option<String>,
 }
@@ -444,7 +444,7 @@ async fn config(a: ConfigArgs) -> Result<i32> {
     }
     if let Some(t) = &a.theme {
         if !cfg.set_theme(t) {
-            bail!("--theme must be dark, light or system");
+            bail!("--theme must be dark, light, system or custom");
         }
         changed = true;
     }

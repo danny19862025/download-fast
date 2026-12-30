@@ -128,13 +128,14 @@ pub struct Backdrop {
     pub panel: u32,
     pub glow: u32,
     pub glow2: u32,
-    /// Ink, the website's look, is flat; the coloured presets glow.
+    /// Black and Ink (the website's look) are flat; the coloured presets glow.
     pub glows: bool,
 }
 
 /// The first preset is the default, and stands in for any key no longer offered
 /// (such as "space", the starry background of earlier versions).
 pub const BACKDROPS: &[Backdrop] = &[
+    Backdrop { key: "black", label: "Black", bg: 0x000000, panel: 0x1a1a1a, glow: 0x3a3a3a, glow2: 0x3a3a3a, glows: false },
     Backdrop { key: "ink", label: "Ink", bg: 0x0b0e15, panel: 0x111520, glow: 0x2dd4bf, glow2: 0x2dd4bf, glows: false },
     Backdrop { key: "midnight", label: "Midnight", bg: 0x000000, panel: 0x111114, glow: 0x3b82f6, glow2: 0x64748b, glows: true },
     Backdrop { key: "ocean", label: "Ocean", bg: 0x02161a, panel: 0x0a242a, glow: 0x0ea5e9, glow2: 0x2dd4bf, glows: true },
@@ -192,10 +193,11 @@ pub fn frame_swatches() -> Vec<SwatchView> {
 }
 
 /// The title bar colour: Some(rgb) to paint it, None to leave the system's own.
-pub fn frame_rgb(frame: &str, background: &str, dark: bool) -> Option<u32> {
+/// "match" is the window's own background.
+pub fn frame_rgb(frame: &str, background: u32) -> Option<u32> {
     match frame {
         "system" => None,
-        f => Some(tint(f).unwrap_or(if dark { backdrop(background).bg } else { 0xf4f6f9 })),
+        f => Some(tint(f).unwrap_or(background)),
     }
 }
 
@@ -367,8 +369,11 @@ pub struct SettingsForm {
     pub schedule_on: bool,
     pub start: String,
     pub stop: String,
-    /// "dark", "light" or "system".
+    /// "dark", "light", "system" or "custom".
     pub theme: String,
+    pub custom_background: u32,
+    pub custom_panel: u32,
+    pub custom_accent: u32,
     /// Open Download Fast (minimized) at sign-in. Kept by the system, not in Config.
     pub autostart: bool,
     pub background: String,
@@ -388,6 +393,9 @@ pub fn settings_form(c: &Config) -> SettingsForm {
         start: c.schedule.map(|s| s.start.format("%H:%M").to_string()).unwrap_or_else(|| "23:00".into()),
         stop: c.schedule.map(|s| s.stop.format("%H:%M").to_string()).unwrap_or_else(|| "07:00".into()),
         theme: c.theme().into(),
+        custom_background: c.custom_background,
+        custom_panel: c.custom_panel,
+        custom_accent: c.custom_accent,
         autostart: false,
         background: backdrop(&c.background).key.into(),
         dock: c.dock_color.clone(),
@@ -429,7 +437,7 @@ pub fn apply_settings(f: &SettingsForm, base: &Config) -> Result<Config> {
     };
     let mut themed = base.clone();
     if !themed.set_theme(&f.theme) {
-        bail!("Choose Dark, Light or Match Windows.");
+        bail!("Choose Dark, Light, Match Windows or My own.");
     }
     Ok(Config {
         max_parallel: f.parallel.clamp(1, 16) as usize,
@@ -440,6 +448,10 @@ pub fn apply_settings(f: &SettingsForm, base: &Config) -> Result<Config> {
         schedule,
         dark_mode: themed.dark_mode,
         follow_system_theme: themed.follow_system_theme,
+        custom_theme: themed.custom_theme,
+        custom_background: f.custom_background,
+        custom_panel: f.custom_panel,
+        custom_accent: f.custom_accent,
         background: f.background.clone(),
         dock_color: f.dock.clone(),
         frame_color: f.frame.clone(),
@@ -613,6 +625,10 @@ mod tests {
         assert_eq!(light.theme(), "light");
         let system = apply_settings(&SettingsForm { theme: "system".into(), ..f.clone() }, &c).unwrap();
         assert_eq!(system.theme(), "system");
+        let own = SettingsForm { theme: "custom".into(), custom_background: 0x102030, custom_panel: 0x203040, custom_accent: 0xffcc00, ..f.clone() };
+        let own = apply_settings(&own, &c).unwrap();
+        assert_eq!((own.theme(), own.custom_background, own.custom_panel, own.custom_accent), ("custom", 0x102030, 0x203040, 0xffcc00));
+        assert_eq!(apply_settings(&settings_form(&own), &c).unwrap(), own);
         assert!(apply_settings(&SettingsForm { theme: "".into(), ..f }, &c).is_err());
     }
 
@@ -641,15 +657,15 @@ mod tests {
     #[test]
     fn colour_presets() {
         assert_eq!(backdrop("plum").bg, 0x0e0716);
-        assert_eq!(backdrop("nonsense").key, "ink");
-        // Earlier versions saved "space"; it now opens as Ink.
-        assert_eq!(backdrop("space").key, "ink");
+        assert_eq!(backdrop("nonsense").key, "black");
+        // Earlier versions saved "space"; it now opens as the default.
+        assert_eq!(backdrop("space").key, "black");
+        assert_eq!(Config::default().background, BACKDROPS[0].key);
         assert!(!backdrop("ink").glows && backdrop("ocean").glows);
-        assert_eq!(frame_rgb("match", "ocean", true), Some(0x02161a));
-        assert_eq!(frame_rgb("match", "ocean", false), Some(0xf4f6f9));
-        assert_eq!(frame_rgb("violet", "ink", true), Some(0x8b5cf6));
-        assert_eq!(frame_rgb("system", "ink", true), None);
-        assert_eq!(frame_rgb("unknown", "ink", true), Some(0x0b0e15));
+        assert_eq!(frame_rgb("match", 0x02161a), Some(0x02161a));
+        assert_eq!(frame_rgb("violet", 0x0b0e15), Some(0x8b5cf6));
+        assert_eq!(frame_rgb("system", 0x0b0e15), None);
+        assert_eq!(frame_rgb("unknown", 0x0b0e15), Some(0x0b0e15));
         assert_eq!(text_on(0x060a12), 0xffffff);
         assert_eq!(text_on(0xeef2f7), 0x0f172a);
         assert_eq!(text_on(0xf59e0b), 0x0f172a);
