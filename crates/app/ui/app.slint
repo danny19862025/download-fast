@@ -398,7 +398,8 @@ component DownloadRow inherits Rectangle {
                 }
             }
             Text {
-                width: 140px;
+                // Fits "1023.9 MiB / 1023.9 MiB".
+                width: 166px;
                 text: dl.size;
                 color: Theme.muted;
                 font-family: Fonts.mono;
@@ -407,7 +408,7 @@ component DownloadRow inherits Rectangle {
                 overflow: elide;
             }
             VerticalLayout {
-                width: 160px;
+                width: 134px;
                 alignment: center;
                 spacing: 6px;
                 Bar { value: dl.progress; kind: dl.kind; }
@@ -1380,8 +1381,8 @@ export component AppWindow inherits Window {
                                 }
                                 Rectangle { width: 32px; }
                                 Text { text: "Name"; horizontal-stretch: 1; min-width: 140px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
-                                Text { text: "Size"; width: 140px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
-                                Text { text: "Progress"; width: 160px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
+                                Text { text: "Size"; width: 166px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
+                                Text { text: "Progress"; width: 134px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
                                 Text { text: "Speed"; width: 90px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
                                 Text { text: "ETA"; width: 56px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
                                 Text { text: "Status"; width: 112px; color: Theme.faint; font-size: 12px; vertical-alignment: center; }
