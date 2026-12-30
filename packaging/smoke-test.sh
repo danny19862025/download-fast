@@ -25,7 +25,7 @@ head -c 3000000 /dev/urandom > "$work/sample.bin"
 sleep 1
 downloadfast config --dir "$work/out" >/dev/null
 downloadfast get http://127.0.0.1:8765/sample.bin
-cmp "$work/sample.bin" "$work/out/Programs/sample.bin"
+cmp "$work/sample.bin" "$work/out/sample.bin"
 
 echo "==> Browser bridge"
 reply=$(printf '\x0e\x00\x00\x00{"cmd":"ping"}' | downloadfast chrome-extension://lmgmihaadaddpnodkkfgefobenmajdmc/ | tail -c +5)
