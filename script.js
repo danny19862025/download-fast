@@ -489,7 +489,7 @@
   const themePreviewTitle = $("#tp-title");
   const themeChips = $$("[data-preview-set]");
   const THEME_LABELS = {
-    space: "Space · dark",
+    space: "Ink · dark",
     midnight: "Midnight · dark",
     ocean: "Ocean · dark",
     plum: "Plum · dark",

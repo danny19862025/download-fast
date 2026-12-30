@@ -61,7 +61,7 @@
 73 | Verificado
 74 | Cola, límites y orden
 75 | Carpetas por tipo y horarios de descarga
-76 | Los archivos se ordenan en siete carpetas sin sobrescribir nada. Pon un límite global de velocidad o descarga solo en un horario diario, como <1>23:00–07:00</1>.
+76 | Activa el orden por tipo para guardar los archivos en siete carpetas, o déjalo todo en un solo lugar. Nunca se sobrescribe un archivo existente. Pon un límite global de velocidad o descarga solo en un horario diario, como <1>23:00–07:00</1>.
 77 | Vídeo
 78 | Música
 79 | Comprimidos
@@ -75,8 +75,8 @@
 87 | Cola: 2 a la vez
 88 | Nunca sobrescribe
 89 | Apariencia nativa
-90 | Seis temas incluidos a juego con Windows 11
-91 | Ajusta el fondo, el panel, el modo oscuro o claro y el marco de Windows 11 dentro de Download Fast. Elige un color para ver la paleta.
+90 | Oscuro, claro o tu propio tema
+91 | Empieza con negro y gris oscuro, elige otro fondo oscuro o el modo claro, o crea tu propio tema. El texto se ajusta para seguir siendo legible y la barra de título de Windows 11 puede ir a juego. Elige un color para ver la paleta.
 98 | Vista previa de los temas
 99 | Respeto a los servidores y privacidad
 100 | Amable con los servidores, local por defecto
@@ -106,7 +106,7 @@
 127 | Configurar en Chrome o Brave
 128 | Instala Download Fast, cierra Chrome o Brave y ábrelo de nuevo. En Windows, elige <1>Enable extension</1> cuando Chrome muestre New extension added.
 129 | O instala desde <1>Chrome Web Store</1> con <2>Add to Chrome</2>. Brave y otros navegadores Chromium usan la misma página.
-130 | Las tres páginas de tienda también están en el botón <1>Extensions</1> de Download Fast.
+130 | Las tres páginas de tienda también están en <1>Settings → Browser extension</1> dentro de Download Fast.
 131 | Sin extensión en Windows, haz clic derecho en un enlace y elige <1>Copy link</1>: Download Fast lo captura solo.
 132 | Solución de problemas y privacidad
 133 | Haz clic en el botón de Download Fast de la barra para abrir o enfocar la ventana.
@@ -181,7 +181,7 @@
 236 | Gestor de archivos en Rust y Tauri con paneles divididos, temas y nube
 238 | Configuración de Hyprland con un clic para una docena de distribuciones
 240 | Estudio de Fastfetch con vista previa, colecciones y logos propios
-241 | v0.1.5 · Licencia MIT
+241 | v0.1.6 · Licencia MIT
 242 | Instala Download Fast
 243 | Transferencias nativas en Rust sin telemetría. Descarga el instalador de Windows o ve a la guía de Linux.
 244 | Windows SmartScreen puede avisar porque el instalador aún no está firmado: elige <1>Más información</1> y luego <2>Ejecutar de todas formas</2>.

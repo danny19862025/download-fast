@@ -61,7 +61,7 @@
 73 | Geprüft
 74 | Warteschlange, Grenzen, Sortierung
 75 | Ordner nach Typ und Zeitfenster
-76 | Dateien landen in sieben Ordnern, ohne etwas zu überschreiben. Setz eine Tempogrenze oder ein tägliches Zeitfenster wie <1>23:00–07:00</1>.
+76 | Schalte das Sortieren ein, um Dateien in sieben Ordner nach Typ zu legen, oder behalte alles an einem Ort. Vorhandene Dateien werden nie überschrieben. Setz eine Tempogrenze oder ein tägliches Zeitfenster wie <1>23:00–07:00</1>.
 77 | Video
 78 | Musik
 79 | Archive
@@ -75,8 +75,8 @@
 87 | 2 gleichzeitig
 88 | Überschreibt nie
 89 | Natives Aussehen
-90 | Sechs Themes passend zum Rahmen von Windows 11
-91 | Passe in Download Fast Hintergrund, Leiste, Hell oder Dunkel und die Titelleiste von Windows 11 an. Klick auf eine Farbe für die Vorschau.
+90 | Dunkel, hell oder dein eigenes Theme
+91 | Starte mit Schwarz und Dunkelgrau, wähle einen anderen dunklen Hintergrund oder den hellen Modus, oder baue dein eigenes Theme. Der Text passt sich an und bleibt lesbar, und die Titelleiste von Windows 11 kann dazu passen. Klick auf eine Farbe für die Vorschau.
 98 | Vorschau der App-Themes
 99 | Serverrücksicht und Datenschutz
 100 | Höflich zu Servern, von Haus aus lokal
@@ -106,7 +106,7 @@
 127 | In Chrome oder Brave einrichten
 128 | Installier Download Fast, schließ Chrome oder Brave und öffne es neu. Unter Windows wähl <1>Enable extension</1>, wenn Chrome New extension added zeigt.
 129 | Oder direkt über den <1>Chrome Web Store</1> mit <2>Add to Chrome</2>. Brave und andere Chromium-Browser nutzen dieselbe Seite.
-130 | Alle drei Store-Seiten erreichst du auch über <1>Extensions</1> in Download Fast.
+130 | Alle drei Store-Seiten findest du auch unter <1>Settings → Browser extension</1> in Download Fast.
 131 | Ohne Erweiterung klick unter Windows rechts auf einen Dateilink und wähl <1>Copy link</1>. Download Fast übernimmt ihn.
 132 | Hilfe und Hinweise zum Datenschutz
 133 | Klick auf das Download-Fast-Symbol in der Symbolleiste, um das Fenster zu öffnen oder nach vorn zu holen.
@@ -181,7 +181,7 @@
 236 | Dateimanager mit Rust und Tauri: geteilte Bereiche, Themes und Cloud
 238 | Hyprland mit einem Klick einrichten, auf einem Dutzend Distributionen
 240 | Fastfetch-Studio mit Live-Vorschau, Sammlungen und eigenen Logos
-241 | v0.1.5 · MIT-Lizenz
+241 | v0.1.6 · MIT-Lizenz
 242 | Download Fast installieren
 243 | Native Übertragungen mit Rust, ohne Telemetrie. Lade das Windows-Setup oder geh zur Linux-Anleitung.
 244 | Windows SmartScreen warnt eventuell, weil das Setup noch nicht signiert ist: Wähl <1>Weitere Informationen</1>, dann <2>Trotzdem ausführen</2>.

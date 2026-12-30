@@ -87,16 +87,16 @@
         <div class="hero-ctas">
           <button class="fb fb-primary" type="button" data-off="Microsoft Store" data-on="正在打开商店" data-href="https://apps.microsoft.com/detail/9N9SD5556HLB" data-new-tab><svg class="icon-ms" data-fb-icon viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1" y="1" width="6.2" height="6.2" rx="0.5"/><rect x="8.8" y="1" width="6.2" height="6.2" rx="0.5"/><rect x="1" y="8.8" width="6.2" height="6.2" rx="0.5"/><rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.5"/></svg>Microsoft Store</button>
           <noscript><a class="btn btn-primary btn-lg" href="https://apps.microsoft.com/detail/9N9SD5556HLB" target="_blank" rel="noopener">Microsoft Store</a></noscript>
-          <button class="fb" type="button" data-off="下载 Windows 版 (.exe)" data-on="开始下载" data-href="https://github.com/danny19862025/download-fast/releases/download/v0.1.5/DownloadFast-0.1.5-setup.exe">下载 Windows 版 (.exe)</button>
-          <noscript><a class="btn btn-secondary btn-lg" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.5/DownloadFast-0.1.5-setup.exe" download>Download Windows (.exe)</a></noscript>
+          <button class="fb" type="button" data-off="下载 Windows 版 (.exe)" data-on="开始下载" data-href="https://github.com/danny19862025/download-fast/releases/download/v0.1.6/DownloadFast-0.1.6-setup.exe">下载 Windows 版 (.exe)</button>
+          <noscript><a class="btn btn-secondary btn-lg" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.6/DownloadFast-0.1.6-setup.exe" download>Download Windows (.exe)</a></noscript>
           <button class="fb" type="button" data-off="Linux 安装指南" data-on="前往 Linux" data-href="#linux-install">Linux 安装指南</button>
           <noscript><a class="btn btn-secondary btn-lg" href="#linux-install">Linux install guide</a></noscript>
         </div>
 
         <div class="hero-meta">
-          <span class="mono">v0.1.5</span>
+          <span class="mono">v0.1.6</span>
           <span class="meta-sep" aria-hidden="true">/</span>
-          <a href="https://github.com/danny19862025/download-fast/releases/download/v0.1.5/DownloadFast-0.1.5-windows-x64-portable.zip" download>便携版 (.zip)</a>
+          <a href="https://github.com/danny19862025/download-fast/releases/download/v0.1.6/DownloadFast-0.1.6-windows-x64-portable.zip" download>便携版 (.zip)</a>
           <span class="meta-sep" aria-hidden="true">/</span>
           <a href="#browser">浏览器扩展</a>
           <span class="meta-sep" aria-hidden="true">/</span>
@@ -117,7 +117,7 @@
               <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="downloads">下载视图</button>
               <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage="add">添加与镜像</button>
             </div>
-            <div class="chrome-meta mono">v0.1.5 · Rust + Slint</div>
+            <div class="chrome-meta mono">v0.1.6 · Rust + Slint</div>
           </div>
 
           <!-- Panel 1: Interactive Multi-Stream Engine Simulator -->
@@ -375,7 +375,7 @@
         <article class="card span-7">
           <p class="card-label">队列、限速与分类</p>
           <h3>按类型分文件夹，定时传输</h3>
-          <p class="card-desc">文件会整齐归入七类文件夹，不覆盖已有文件。可设置全局限速，或只在每天的时段内传输，例如 <code>23:00–07:00</code>。</p>
+          <p class="card-desc">开启分类后，文件会按类型归入七个文件夹；也可以全部放在一处。绝不覆盖已有文件。可设置全局限速，或只在每天的时段内传输，例如 <code>23:00–07:00</code>。</p>
 
           <div class="folder-list" aria-label="自动分类的文件夹">
             <span class="tag">视频</span>
@@ -411,12 +411,12 @@
         <!-- Feature 5 (6 cols): Interactive 6 Native Themes (scoped preview inside card) -->
         <article class="card span-6">
           <p class="card-label">原生外观</p>
-          <h3>六款内置主题，匹配 Windows 11 窗框</h3>
-          <p class="card-desc">可在 Download Fast 中调整背景、底栏、深色或浅色模式以及 Windows 11 标题栏。选择一个色块预览配色。</p>
+          <h3>深色、浅色，或自制主题</h3>
+          <p class="card-desc">默认黑色配深灰，也可换用其他深色背景或浅色模式，或制作自己的主题。文字会自动调整以保持清晰，Windows 11 标题栏也可与之匹配。选择一个色块预览配色。</p>
 
           <div class="theme-preview-window" translate="no" id="theme-preview" data-preview-theme="space" aria-live="polite">
             <div class="tp-bar">
-              <span class="tp-title mono" id="tp-title">Space &middot; dark</span>
+              <span class="tp-title mono" id="tp-title">Ink &middot; dark</span>
               <span class="tp-speed mono">41.8 MiB/s</span>
             </div>
             <div class="tp-body">
@@ -431,7 +431,7 @@
           </div>
 
           <div class="theme-cards" role="group" aria-label="预览应用主题">
-            <button type="button" class="theme-chip active" data-preview-set="space" aria-pressed="true"><i class="sw sw-space"></i>Space</button>
+            <button type="button" class="theme-chip active" data-preview-set="space" aria-pressed="true"><i class="sw sw-space"></i>Ink</button>
             <button type="button" class="theme-chip" data-preview-set="midnight" aria-pressed="false"><i class="sw sw-midnight"></i>Midnight</button>
             <button type="button" class="theme-chip" data-preview-set="ocean" aria-pressed="false"><i class="sw sw-ocean"></i>Ocean</button>
             <button type="button" class="theme-chip" data-preview-set="plum" aria-pressed="false"><i class="sw sw-plum"></i>Plum</button>
@@ -532,7 +532,7 @@
               <ol>
                 <li>安装 Download Fast，然后关闭并重新打开 Chrome 或 Brave。在 Windows 上，当 Chrome 显示 New extension added 时选择 <strong>Enable extension</strong>。</li>
                 <li>或直接从 <a href="https://chromewebstore.google.com/detail/download-fast/kimnhmehlpgdocpbdjpplgphbicfmbfo" target="_blank" rel="noopener">Chrome Web Store</a> 通过 <strong>Add to Chrome</strong> 安装。Brave 和其他 Chromium 浏览器使用同一页面。</li>
-                <li>三个商店页面也可从 Download Fast 内的 <strong>Extensions</strong> 按钮打开。</li>
+                <li>三个商店页面也可在 Download Fast 的 <strong>Settings → Browser extension</strong> 中打开。</li>
                 <li>在 Windows 上不装扩展时，右键点击任意文件链接并选择 <strong>Copy link</strong>，Download Fast 会自动捕获。</li>
               </ol>
             </details>
@@ -625,7 +625,7 @@
           <div>
             <div class="panel-title-row">
               <h3>Windows 10 和 11 (x64)</h3>
-              <span class="mono version-tag">v0.1.5</span>
+              <span class="mono version-tag">v0.1.6</span>
             </div>
             <p class="panel-desc">按用户安装，无需管理员权限（也可选择为所有用户安装），把 <code>downloadfast</code> 加入 PATH，并自动注册 Firefox、Edge、Chrome 和 Brave。</p>
           </div>
@@ -638,14 +638,14 @@
                 <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.5"/>
               </svg> Microsoft Store
             </a>
-            <a class="btn btn-secondary btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.5/DownloadFast-0.1.5-setup.exe" download>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.6/DownloadFast-0.1.6-setup.exe" download>
               <svg class="icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
                 <path d="M12 4v11"/>
                 <path d="m7.5 10.5 4.5 4.5 4.5-4.5"/>
                 <path d="M5 19h14"/>
               </svg> 下载安装程序 (.exe)
             </a>
-            <a class="btn btn-secondary btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.5/DownloadFast-0.1.5-windows-x64-portable.zip" download>便携版 (.zip)</a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.6/DownloadFast-0.1.6-windows-x64-portable.zip" download>便携版 (.zip)</a>
           </div>
         </div>
 
@@ -654,7 +654,7 @@
             <span>便携 ZIP — 连接浏览器扩展并启动界面 (PowerShell)</span>
             <button type="button" class="copy-btn" data-copy>复制</button>
           </div>
-          <pre><code># 1. Extract DownloadFast-0.1.5-windows-x64-portable.zip anywhere
+          <pre><code># 1. Extract DownloadFast-0.1.6-windows-x64-portable.zip anywhere
 # 2. Connect Firefox, Edge, Chrome &amp; Brave native messaging (once)
 .\downloadfast.exe setup-browser
 
@@ -987,7 +987,7 @@ sed "s|^Exec=downloadfast|Exec=$HOME/.local/bin/downloadfast|" packaging/downloa
         <div class="final-copy">
           <div class="final-brand-row">
             <img src="../assets/logo.svg" alt="" width="24" height="24">
-            <span class="mono muted">v0.1.5 · MIT 许可</span>
+            <span class="mono muted">v0.1.6 · MIT 许可</span>
           </div>
           <h2>安装 Download Fast</h2>
           <p class="section-lead">原生 Rust 传输，零遥测。下载 Windows 安装程序，或前往 Linux 构建指南。</p>
@@ -1004,7 +1004,7 @@ sed "s|^Exec=downloadfast|Exec=$HOME/.local/bin/downloadfast|" packaging/downloa
                 <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.5"/>
               </svg> Microsoft Store
             </a>
-            <a class="btn btn-secondary btn-lg" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.5/DownloadFast-0.1.5-setup.exe" download>
+            <a class="btn btn-secondary btn-lg" href="https://github.com/danny19862025/download-fast/releases/download/v0.1.6/DownloadFast-0.1.6-setup.exe" download>
               <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                 <path d="M12 4v11"/>
                 <path d="m7.5 10.5 4.5 4.5 4.5-4.5"/>
@@ -1053,6 +1053,6 @@ sed "s|^Exec=downloadfast|Exec=$HOME/.local/bin/downloadfast|" packaging/downloa
 }</script>
 <script src="../i18n.js"></script>
 <script src="../fire-button.js?v=2"></script>
-<script src="../script.js?v=15"></script>
+<script src="../script.js?v=16"></script>
 </body>
 </html>

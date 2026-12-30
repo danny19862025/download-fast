@@ -30,7 +30,7 @@
 30 | Downloads view
 31 | Add & mirrors
 32 | Product preview views
-= | v0.1.5 · Rust + Slint
+= | v0.1.6 · Rust + Slint
 34 | Download Fast desktop window showing active multi-connection downloads, Library sidebar, live speed stats, and bottom dock
 35 | Download Fast Add downloads dialog with mirror failover toggle, connections count, automatic folder sorting, and SHA-256 verification
 36 | <1>Ctrl+N</1> Add links
@@ -73,7 +73,7 @@
 73 | Verified
 74 | Queue, limits, and sorting
 75 | Typed folders and scheduled transfer windows
-76 | Files sort cleanly into seven typed folders without overwriting existing files. Set a global speed cap or limit transfers to a daily window such as <1>23:00–07:00</1>.
+76 | Turn on sorting to put files into seven typed folders, or keep everything in one place. Existing files are never overwritten. Set a global speed cap or limit transfers to a daily window such as <1>23:00–07:00</1>.
 77 | Video
 78 | Music
 79 | Archives
@@ -87,9 +87,9 @@
 87 | Queue 2 concurrent
 88 | Never overwrites
 89 | Native appearance
-90 | Six built-in themes with Windows 11 frame match
-91 | Adjust the app background, dock surface, dark or light mode, and Windows 11 title bar frame inside Download Fast. Select a swatch to preview the desktop palette.
-= | <1/>Space
+90 | Dark, light, or your own theme
+91 | Start with black and dark gray, choose another dark background or light mode, or build your own theme. Text adjusts to stay readable, and the Windows 11 title bar can match. Select a swatch to preview the desktop palette.
+= | <1/>Ink
 = | <1/>Midnight
 = | <1/>Ocean
 = | <1/>Plum
@@ -127,7 +127,7 @@
 127 | Set up in Chrome or Brave
 128 | Install Download Fast, then close and reopen Chrome or Brave. On Windows, choose <1>Enable extension</1> when Chrome shows New extension added.
 129 | Or install directly from the <1>Chrome Web Store</1> via <2>Add to Chrome</2>. Brave and other Chromium browsers use the same page.
-130 | All three store pages are also available from the <1>Extensions</1> button inside Download Fast.
+130 | All three store pages are also in <1>Settings → Browser extension</1> inside Download Fast.
 131 | Without an extension on Windows, right-click any file link and choose <1>Copy link</1> — Download Fast catches it automatically.
 132 | Troubleshooting and privacy notes
 133 | Click the Download Fast toolbar button to focus or launch the desktop window.
@@ -238,7 +238,7 @@
 238 | One-click Hyprland setup and customization studio across a dozen distros
 = | Fastfetch Studio
 240 | Fastfetch configuration studio with live preview, collections, and custom logos
-241 | v0.1.5 · MIT license
+241 | v0.1.6 · MIT license
 242 | Install Download Fast
 243 | Native Rust transfers with zero telemetry. Download the Windows installer or jump to the Linux build guide.
 244 | Windows SmartScreen may warn because the standalone installer is not code-signed yet: choose <1>More info</1>, then <2>Run anyway</2>.
