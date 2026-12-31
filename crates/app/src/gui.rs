@@ -455,11 +455,29 @@ fn clipboard_text() -> Option<String> {
     None
 }
 
+/// Show the window again, even when it is minimized.
+fn unminimize(w: &slint::Window) {
+    #[cfg(target_os = "linux")]
+    {
+        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+        let handle = w.window_handle();
+        let wayland = HasWindowHandle::window_handle(&handle).is_ok_and(|h| matches!(h.as_raw(), RawWindowHandle::Wayland(_)));
+        if wayland {
+            // Wayland has no way to un-minimize, so close the window and open it again.
+            // shortcut: a maximized window comes back at normal size, until Slint can restore that.
+            let _ = w.hide();
+            let _ = w.show();
+            return;
+        }
+    }
+    w.set_minimized(false);
+    let _ = w.show();
+}
+
 /// Bring the window up in front of other windows without stealing the keyboard
 /// from what the person is typing in (Windows): briefly make it topmost.
 fn raise_window(w: &slint::Window) {
-    w.set_minimized(false);
-    let _ = w.show();
+    unminimize(w);
     #[cfg(windows)]
     {
         use raw_window_handle::{HasWindowHandle, RawWindowHandle};
@@ -603,8 +621,7 @@ pub fn run(minimized: bool) -> Result<i32> {
     let weak = app.as_weak();
     let show: ShowHook = Arc::new(move || {
         let _ = weak.upgrade_in_event_loop(|w| {
-            w.window().set_minimized(false);
-            let _ = w.show();
+            unminimize(w.window());
             w.set_started(true);
         });
     });
@@ -1076,7 +1093,12 @@ pub fn run(minimized: bool) -> Result<i32> {
             }
         });
     }
-    slint::run_event_loop()?;
+    // `unminimize` can leave no window open for a moment, so only closing the window quits.
+    app.window().on_close_requested(|| {
+        let _ = slint::quit_event_loop();
+        slint::CloseRequestResponse::HideWindow
+    });
+    slint::run_event_loop_until_quit()?;
     drop(handover);
     drop(splash);
 
