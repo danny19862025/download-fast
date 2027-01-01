@@ -187,7 +187,7 @@ You can also open all three store pages from the gear at the bottom right of the
 
 Download Fast is a native **Rust + Slint** app. It needs a C compiler, `pkg-config`, `git`, `curl` and the development headers for Fontconfig, xkbcommon, X11 (Xcursor, Xrandr, Xi) and OpenGL. Run the command for your distro:
 
-**Debian / Ubuntu / Linux Mint / Pop!_OS / elementary OS**
+<img src="https://cdn.simpleicons.org/debian/D70A53" width="16" height="16" alt="" valign="middle" /> **Debian / Ubuntu / Linux Mint / Pop!_OS / elementary OS**
 
 ```bash
 sudo apt update
@@ -195,42 +195,42 @@ sudo apt install -y build-essential pkg-config git curl libfontconfig1-dev libxk
   libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev
 ```
 
-**Fedora / Nobara / RHEL / Rocky / AlmaLinux**
+<img src="https://cdn.simpleicons.org/fedora/51A2DA" width="16" height="16" alt="" valign="middle" /> **Fedora / Nobara / RHEL / Rocky / AlmaLinux**
 
 ```bash
 sudo dnf install -y gcc pkgconf-pkg-config git curl fontconfig-devel libxkbcommon-devel \
   libXcursor-devel libXrandr-devel libXi-devel mesa-libGL-devel
 ```
 
-**Arch Linux / EndeavourOS / CachyOS / Manjaro / Garuda**
+<img src="https://cdn.simpleicons.org/archlinux/1793D1" width="16" height="16" alt="" valign="middle" /> **Arch Linux / EndeavourOS / CachyOS / Manjaro / Garuda**
 
 ```bash
 sudo pacman -S --needed base-devel pkgconf git fontconfig libxkbcommon \
   libxcursor libxrandr libxi mesa rustup
 ```
 
-**openSUSE (Tumbleweed & Leap)**
+<img src="https://cdn.simpleicons.org/opensuse/73BA25" width="16" height="16" alt="" valign="middle" /> **openSUSE (Tumbleweed & Leap)**
 
 ```bash
 sudo zypper install -y gcc pkg-config git curl fontconfig-devel libxkbcommon-devel \
   libXcursor-devel libXrandr-devel libXi-devel Mesa-libGL-devel
 ```
 
-**Gentoo**
+<img src="https://cdn.simpleicons.org/gentoo/9F92E8" width="16" height="16" alt="" valign="middle" /> **Gentoo**
 
 ```bash
 sudo emerge --ask --noreplace virtual/pkgconfig dev-vcs/git net-misc/curl media-libs/fontconfig x11-libs/libxkbcommon \
   x11-libs/libXcursor x11-libs/libXrandr x11-libs/libXi media-libs/mesa
 ```
 
-**Alpine Linux**
+<img src="https://cdn.simpleicons.org/alpinelinux/3B9EFF" width="16" height="16" alt="" valign="middle" /> **Alpine Linux**
 
 ```bash
 sudo apk add build-base pkgconf git curl fontconfig-dev libxkbcommon-dev \
   libxcursor-dev libxrandr-dev libxi-dev mesa-dev
 ```
 
-**Void Linux**
+<img src="https://cdn.simpleicons.org/voidlinux/5CB88A" width="16" height="16" alt="" valign="middle" /> **Void Linux**
 
 ```bash
 sudo xbps-install -Sy base-devel pkg-config git curl fontconfig-devel libxkbcommon-devel \
@@ -241,11 +241,15 @@ sudo xbps-install -Sy base-devel pkg-config git curl fontconfig-devel libxkbcomm
 
 Use **rustup** to get a current stable Rust. Distro `cargo` packages are often too old.
 
-```bash
-# Arch-based (rustup was installed in step 1):
-rustup default stable
+<img src="https://cdn.simpleicons.org/archlinux/1793D1" width="16" height="16" alt="" valign="middle" /> **Arch Linux / EndeavourOS / CachyOS / Manjaro / Garuda** *(rustup was installed in step 1)*
 
-# Every other distro:
+```bash
+rustup default stable
+```
+
+**Every other distro (Debian, Ubuntu, Fedora, openSUSE, Gentoo, Alpine, Void)**
+
+```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 ```
 
@@ -289,10 +293,12 @@ sed "s|^Exec=downloadfast|Exec=$HOME/.local/bin/downloadfast|" packaging/downloa
 
 ### Updating
 
+No need to run `git clone` again. Pull the latest version inside your existing `download-fast` folder, rebuild, and replace the installed binary (if you cloned it somewhere other than `~/download-fast`, replace the path in `cd`):
+
 ```bash
-cd download-fast
-git pull
-cargo build --release --locked -p downloadfast
+cd ~/download-fast && \
+git pull && \
+cargo build --release --locked -p downloadfast && \
 install -Dm755 target/release/downloadfast ~/.local/bin/downloadfast
 ```
 
