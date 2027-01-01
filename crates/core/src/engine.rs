@@ -521,14 +521,15 @@ async fn run_inner(env: &Arc<JobEnv>, id: i64, cancel: &CancellationToken) -> Re
     // Count this download on each server it uses, so they share connections fairly.
     let _hosts = HostsGuard::join(env.hosts.clone(), &job);
 
-    // 4. Run workers; a progress ticker reports and persists along the way.
+    // 4. Run workers; a ticker reports progress and a saver persists it along the way.
     let ticker_stop = CancellationToken::new();
     let ticker = tokio::spawn(ticker(env.clone(), job.clone(), ticker_stop.clone()));
     let job_cancel = cancel.child_token();
+    let saver = tokio::spawn(saver(env.clone(), job.clone(), ticker_stop.clone(), job_cancel.clone()));
     let primary_host = host_key(&d.url);
     let mut err: Option<anyhow::Error> = None;
     for _round in 0..8 {
-        if job.unfinished() == 0 || cancel.is_cancelled() || err.is_some() {
+        if job.unfinished() == 0 || job_cancel.is_cancelled() || err.is_some() {
             break;
         }
         let n = if job.resumable {
@@ -555,7 +556,10 @@ async fn run_inner(env: &Arc<JobEnv>, id: i64, cancel: &CancellationToken) -> Re
     }
     ticker_stop.cancel();
     let _ = ticker.await;
-    persist(env, &job);
+    let saved = match saver.await? {
+        Ok(()) => save_progress(env, &job).await,
+        failed => failed,
+    };
 
     if cancel.is_cancelled() {
         return Ok(Outcome::Stopped);
@@ -563,6 +567,7 @@ async fn run_inner(env: &Arc<JobEnv>, id: i64, cancel: &CancellationToken) -> Re
     if let Some(e) = err {
         return Err(e);
     }
+    saved?;
     if job.unfinished() > 0 {
         bail!("download stopped before all data arrived");
     }
@@ -591,18 +596,41 @@ async fn run_inner(env: &Arc<JobEnv>, id: i64, cancel: &CancellationToken) -> Re
     Ok(Outcome::Completed)
 }
 
-fn persist(env: &JobEnv, job: &Job) {
+/// Record how much of the file is safely on disk. The positions are read first and stored only
+/// after the data behind them is synced, so a power loss can leave the database behind the
+/// file but never ahead of it.
+fn checkpoint(store: &Store, job: &Job, sync: impl FnOnce(&File) -> std::io::Result<()>) -> Result<()> {
+    let segs = job.segments();
     if job.resumable {
-        let _ = env.store.save_segments(job.id, &job.segments());
+        sync(&job.file).context("cannot save the download to disk")?;
+        let _ = store.save_segments(job.id, &segs);
     }
-    let _ = env.store.set_done_bytes(job.id, job.written());
+    let _ = store.set_done_bytes(job.id, segs.iter().map(|s| s.pos - s.start).sum());
+    Ok(())
+}
+
+/// Run a checkpoint off the async threads: a sync can take seconds on a slow disk.
+async fn save_progress(env: &Arc<JobEnv>, job: &Arc<Job>) -> Result<()> {
+    let (env, job) = (env.clone(), job.clone());
+    tokio::task::spawn_blocking(move || checkpoint(&env.store, &job, File::sync_data)).await?
+}
+
+/// Save progress regularly. A failed sync ends the download: the system may have dropped the
+/// unsaved data, and a later sync that succeeds would not bring it back.
+async fn saver(env: Arc<JobEnv>, job: Arc<Job>, stop: CancellationToken, job_cancel: CancellationToken) -> Result<()> {
+    while sleep_or_cancel(env.tuning.persist_every, &stop).await {
+        if let Err(e) = save_progress(&env, &job).await {
+            job_cancel.cancel();
+            return Err(e);
+        }
+    }
+    Ok(())
 }
 
 async fn ticker(env: Arc<JobEnv>, job: Arc<Job>, stop: CancellationToken) {
     let mut iv = tokio::time::interval(env.tuning.progress_every);
     let mut last_done = job.written();
     let mut last_t = Instant::now();
-    let mut last_persist = Instant::now();
     let mut speed = 0f64;
     loop {
         tokio::select! {
@@ -619,10 +647,6 @@ async fn ticker(env: Arc<JobEnv>, job: Arc<Job>, stop: CancellationToken) {
         last_done = done;
         last_t = now;
         (env.progress)(Progress { id: job.id, done, total: job.total, speed: speed as u64 });
-        if now.duration_since(last_persist) >= env.tuning.persist_every {
-            persist(&env, &job);
-            last_persist = now;
-        }
     }
     (env.progress)(Progress { id: job.id, done: job.written(), total: job.total, speed: 0 });
 }
@@ -840,5 +864,67 @@ async fn fetch_segment(
         Ok(true)
     } else {
         Err(FetchError::Short)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::NewDownload;
+
+    /// A half-finished 100-byte download: the database knows about 10 bytes, the workers have written 40.
+    fn half_done() -> (Store, Job) {
+        let store = Store::open_in_memory().unwrap();
+        let id = store
+            .insert_download(&NewDownload {
+                urls: vec!["http://example.com/a.bin".into()],
+                file_name: None,
+                dir: None,
+                sha256: None,
+                connections: 1,
+                category: category_for("a.bin", None),
+            })
+            .unwrap();
+        let mut seg = Segment::new(0, 99);
+        seg.pos = 10;
+        store.save_segments(id, &[seg]).unwrap();
+        store.set_done_bytes(id, 10).unwrap();
+        seg.pos = 40;
+        let job = Job {
+            id,
+            resumable: true,
+            total: Some(100),
+            connections: 1,
+            slots: Mutex::new(vec![Slot::new(seg)]),
+            mirrors: Mutex::new(Vec::new()),
+            rr: AtomicUsize::new(0),
+            active: AtomicUsize::new(0),
+            host_open: Mutex::new(HashMap::new()),
+            file: tempfile::tempfile().unwrap(),
+        };
+        (store, job)
+    }
+
+    fn saved(store: &Store, id: i64) -> (u64, u64) {
+        (store.segments(id).unwrap()[0].pos, store.get(id).unwrap().done)
+    }
+
+    #[test]
+    fn checkpoint_never_claims_unsynced_bytes() {
+        let (store, job) = half_done();
+        checkpoint(&store, &job, |_| {
+            assert_eq!(saved(&store, job.id), (10, 10), "progress stored before the data was synced");
+            job.slots.lock().unwrap()[0].seg.pos = 70; // a worker keeps writing during the sync
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(saved(&store, job.id), (40, 40), "bytes written during the sync were counted as safe");
+    }
+
+    #[test]
+    fn failed_sync_keeps_the_last_checkpoint() {
+        let (store, job) = half_done();
+        assert!(checkpoint(&store, &job, |_| Err(std::io::Error::other("disk gone"))).is_err());
+        assert_eq!(saved(&store, job.id), (10, 10));
     }
 }
