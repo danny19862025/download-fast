@@ -281,11 +281,11 @@ sed "s|^Exec=downloadfast|Exec=$HOME/.local/bin/downloadfast|" packaging/downloa
 ### Step 5 — Connect your browsers and start it
 
 ```bash
-~/.local/bin/downloadfast setup-browser   # registers Firefox, Chrome, Chromium, Brave, Edge & Vivaldi
-~/.local/bin/downloadfast                 # opens the window
+~/.local/bin/downloadfast setup-browser
+~/.local/bin/downloadfast
 ```
 
-`setup-browser` prints one line for each browser it connected. Then install the extension from your browser's store (see [Browser Extensions](#browser-extensions)).
+`setup-browser` registers Firefox, Chrome, Chromium, Brave, Edge, and Vivaldi (printing one line for each browser it connected), and the second command opens the window. Then install the extension from your browser's store (see [Browser Extensions](#browser-extensions)).
 
 **Download Fast** now also appears in your app launcher. If it doesn't show up right away, log out and back in.
 
