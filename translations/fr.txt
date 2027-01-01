@@ -206,3 +206,4 @@
 266 | Étape 2 — définir Rust sur stable (rustup a été installé à l’étape 1), puis rouvrir le terminal
 267 | Mettre à jour une installation existante
 268 | Download Fast apparaît aussi dans votre lanceur (reconnectez-vous s’il tarde). Ajoutez ensuite l’extension depuis la boutique. Les commandes marchent dans bash, zsh et fish.
+269 | Connecte Firefox, Chrome, Chromium, Brave, Edge et Vivaldi, puis ouvre la fenêtre.

@@ -206,3 +206,4 @@
 266 | Schritt 2 — Rust auf stable setzen (rustup wurde in Schritt 1 installiert), dann das Terminal neu öffnen
 267 | Bestehende Installation aktualisieren
 268 | Download Fast erscheint auch im App-Menü (falls nicht gleich, neu anmelden). Hol dann die Erweiterung aus dem Store deines Browsers. Die Befehle laufen in bash, zsh und fish.
+269 | Verbindet Firefox, Chrome, Chromium, Brave, Edge und Vivaldi und öffnet danach das Fenster.

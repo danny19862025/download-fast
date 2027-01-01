@@ -206,3 +206,4 @@
 266 | 第 2 步 — 将 Rust 设为 stable（rustup 已在第 1 步安装），然后重新打开终端
 267 | 更新已有安装
 268 | Download Fast 也会出现在应用启动器中（如未立即出现，请注销后重新登录）。然后从浏览器商店添加扩展。命令适用于 bash、zsh 和 fish。
+269 | 连接 Firefox、Chrome、Chromium、Brave、Edge 和 Vivaldi，然后打开窗口。

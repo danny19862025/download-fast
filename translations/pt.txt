@@ -206,3 +206,4 @@
 266 | Passo 2 — defina o Rust como stable (o rustup foi instalado no passo 1) e reabra o terminal
 267 | Atualizar uma instalação existente
 268 | O Download Fast também aparece no menu de apps (saia e entre de novo se demorar). Depois adicione a extensão pela loja do navegador. Os comandos funcionam em bash, zsh e fish.
+269 | Conecta Firefox, Chrome, Chromium, Brave, Edge e Vivaldi e depois abre a janela.
