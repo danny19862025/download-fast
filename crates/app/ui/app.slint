@@ -1896,6 +1896,38 @@ export component AppWindow inherits Window {
                 spacing: 10px;
                 Rectangle {
                     height: 40px;
+                    width: web.preferred-width;
+                    border-radius: 10px;
+                    border-width: 1px;
+                    border-color: Theme.border;
+                    background: web-ta.has-hover ? Theme.hover : Theme.tile;
+                    animate background { duration: 140ms; }
+                    web := HorizontalLayout {
+                        padding-left: 14px;
+                        padding-right: 16px;
+                        spacing: 10px;
+                        VerticalLayout {
+                            alignment: center;
+                            Image {
+                                source: @image-url("globe.svg");
+                                colorize: Theme.text;
+                                width: 20px;
+                                height: 20px;
+                            }
+                        }
+                        Text {
+                            text: "Website";
+                            color: Theme.text;
+                            vertical-alignment: center;
+                        }
+                    }
+                    web-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.open-url("https://danny19862025.github.io/download-fast/"); }
+                    }
+                }
+                Rectangle {
+                    height: 40px;
                     width: gh.preferred-width;
                     border-radius: 10px;
                     border-width: 1px;
