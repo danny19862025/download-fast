@@ -2043,6 +2043,9 @@ kbd {
 }
 
 .distro-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   height: 32px;
   padding: 0 12px;
   border-radius: var(--r-md);
@@ -2053,6 +2056,37 @@ kbd {
   font-weight: 500;
   cursor: pointer;
   transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.distro-icon {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  flex-shrink: 0;
+  opacity: 0.85;
+  transition: opacity var(--t-fast) var(--ease);
+}
+
+.distro-icon-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.distro-tab[data-distro="debian"] .distro-icon { color: #e2366b; }
+.distro-tab[data-distro="fedora"] .distro-icon { color: #51a2da; }
+.distro-tab[data-distro="arch"] .distro-icon { color: #1793d1; }
+.distro-tab[data-distro="opensuse"] .distro-icon { color: #73ba25; }
+.distro-tab[data-distro="gentoo"] .distro-icon { color: #9f92e8; }
+.distro-tab[data-distro="alpine"] .distro-icon { color: #3b9eff; }
+.distro-tab[data-distro="void"] .distro-icon { color: #5cb88a; }
+.distro-tab[data-distro="source"] .distro-icon { color: var(--accent); }
+
+.distro-tab:hover .distro-icon,
+.distro-tab.active .distro-icon {
+  opacity: 1;
 }
 
 .distro-tab:hover {
@@ -2087,6 +2121,10 @@ kbd {
   border: 1px solid var(--border);
   background-color: var(--bg-deep);
   overflow: hidden;
+}
+
+.code-block[hidden] {
+  display: none;
 }
 
 .code-bar {

@@ -203,3 +203,6 @@
 263 | <1>Ctrl+A</1> Seleccionar todo
 264 | Dar una estrella en GitHub
 265 | Invítame a un café
+266 | Paso 2 — configura Rust en stable (rustup se instaló en el paso 1) y abre de nuevo la terminal
+267 | Actualizar una instalación existente
+268 | Download Fast también aparece en tu lanzador (cierra sesión y entra de nuevo si no sale). Luego añade la extensión desde la tienda. Los comandos funcionan en bash, zsh y fish.

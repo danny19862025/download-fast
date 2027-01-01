@@ -264,3 +264,6 @@
 263 | <1>Ctrl+A</1> Select all
 264 | Star on GitHub
 265 | Buy me a coffee
+266 | Step 2 — set Rust to stable (rustup was installed in step 1), then reopen your terminal
+267 | Updating an existing install
+268 | Download Fast also appears in your app launcher (log out and back in if it does not show up right away). Then add the extension from your browser store. Commands work in bash, zsh, and fish.

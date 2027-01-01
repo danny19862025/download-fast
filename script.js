@@ -513,6 +513,7 @@
   // ── 6. Linux Distro Switcher & Copy Buttons ──────────────
   const distroTabs = $$("[data-distro]");
   const distroPanels = $$("[data-distro-panel]");
+  const step2Blocks = $$("[data-step2]");
   distroTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
       const key = tab.dataset.distro;
@@ -523,6 +524,10 @@
       });
       distroPanels.forEach((p) => {
         p.classList.toggle("active", p.dataset.distroPanel === key);
+      });
+      const step2Key = key === "arch" ? "arch" : "default";
+      step2Blocks.forEach((b) => {
+        b.hidden = b.dataset.step2 !== step2Key;
       });
     });
   });
