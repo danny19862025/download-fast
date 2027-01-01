@@ -2127,6 +2127,31 @@ kbd {
   display: none;
 }
 
+.code-block-update {
+  margin-top: 6px;
+  border-color: rgba(245, 158, 11, 0.45);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.14);
+}
+
+.code-block-update .code-bar {
+  padding: 11px 12px 11px 16px;
+  background-color: rgba(245, 158, 11, 0.14);
+  border-bottom-color: rgba(245, 158, 11, 0.28);
+  font-size: 16px;
+  font-weight: 600;
+  color: #fbbf24;
+}
+
+.code-block-update .copy-btn {
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fde68a;
+}
+
+.code-block-update .copy-btn:hover {
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fef3c7;
+}
+
 .code-bar {
   display: flex;
   align-items: center;
